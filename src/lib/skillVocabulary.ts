@@ -41,6 +41,20 @@ export const TECH_VOCAB_EXTRA: string[] = [
   "product metrics","dashboard design","offline storage","app signing",
   "performance profiling","performance optimization","networking","cia triad",
   "penetration testing","cross-platform state","push notifications",
+  // Added after parsing a real student resume: Streamlit, VS Code and
+  // "Responsive Web Design" were all listed under Skills and all scored
+  // zero, because the vocabulary was built from job-posting language
+  // rather than from what students actually write.
+  "streamlit","vs code","jupyter","postman","gradio","canva","ms office",
+  "selenium","beautifulsoup","web scraping","responsive web design",
+  "speech-to-text","data structures","algorithms","dsa","oops",
+  "eclipse","intellij",
+  // Soft skills are deliberately ABSENT. "Communication" and "teamwork"
+  // are the terms students write most, but a vocabulary hit here feeds
+  // AMSCE as technical evidence, and the phrase appears in ordinary prose
+  // — this very resume says "communication systems" while describing a
+  // networking internship. Crediting that would be a false positive, and
+  // self-asserted soft skills are not evidence of anything in any case.
 ];
 
 function buildVocab(): string[] {

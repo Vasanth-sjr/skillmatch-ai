@@ -16,7 +16,8 @@ import {
   FileText, Upload, Loader2, ChevronDown, AlertCircle, Info, Check,
 } from "lucide-react";
 import { parseResume, ParsedResume } from "@/lib/resume/resumeParser";
-import { extractPdfText, validateCertificateFile } from "@/lib/certificates/certificateDocument";
+import { validateCertificateFile } from "@/lib/certificates/certificateDocument";
+import { extractResumeText } from "@/lib/resume/pdfLayout";
 import { buildMergePlan, MergePlan, countSelected } from "@/lib/linkedin/mergePlan";
 import { PlanSection, Section, Row } from "@/components/profile/ImportReview";
 import { CERT_ISSUER_LABELS } from "@/data/certificateIssuers";
@@ -49,13 +50,13 @@ export function ResumeImportPanel({
 
     setParsing(true);
     try {
-      const text = await extractPdfText(file);
+      const { text, columns } = await extractResumeText(file);
       if (text.trim().length < 50) {
         setError("Couldn't read any text — this looks like a scanned image rather than a text PDF.");
         setParsed(null); setPlan(null);
         return;
       }
-      const result = parseResume(text);
+      const result = parseResume(text, columns);
       setParsed(result);
       setPlan(buildMergePlan(result, currentProfile ?? {}, CERT_ISSUER_LABELS));
     } catch (err: any) {
@@ -168,11 +169,18 @@ export function ResumeImportPanel({
               <div className="flex items-center gap-2 pt-1">
                 <Button
                   size="sm"
-                  onClick={() => onApply(plan, {
-                    email: parsed.email || undefined,
-                    linkedinUrl: parsed.linkedinUrl || undefined,
-                    githubUrl: parsed.githubUrl || undefined,
-                  })}
+                  onClick={async () => {
+                    await onApply(plan, {
+                      email: parsed.email || undefined,
+                      linkedinUrl: parsed.linkedinUrl || undefined,
+                      githubUrl: parsed.githubUrl || undefined,
+                    });
+                    // Clearing the plan stops a second click re-adding
+                    // everything: the items stay ticked otherwise, and
+                    // the duplicate check ran against the profile as it
+                    // was before the first import.
+                    reset();
+                  }}
                   disabled={applying || countSelected(plan) === 0}
                   className="rounded-none bg-[--ag-accent] text-white font-bold uppercase tracking-widest text-xs"
                 >

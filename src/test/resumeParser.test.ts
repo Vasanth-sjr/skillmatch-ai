@@ -142,4 +142,105 @@ describe("honesty about failure", () => {
     expect(r.experience).toEqual([]);
     expect(r.warnings.length).toBeGreaterThan(0);
   });
+
+  // ── Regressions from a real two-column student resume ───────────────
+  //
+  // Each of these shipped wrong against an actual uploaded PDF. They are
+  // kept as text fixtures so the behaviour is pinned without needing the
+  // PDF itself.
+
+  const TWO_COLUMN = [
+    "Skills",
+    "Python",
+    "Streamlit",
+    "Language",
+    "Tamil",
+    "Hindi",
+    "SJR VASANTH",
+    "Software Developer",
+    "+91 7305658660 https://www.linkedin.com/in/sjr-vasanth-ai-ml/",
+    "sjrvasanth@gmail.com Chennai, India",
+    "Experience",
+    "Data Networking Intern",
+    "Bharat Sanchar Nigam Limited (BSNL)",
+    "Dec 2025 | 1 Week Internship",
+    "Gained practical exposure to data networking concepts.",
+  ].join("\n");
+
+  it("finds the name from the email, not from its position", () => {
+    // Position cannot tell a name from the job title under it, nor from
+    // a languages list above it: searching outward from the contact
+    // block returned "Software Developer" and taking the topmost
+    // candidate in a wider window returned "Hindi". The email spells the
+    // name out, which settles it.
+    const r = parseResume(TWO_COLUMN, 2);
+    expect(r.fullName).toBe("SJR VASANTH");
+    expect(r.headline).toBe("Software Developer");
+  });
+
+  it("dates an entry that carries a single date, not a range", () => {
+    // A one-week internship has no date range. The range pattern missed
+    // it entirely, so the role came out undated.
+    const r = parseResume(TWO_COLUMN, 2);
+    expect(r.experience).toHaveLength(1);
+    expect(r.experience[0].title).toBe("Data Networking Intern");
+    expect(r.experience[0].startYear).toBe("2025");
+  });
+
+  it("treats text after a date as a qualifier, not a new entry", () => {
+    // "Dec 2025 | 1 Week Internship" split one role into two, the second
+    // titled "1 Week Internship". A title precedes its date; text after
+    // it qualifies the entry the date already dates.
+    const r = parseResume(TWO_COLUMN, 2);
+    expect(r.experience.map(e => e.title)).not.toContain("1 Week Internship");
+  });
+
+  it("still opens a new entry when the title precedes the date", () => {
+    // The guard above must not break the common layout it was added
+    // alongside: two roles, each dated on its own title line.
+    const r = parseResume([
+      "Jane Roe",
+      "jane@roe.dev",
+      "EXPERIENCE",
+      "Analyst - Acme Corp  Jan 2023 - Jun 2024",
+      "Did the analysis.",
+      "Intern - Beta Ltd  Jul 2022 - Dec 2022",
+      "Did the interning.",
+    ].join("\n"));
+    expect(r.experience.map(e => e.title)).toEqual(["Analyst", "Intern"]);
+    expect(r.experience[0].startYear).toBe("2023");
+    expect(r.experience[1].endYear).toBe("2022");
+  });
+
+  it("does not read a year out of ordinary prose as a date", () => {
+    // The single-date fallback is only safe because it requires the date
+    // at one end of a short line. A sentence mentioning a year must not
+    // become an entry boundary.
+    const r = parseResume([
+      "Jane Roe",
+      "jane@roe.dev",
+      "EXPERIENCE",
+      "Analyst - Acme Corp  Jan 2023 - Jun 2024",
+      "Rebuilt the pipeline that had been running untouched since 2019 across the firm.",
+    ].join("\n"));
+    expect(r.experience).toHaveLength(1);
+    expect(r.experience[0].description).toMatch(/Rebuilt the pipeline/);
+  });
+
+  it("recognises tools students actually list", () => {
+    const r = parseResume("Jane Roe\njane@roe.dev\n\nSKILLS\nStreamlit, VS Code, Responsive Web Design\n");
+    expect(r.skills).toContain("streamlit");
+    expect(r.skills).toContain("vs code");
+    expect(r.skills).toContain("responsive web design");
+  });
+
+  it("does not count self-asserted soft skills as skills", () => {
+    // A vocabulary hit feeds AMSCE as technical evidence, and these words
+    // appear in ordinary prose — a networking internship description
+    // mentions "communication systems". Crediting that is a false
+    // positive, and the claim is not evidence in any case.
+    const r = parseResume("Jane Roe\njane@roe.dev\n\nEXPERIENCE\nIntern - Acme  Jan 2024 - Feb 2024\nWorked on communication systems and teamwork.\n");
+    expect(r.skills).not.toContain("communication");
+    expect(r.skills).not.toContain("teamwork");
+  });
 });

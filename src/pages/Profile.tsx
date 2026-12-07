@@ -935,7 +935,20 @@ export default function Profile() {
     if (extras.githubUrl && !githubUrl.trim()) fields.github_url = extras.githubUrl;
 
     const newSkills = picked(plan.skills) as string[];
-    if (newSkills.length) fields.skills = [...skills, ...newSkills];
+    if (newSkills.length) {
+      // Defensive de-duplication. The merge plan already unticks
+      // anything matching the current profile, but a plan built before
+      // an earlier import is stale against the profile it then created —
+      // which is how a profile ended up listing CSS, Git and Java twice.
+      const seen = new Set(skills.map(s => s.toLowerCase().replace(/[^a-z0-9]/g, "")));
+      const additions = newSkills.filter(s => {
+        const key = s.toLowerCase().replace(/[^a-z0-9]/g, "");
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+      if (additions.length) fields.skills = [...skills, ...additions];
+    }
 
     const newExp = picked(plan.experience);
     if (newExp.length) fields.experience = [...experience, ...newExp];
