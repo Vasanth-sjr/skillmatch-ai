@@ -10,7 +10,8 @@ import { CAREER_PATHS, CareerPathKey } from "@/data/careerPaths";
 import { scoreInterviewAnswer } from "@/lib/interviewAnalyzer";
 import { CompositionMetrics } from "@/lib/interviews/answerSignals";
 import { cn } from "@/lib/utils";
-import { Brain, Lightbulb, RotateCcw, Trophy, Send, ChevronRight } from "lucide-react";
+import { Brain, Lightbulb, RotateCcw, Trophy, Send, ChevronRight, Info, Check, Minus } from "lucide-react";
+import { buildAnswerBrief } from "@/lib/interviews/answerSignals";
 
 type Rating = "need_practice" | "good" | "nailed";
 type QuestionState = "unanswered" | "submitted";
@@ -178,6 +179,18 @@ function QuestionCard({
                 Skip — Just Show Answer
               </button>
             </div>
+
+            {/* Disclosure. We record whether an answer was typed or pasted
+                and how long it took, and employers see that alongside a
+                shared answer. Recording it without saying so would be
+                covert monitoring — and this platform's whole argument is
+                that people should be able to see what is held about them. */}
+            <p className="text-[11px] text-[--ag-muted] flex items-start gap-1.5">
+              <Info className="h-3 w-3 mt-0.5 shrink-0" />
+              We note whether an answer was typed or pasted, how long it took, and how
+              much you revised it. If you choose to share your answers, employers see
+              this too. Pasting is fine — plenty of people draft elsewhere.
+            </p>
           </div>
         ) : (
           <div className="space-y-4 animate-in fade-in duration-300">
@@ -200,6 +213,41 @@ function QuestionCard({
                 </div>
               </div>
             </div>
+
+            {/* What the reviewer would see in your answer. The same
+                analysis employers get — there is no reason to show a
+                candidate less about their own writing than we show
+                someone assessing them. */}
+            {userAnswer && (() => {
+              const brief = buildAnswerBrief(userAnswer);
+              const missing = brief.observations.filter(o => !o.present);
+              return (
+                <div className="border border-[--ag-border] bg-[--ag-bg] p-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-[--ag-muted] mb-2">
+                    What's in your answer · {brief.wordCount} words
+                  </p>
+                  <ul className="grid sm:grid-cols-2 gap-x-4 gap-y-1">
+                    {brief.observations.map(o => (
+                      <li key={o.label} className="flex items-start gap-1.5 text-[11px]">
+                        {o.present
+                          ? <Check className="h-3 w-3 mt-0.5 shrink-0 text-[--ag-success]" />
+                          : <Minus className="h-3 w-3 mt-0.5 shrink-0 text-[--ag-border]" />}
+                        <span className={o.present ? "text-[--ag-text]" : "text-[--ag-muted]"}>
+                          {o.label}
+                          {o.detail && <span className="text-[--ag-muted]"> — {o.detail}</span>}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  {missing.length > 0 && (
+                    <p className="text-[11px] text-[--ag-muted] mt-2 pt-2 border-t border-[--ag-border]">
+                      Strongest answers usually do all five. Worth trying again with
+                      {" "}{missing.slice(0, 2).map(o => o.label.toLowerCase()).join(" and ")}.
+                    </p>
+                  )}
+                </div>
+              );
+            })()}
 
             {/* Tips */}
             <div className="flex gap-2">
