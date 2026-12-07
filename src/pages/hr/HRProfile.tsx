@@ -6,8 +6,10 @@ import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Building2, User, Globe, Edit3, Check, ChevronDown, MapPin, Mail } from "lucide-react";
+import { Building2, User, Globe, Edit3, Check, MapPin, Mail } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { PageHeader, Card, Select } from "@/components/ds/Primitives";
+import { initials as toInitials } from "@/lib/design/presentation";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -24,34 +26,56 @@ function SectionHeader({ icon: Icon, title, onEdit, editing }: {
   icon: React.ElementType; title: string; onEdit?: () => void; editing?: boolean;
 }) {
   return (
-    <div className="flex items-center justify-between mb-5">
-      <h3 className="font-semibold text-ink flex items-center gap-2 text-sm">
-        <Icon className="h-4 w-4 text-portal-text" />
+    <div className="flex items-center justify-between gap-md mb-md">
+      <h2 className="text-title-lg text-ink flex items-center gap-2">
+        <Icon aria-hidden="true" className="h-4 w-4 text-portal-text" />
         {title}
-      </h3>
+      </h2>
       {onEdit && !editing && (
-        <button onClick={onEdit} className="flex items-center gap-1 text-xs text-muted-foreground hover:text-portal-text transition-colors">
-          <Edit3 className="h-3.5 w-3.5" /> Edit
+        <button
+          type="button"
+          onClick={onEdit}
+          className={cn(
+            "inline-flex items-center gap-1 text-label-md text-muted-foreground hover:text-ink",
+            "transition-colors duration-state-change rounded-cta",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2",
+          )}
+        >
+          <Edit3 aria-hidden="true" className="h-3.5 w-3.5" /> Edit {title.toLowerCase()}
         </button>
       )}
     </div>
   );
 }
 
-function Sel({ value, onChange, options, placeholder }: {
-  value: string; onChange: (v: string) => void; options: string[]; placeholder?: string;
+/** One field, so the two-column grid lines up across both sections. */
+function Field({ label, children, className }: {
+  label: string; children: React.ReactNode; className?: string;
 }) {
   return (
-    <div className="relative">
-      <select value={value} onChange={e => onChange(e.target.value)}
-        className="w-full h-10 border border-hairline bg-canvas px-3 pr-8 text-sm text-ink focus:outline-none focus:border-ink appearance-none">
-        <option value="">{placeholder ?? "Select…"}</option>
-        {options.map(o => <option key={o} value={o}>{o}</option>)}
-      </select>
-      <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+    <div className={cn("space-y-1.5 min-w-0", className)}>
+      <Label className="text-label-md text-ink">{label}</Label>
+      {children}
     </div>
   );
 }
+
+/** A read-only fact. "Not set" rather than an empty line. */
+function Fact({ label, value, className }: {
+  label: string; value: React.ReactNode; className?: string;
+}) {
+  return (
+    <div className={cn("min-w-0", className)}>
+      <p className="text-label-md text-muted-foreground mb-1">{label}</p>
+      <div className="text-body-md text-ink [overflow-wrap:anywhere]">
+        {value ?? <span className="text-muted-foreground">Not set</span>}
+      </div>
+    </div>
+  );
+}
+
+const inputClass = "h-10 rounded-input border-hairline bg-surface";
+const textareaClass = "w-full rounded-input border border-hairline bg-surface px-3 py-2 text-body-md text-ink resize-y focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)]";
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
@@ -105,210 +129,196 @@ export default function HRProfile() {
     }
   };
 
-  const initials = (fullName || user?.email || "H").charAt(0).toUpperCase();
+  const avatarInitials = toInitials(fullName || user?.email || "Hiring");
   const hasCompany = !!companyName;
 
   return (
     <DashboardLayout>
-      <div className="max-w-3xl space-y-6">
+      <div className="max-w-3xl">
+        <PageHeader
+          title="My profile"
+          subtitle="What candidates see about you and your company"
+        />
 
-        {/* Page header */}
-        <div>
-          <h1 className="text-2xl font-semibold text-ink">My Profile</h1>
-          <p className="text-muted-foreground text-sm mt-0.5">Your company and personal information visible to candidates</p>
-        </div>
-
-        {/* Identity card */}
-        <div className="bg-surface border border-hairline p-6 flex items-center gap-5">
-          <div className="h-16 w-16 bg-ink flex items-center justify-center shrink-0">
-            <span className="text-2xl font-semibold text-white">{initials}</span>
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="font-semibold text-xl text-ink">{fullName || <span className="text-muted-foreground">No name set</span>}</p>
-            {headline && <p className="text-muted-foreground text-sm mt-0.5">{headline}</p>}
-            <p className="text-xs text-muted-foreground font-mono flex items-center gap-1.5 mt-1">
-              <Mail className="h-3.5 w-3.5" /> {user?.email}
-            </p>
-          </div>
-          {hasCompany && (
-            <div className="text-right shrink-0">
-              <p className="font-semibold text-ink text-sm">{companyName}</p>
-              {companyIndustry && <p className="text-xs text-muted-foreground mt-0.5">{companyIndustry}</p>}
-              {companySize && <p className="text-xs text-muted-foreground">{companySize} employees</p>}
+        <div className="space-y-md">
+          {/* ── Identity ───────────────────────────────────────────── */}
+          <Card className="flex items-start gap-md flex-wrap">
+            <span
+              aria-hidden="true"
+              className="shrink-0 inline-flex items-center justify-center h-16 w-16 rounded-full bg-surface-subtle text-section-title text-ink"
+            >
+              {avatarInitials}
+            </span>
+            <div className="flex-1 min-w-0">
+              <p className="text-section-title text-ink">
+                {fullName || <span className="text-muted-foreground">No name set</span>}
+              </p>
+              {headline && <p className="mt-0.5 text-body-md text-muted-foreground">{headline}</p>}
+              <p className="mt-1 font-mono text-mono-score text-muted-foreground flex items-center gap-1.5 min-w-0">
+                <Mail aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{user?.email}</span>
+              </p>
             </div>
-          )}
-        </div>
+            {hasCompany && (
+              <div className="shrink-0 text-right">
+                <p className="text-title-md text-ink">{companyName}</p>
+                {companyIndustry && <p className="mt-0.5 text-body-sm text-muted-foreground">{companyIndustry}</p>}
+                {companySize && <p className="text-body-sm text-muted-foreground">{companySize} employees</p>}
+              </div>
+            )}
+          </Card>
 
         {/* Company info */}
-        <div className="bg-surface border border-hairline p-6">
-          <SectionHeader icon={Building2} title="Company Info" onEdit={() => setEditSection("company")} editing={editSection === "company"} />
+        <Card>
+          <SectionHeader icon={Building2} title="Company" onEdit={() => setEditSection("company")} editing={editSection === "company"} />
 
           {editSection === "company" ? (
-            <div className="space-y-4">
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <Label className="text-xs font-semibold text-muted-foreground">Company Name *</Label>
-                  <Input value={companyName} onChange={e => setCompanyName(e.target.value)} placeholder="e.g. Acme Technologies"
-                    className="border-hairline bg-canvas focus:border-ink" />
-                </div>
-                <div className="space-y-1">
-                  <Label className="text-xs font-semibold text-muted-foreground">Industry</Label>
-                  <Sel value={companyIndustry} onChange={setCompanyIndustry} options={INDUSTRIES} placeholder="Select industry" />
-                </div>
-                <div className="space-y-1">
-                  <Label className="text-xs font-semibold text-muted-foreground">Company Size</Label>
-                  <Sel value={companySize} onChange={setCompanySize} options={COMPANY_SIZES} placeholder="Select size" />
-                </div>
-                <div className="space-y-1">
-                  <Label className="text-xs font-semibold text-muted-foreground">Website</Label>
-                  <Input value={companyWebsite} onChange={e => setCompanyWebsite(e.target.value)} placeholder="https://yourcompany.com"
-                    className="border-hairline bg-canvas focus:border-ink" />
-                </div>
-                <div className="sm:col-span-2 space-y-1">
-                  <Label className="text-xs font-semibold text-muted-foreground">Company Description</Label>
+            <div className="space-y-md">
+              <div className="grid sm:grid-cols-2 gap-md">
+                <Field label="Company name">
+                  <Input value={companyName} onChange={e => setCompanyName(e.target.value)} placeholder="e.g. Acme Technologies" className={inputClass} />
+                  <p className="text-body-sm text-muted-foreground">Required.</p>
+                </Field>
+                <Field label="Industry">
+                  <Select
+                    label="Industry"
+                    value={companyIndustry}
+                    onChange={setCompanyIndustry}
+                    options={[{ value: "", label: "Not stated" }, ...INDUSTRIES.map(i => ({ value: i, label: i }))]}
+                  />
+                </Field>
+                <Field label="Company size">
+                  <Select
+                    label="Company size"
+                    value={companySize}
+                    onChange={setCompanySize}
+                    options={[{ value: "", label: "Not stated" }, ...COMPANY_SIZES.map(c => ({ value: c, label: `${c} employees` }))]}
+                  />
+                </Field>
+                <Field label="Website">
+                  <Input value={companyWebsite} onChange={e => setCompanyWebsite(e.target.value)} placeholder="https://yourcompany.com" className={inputClass} />
+                </Field>
+                <Field label="What your company does" className="sm:col-span-2">
                   <textarea rows={4} value={companyDescription} onChange={e => setCompanyDescription(e.target.value)}
-                    placeholder="What does your company do? What's the culture like? What makes it a great place to work?"
-                    className="w-full border border-hairline bg-canvas px-3 py-2 text-sm text-ink focus:outline-none focus:border-ink resize-none" />
-                </div>
+                    placeholder="What the company does, what the culture is like, and why someone would want to work there."
+                    className={textareaClass} />
+                </Field>
               </div>
-              <div className="flex gap-2 pt-1">
-                <Button size="sm" onClick={() => save({
+              <div className="flex gap-sm pt-md border-t border-hairline">
+                <Button onClick={() => save({
                   company_name: companyName.trim() || null,
                   company_industry: companyIndustry || null,
                   company_size: companySize || null,
                   company_website: companyWebsite.trim() || null,
                   company_description: companyDescription.trim() || null,
-                })} disabled={saving || !companyName.trim()}
-                  className="bg-ink text-white font-semibold text-xs">
-                  {saving ? "Saving…" : <><Check className="h-3.5 w-3.5 mr-1" />Save Company Info</>}
+                })} disabled={saving || !companyName.trim()} className="gap-1.5">
+                  {saving ? "Saving…" : <><Check aria-hidden="true" className="h-4 w-4" />Save company</>}
                 </Button>
-                <Button size="sm" variant="ghost" onClick={() => setEditSection(null)} className="text-muted-foreground">Cancel</Button>
+                <Button variant="ghost" onClick={() => setEditSection(null)}>Cancel</Button>
               </div>
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-md">
               {hasCompany ? (
                 <>
-                  <div className="grid sm:grid-cols-2 gap-4">
-                    <div>
-                      <p className="text-xs font-semibold text-muted-foreground mb-1">Company</p>
-                      <p className="font-semibold text-ink">{companyName}</p>
-                    </div>
-                    {companyIndustry && (
-                      <div>
-                        <p className="text-xs font-semibold text-muted-foreground mb-1">Industry</p>
-                        <p className="text-ink">{companyIndustry}</p>
-                      </div>
-                    )}
-                    {companySize && (
-                      <div>
-                        <p className="text-xs font-semibold text-muted-foreground mb-1">Team Size</p>
-                        <p className="text-ink">{companySize} employees</p>
-                      </div>
-                    )}
-                    {companyWebsite && (
-                      <div>
-                        <p className="text-xs font-semibold text-muted-foreground mb-1">Website</p>
+                  <div className="grid sm:grid-cols-2 gap-md">
+                    <Fact label="Company" value={companyName} />
+                    <Fact label="Industry" value={companyIndustry || null} />
+                    <Fact label="Team size" value={companySize ? `${companySize} employees` : null} />
+                    <Fact
+                      label="Website"
+                      value={companyWebsite ? (
                         <a href={companyWebsite} target="_blank" rel="noreferrer"
-                          className="flex items-center gap-1.5 text-portal-text hover:underline text-sm">
-                          <Globe className="h-3.5 w-3.5" /> {companyWebsite}
+                          className="inline-flex items-center gap-1.5 text-ink underline underline-offset-4">
+                          <Globe aria-hidden="true" className="h-3.5 w-3.5 shrink-0" /> {companyWebsite}
                         </a>
-                      </div>
-                    )}
+                      ) : null}
+                    />
                   </div>
                   {companyDescription && (
                     <div>
-                      <p className="text-xs font-semibold text-muted-foreground mb-2">About the company</p>
-                      <p className="text-sm text-muted-foreground leading-relaxed">{companyDescription}</p>
+                      <p className="text-label-md text-muted-foreground mb-sm">About the company</p>
+                      <p className="text-body-md text-muted-foreground leading-relaxed">{companyDescription}</p>
                     </div>
                   )}
                 </>
               ) : (
-                <p className="text-sm text-muted-foreground italic">No company info added yet</p>
+                <p className="text-body-md text-muted-foreground">
+                  Nothing added yet. Candidates see this on every posting you publish.
+                </p>
               )}
             </div>
           )}
-        </div>
+        </Card>
 
         {/* Personal info */}
-        <div className="bg-surface border border-hairline p-6">
-          <SectionHeader icon={User} title="Personal Info" onEdit={() => setEditSection("personal")} editing={editSection === "personal"} />
+        <Card>
+          <SectionHeader icon={User} title="Personal details" onEdit={() => setEditSection("personal")} editing={editSection === "personal"} />
 
           {editSection === "personal" ? (
-            <div className="space-y-4">
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <Label className="text-xs font-semibold text-muted-foreground">Full Name</Label>
-                  <Input value={fullName} onChange={e => setFullName(e.target.value)} placeholder="Your full name"
-                    className="border-hairline bg-canvas focus:border-ink" />
-                </div>
-                <div className="space-y-1">
-                  <Label className="text-xs font-semibold text-muted-foreground">Job Title / Headline</Label>
-                  <Input value={headline} onChange={e => setHeadline(e.target.value)} placeholder="e.g. Head of Talent Acquisition"
-                    className="border-hairline bg-canvas focus:border-ink" />
-                </div>
-                <div className="space-y-1">
-                  <Label className="text-xs font-semibold text-muted-foreground">Location</Label>
-                  <Input value={location} onChange={e => setLocation(e.target.value)} placeholder="e.g. Mumbai, India"
-                    className="border-hairline bg-canvas focus:border-ink" />
-                </div>
-                <div className="space-y-1">
-                  <Label className="text-xs font-semibold text-muted-foreground">Email (read-only)</Label>
-                  <Input value={user?.email ?? ""} disabled
-                    className="border-hairline bg-canvas text-muted-foreground opacity-60 cursor-not-allowed" />
-                </div>
-                <div className="sm:col-span-2 space-y-1">
-                  <Label className="text-xs font-semibold text-muted-foreground">Bio</Label>
+            <div className="space-y-md">
+              <div className="grid sm:grid-cols-2 gap-md">
+                <Field label="Full name">
+                  <Input value={fullName} onChange={e => setFullName(e.target.value)} placeholder="Your full name" className={inputClass} />
+                </Field>
+                <Field label="Job title">
+                  <Input value={headline} onChange={e => setHeadline(e.target.value)} placeholder="e.g. Head of Talent Acquisition" className={inputClass} />
+                </Field>
+                <Field label="Location">
+                  <Input value={location} onChange={e => setLocation(e.target.value)} placeholder="e.g. Mumbai, India" className={inputClass} />
+                </Field>
+                <Field label="Email">
+                  <Input value={user?.email ?? ""} disabled className={cn(inputClass, "text-muted-foreground")} />
+                  <p className="text-body-sm text-muted-foreground">
+                    Your sign-in address. It cannot be changed here.
+                  </p>
+                </Field>
+                <Field label="Bio" className="sm:col-span-2">
                   <textarea rows={3} value={bio} onChange={e => setBio(e.target.value)}
-                    placeholder="A short intro about your role and what you're looking for in candidates…"
-                    className="w-full border border-hairline bg-canvas px-3 py-2 text-sm text-ink focus:outline-none focus:border-ink resize-none" />
-                </div>
+                    placeholder="A short introduction to your role and what you look for in candidates."
+                    className={textareaClass} />
+                </Field>
               </div>
-              <div className="flex gap-2 pt-1">
-                <Button size="sm" onClick={() => save({
+              <div className="flex gap-sm pt-md border-t border-hairline">
+                <Button onClick={() => save({
                   full_name: fullName.trim() || null,
                   headline: headline.trim() || null,
                   bio: bio.trim() || null,
                   location: location.trim() || null,
-                })} disabled={saving}
-                  className="bg-ink text-white font-semibold text-xs">
-                  {saving ? "Saving…" : <><Check className="h-3.5 w-3.5 mr-1" />Save Personal Info</>}
+                })} disabled={saving} className="gap-1.5">
+                  {saving ? "Saving…" : <><Check aria-hidden="true" className="h-4 w-4" />Save details</>}
                 </Button>
-                <Button size="sm" variant="ghost" onClick={() => setEditSection(null)} className="text-muted-foreground">Cancel</Button>
+                <Button variant="ghost" onClick={() => setEditSection(null)}>Cancel</Button>
               </div>
             </div>
           ) : (
-            <div className="space-y-4">
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div>
-                  <p className="text-xs font-semibold text-muted-foreground mb-1">Name</p>
-                  <p className={cn("text-ink", !fullName && "text-muted-foreground italic text-sm")}>{fullName || "Not set"}</p>
-                </div>
-                <div>
-                  <p className="text-xs font-semibold text-muted-foreground mb-1">Title</p>
-                  <p className={cn("text-ink", !headline && "text-muted-foreground italic text-sm")}>{headline || "Not set"}</p>
-                </div>
-                <div>
-                  <p className="text-xs font-semibold text-muted-foreground mb-1">Email</p>
-                  <p className="text-ink font-mono text-sm">{user?.email}</p>
-                </div>
-                {location && (
-                  <div>
-                    <p className="text-xs font-semibold text-muted-foreground mb-1">Location</p>
-                    <p className="text-ink flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5 text-muted-foreground" /> {location}</p>
-                  </div>
-                )}
+            <div className="space-y-md">
+              <div className="grid sm:grid-cols-2 gap-md">
+                <Fact label="Name" value={fullName || null} />
+                <Fact label="Job title" value={headline || null} />
+                <Fact
+                  label="Email"
+                  value={<span className="font-mono text-mono-score">{user?.email}</span>}
+                />
+                <Fact
+                  label="Location"
+                  value={location ? (
+                    <span className="inline-flex items-center gap-1.5">
+                      <MapPin aria-hidden="true" className="h-3.5 w-3.5 text-muted-foreground" /> {location}
+                    </span>
+                  ) : null}
+                />
               </div>
               {bio && (
                 <div>
-                  <p className="text-xs font-semibold text-muted-foreground mb-2">Bio</p>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{bio}</p>
+                  <p className="text-label-md text-muted-foreground mb-sm">Bio</p>
+                  <p className="text-body-md text-muted-foreground leading-relaxed">{bio}</p>
                 </div>
               )}
             </div>
           )}
+        </Card>
         </div>
-
       </div>
     </DashboardLayout>
   );

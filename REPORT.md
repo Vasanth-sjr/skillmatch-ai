@@ -241,6 +241,19 @@ stored value is selectable** (see the status-dropdown bug below).
 
 ---
 
+## Deliberately left alone
+
+- **The A4 resume document** (`src/pages/Resume.tsx` from the
+  `resume-page` div, `src/pages/ResumeBuilder.tsx` from
+  `#resume-preview`). §9 scopes this pass to the page chrome, and the
+  document is a printable artifact rather than app UI — its grays and
+  point sizes are correct for paper. Worth knowing: its accent is still
+  the retired cyan `#0E7490`, so a printed resume does not match the
+  product's palette. Changing it is a one-line edit per file, but it is a
+  redesign of the document, not of the chrome, so it waits for a decision.
+
+---
+
 ## Report-only issues (§12 — logic or data, not presentation)
 
 ### The same pairing is scored by two different formulas
