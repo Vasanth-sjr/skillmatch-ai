@@ -14,19 +14,19 @@ import { cn } from "@/lib/utils";
 const CONSISTENCY_PRESENTATION: Record<DocumentConsistency, { label: string; classes: string }> = {
   strong: {
     label: "Document matches",
-    classes: "bg-[--ag-success]/10 border-[--ag-success]/40 text-[--ag-success]",
+    classes: "bg-surface-subtle border-hairline text-ink",
   },
   partial: {
     label: "Partly matches",
-    classes: "bg-[--ag-warning]/10 border-[--ag-warning]/40 text-[--ag-warning]",
+    classes: "bg-attention-bg border-attention-border text-attention",
   },
   weak: {
     label: "Doesn't match",
-    classes: "bg-[--ag-danger]/10 border-[--ag-danger]/40 text-[--ag-danger]",
+    classes: "bg-attention-bg border-attention-border text-attention",
   },
   unreadable: {
     label: "Couldn't read file",
-    classes: "bg-[--ag-border]/40 border-[--ag-border] text-[--ag-muted]",
+    classes: "bg-surface-subtle border-hairline text-muted-foreground",
   },
 };
 
@@ -50,7 +50,7 @@ export function CertificateUpload({
 
   if (busy) {
     return (
-      <div className="flex items-center gap-2 p-3 border border-[--ag-border] bg-[--ag-surface] text-xs text-[--ag-muted]">
+      <div className="flex items-center gap-2 p-3 border border-hairline bg-surface text-xs text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin" />
         Reading the certificate…
       </div>
@@ -60,18 +60,18 @@ export function CertificateUpload({
   if (fileName) {
     const p = analysis ? CONSISTENCY_PRESENTATION[analysis.consistency] : null;
     return (
-      <div className="border border-[--ag-border] bg-[--ag-surface] p-3 space-y-2">
+      <div className="border border-hairline bg-surface p-3 space-y-2">
         <div className="flex items-center gap-2">
-          <FileText className="h-4 w-4 text-[--ag-accent] shrink-0" />
-          <span className="text-xs text-[--ag-text] font-medium truncate flex-1">{fileName}</span>
+          <FileText className="h-4 w-4 text-portal-text shrink-0" />
+          <span className="text-xs text-ink font-medium truncate flex-1">{fileName}</span>
           {onView && (
             <button onClick={onView} title="View certificate"
-              className="text-[--ag-muted] hover:text-[--ag-accent] transition-colors">
+              className="text-muted-foreground hover:text-portal-text transition-colors">
               <Eye className="h-3.5 w-3.5" />
             </button>
           )}
           <button onClick={onRemove} title="Remove certificate"
-            className="text-[--ag-muted] hover:text-[--ag-danger] transition-colors">
+            className="text-muted-foreground hover:text-attention transition-colors">
             <X className="h-3.5 w-3.5" />
           </button>
         </div>
@@ -86,15 +86,15 @@ export function CertificateUpload({
         )}
 
         {analysis && analysis.notes.length > 0 && (
-          <ul className="space-y-0.5 border-l-2 border-[--ag-border] pl-2">
+          <ul className="space-y-0.5 border-l-2 border-hairline pl-2">
             {analysis.notes.map((n, i) => (
-              <li key={i} className="text-[11px] text-[--ag-muted]">{n}</li>
+              <li key={i} className="text-[11px] text-muted-foreground">{n}</li>
             ))}
           </ul>
         )}
 
         {analysis?.consistency === "strong" && (
-          <p className="text-[11px] text-[--ag-muted] italic">
+          <p className="text-[11px] text-muted-foreground italic">
             This checks the document against what you entered — it isn't confirmation from the issuer.
           </p>
         )}
@@ -111,8 +111,8 @@ export function CertificateUpload({
       className={cn(
         "border border-dashed p-4 text-center cursor-pointer transition-colors",
         dragging
-          ? "border-[--ag-accent] bg-[--ag-accent]/5"
-          : "border-[--ag-border] hover:border-[--ag-accent]/50 bg-[--ag-surface]",
+          ? "border-ink bg-surface-subtle"
+          : "border-hairline hover:border-hairline bg-surface",
       )}
     >
       <input
@@ -122,9 +122,9 @@ export function CertificateUpload({
         className="hidden"
         onChange={e => handleFiles(e.target.files)}
       />
-      <Upload className="h-4 w-4 text-[--ag-muted] mx-auto mb-1.5" />
-      <p className="text-xs text-[--ag-text] font-medium">Upload the certificate</p>
-      <p className="text-[11px] text-[--ag-muted] mt-0.5">
+      <Upload className="h-4 w-4 text-muted-foreground mx-auto mb-1.5" />
+      <p className="text-xs text-ink font-medium">Upload the certificate</p>
+      <p className="text-[11px] text-muted-foreground mt-0.5">
         PDF preferred — we'll read the credential ID off it automatically
       </p>
     </div>

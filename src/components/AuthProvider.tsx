@@ -187,10 +187,10 @@ export function ProtectedRoute({
 
     if (loading) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-[--ag-bg]">
+            <div className="min-h-screen flex items-center justify-center bg-canvas">
                 <div className="flex flex-col items-center gap-6">
                     <SkillMatchLogo size="md" iconOnly />
-                    <div className="h-[1px] w-[120px] bg-[--ag-border] overflow-hidden">
+                    <div className="h-[1px] w-[120px] bg-surface-subtle overflow-hidden">
                         <div className="h-full w-full animate-shimmer" />
                     </div>
                 </div>
@@ -207,29 +207,29 @@ export function ProtectedRoute({
         const registeredAs  = userRole === "student" ? "Job Seeker" : "Employer";
 
         return (
-            <div className="min-h-screen flex items-center justify-center bg-[--ag-bg]">
+            <div className="min-h-screen flex items-center justify-center bg-canvas">
                 <div className="text-center space-y-6 max-w-sm px-6">
-                    <div className="h-20 w-20 border-2 border-[--ag-danger] bg-[--ag-danger]/10 flex items-center justify-center mx-auto">
-                        <ShieldOff className="h-10 w-10 text-[--ag-danger]" />
+                    <div className="h-20 w-20 border-2 border-attention bg-attention-bg flex items-center justify-center mx-auto">
+                        <ShieldOff className="h-10 w-10 text-attention" />
                     </div>
                     <div className="space-y-2">
-                        <h2 className="text-2xl font-semibold text-[--ag-text]">Not Registered</h2>
-                        <p className="text-[--ag-muted] text-sm leading-relaxed">
+                        <h2 className="text-2xl font-semibold text-ink">Not Registered</h2>
+                        <p className="text-muted-foreground text-sm leading-relaxed">
                             Your account is registered as a{" "}
-                            <span className="font-semibold text-[--ag-text]">{registeredAs}</span>.
+                            <span className="font-semibold text-ink">{registeredAs}</span>.
                             You don't have access to this portal.
                         </p>
                     </div>
                     <div className="space-y-3">
                         <button
                             onClick={() => navigate(myPortalPath, { replace: true })}
-                            className="w-full h-11 bg-[--ag-accent] text-white font-semibold text-sm hover:brightness-110 transition-all"
+                            className="w-full h-11 bg-ink text-white font-semibold text-sm hover:brightness-110 transition-all"
                         >
                             Go to {myPortalName}
                         </button>
                         <button
                             onClick={async () => { await signOut(); navigate("/login", { replace: true }); }}
-                            className="w-full h-11 border border-[--ag-border] text-[--ag-muted] text-sm font-medium hover:border-[--ag-accent] hover:text-[--ag-accent] transition-all"
+                            className="w-full h-11 border border-hairline text-muted-foreground text-sm font-medium hover:border-ink hover:text-portal-text transition-all"
                         >
                             Sign out &amp; use a different account
                         </button>

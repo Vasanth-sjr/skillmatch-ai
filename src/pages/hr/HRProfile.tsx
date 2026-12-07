@@ -25,12 +25,12 @@ function SectionHeader({ icon: Icon, title, onEdit, editing }: {
 }) {
   return (
     <div className="flex items-center justify-between mb-5">
-      <h3 className="font-semibold text-[--ag-text] flex items-center gap-2 text-sm">
-        <Icon className="h-4 w-4 text-[--ag-accent]" />
+      <h3 className="font-semibold text-ink flex items-center gap-2 text-sm">
+        <Icon className="h-4 w-4 text-portal-text" />
         {title}
       </h3>
       {onEdit && !editing && (
-        <button onClick={onEdit} className="flex items-center gap-1 text-xs text-[--ag-muted] hover:text-[--ag-accent] transition-colors">
+        <button onClick={onEdit} className="flex items-center gap-1 text-xs text-muted-foreground hover:text-portal-text transition-colors">
           <Edit3 className="h-3.5 w-3.5" /> Edit
         </button>
       )}
@@ -44,11 +44,11 @@ function Sel({ value, onChange, options, placeholder }: {
   return (
     <div className="relative">
       <select value={value} onChange={e => onChange(e.target.value)}
-        className="w-full h-10 border border-[--ag-border] bg-[--ag-bg] px-3 pr-8 text-sm text-[--ag-text] focus:outline-none focus:border-[--ag-accent] appearance-none">
+        className="w-full h-10 border border-hairline bg-canvas px-3 pr-8 text-sm text-ink focus:outline-none focus:border-ink appearance-none">
         <option value="">{placeholder ?? "Select…"}</option>
         {options.map(o => <option key={o} value={o}>{o}</option>)}
       </select>
-      <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 h-4 w-4 text-[--ag-muted] pointer-events-none" />
+      <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
     </div>
   );
 }
@@ -114,61 +114,61 @@ export default function HRProfile() {
 
         {/* Page header */}
         <div>
-          <h1 className="text-2xl font-semibold text-[--ag-text]">My Profile</h1>
-          <p className="text-[--ag-muted] text-sm mt-0.5">Your company and personal information visible to candidates</p>
+          <h1 className="text-2xl font-semibold text-ink">My Profile</h1>
+          <p className="text-muted-foreground text-sm mt-0.5">Your company and personal information visible to candidates</p>
         </div>
 
         {/* Identity card */}
-        <div className="bg-[--ag-surface] border border-[--ag-border] p-6 flex items-center gap-5">
-          <div className="h-16 w-16 bg-[--ag-accent] flex items-center justify-center shrink-0">
+        <div className="bg-surface border border-hairline p-6 flex items-center gap-5">
+          <div className="h-16 w-16 bg-ink flex items-center justify-center shrink-0">
             <span className="text-2xl font-semibold text-white">{initials}</span>
           </div>
           <div className="flex-1 min-w-0">
-            <p className="font-semibold text-xl text-[--ag-text]">{fullName || <span className="text-[--ag-muted]">No name set</span>}</p>
-            {headline && <p className="text-[--ag-muted] text-sm mt-0.5">{headline}</p>}
-            <p className="text-xs text-[--ag-muted] font-mono flex items-center gap-1.5 mt-1">
+            <p className="font-semibold text-xl text-ink">{fullName || <span className="text-muted-foreground">No name set</span>}</p>
+            {headline && <p className="text-muted-foreground text-sm mt-0.5">{headline}</p>}
+            <p className="text-xs text-muted-foreground font-mono flex items-center gap-1.5 mt-1">
               <Mail className="h-3.5 w-3.5" /> {user?.email}
             </p>
           </div>
           {hasCompany && (
             <div className="text-right shrink-0">
-              <p className="font-semibold text-[--ag-text] text-sm">{companyName}</p>
-              {companyIndustry && <p className="text-xs text-[--ag-muted] mt-0.5">{companyIndustry}</p>}
-              {companySize && <p className="text-xs text-[--ag-muted]">{companySize} employees</p>}
+              <p className="font-semibold text-ink text-sm">{companyName}</p>
+              {companyIndustry && <p className="text-xs text-muted-foreground mt-0.5">{companyIndustry}</p>}
+              {companySize && <p className="text-xs text-muted-foreground">{companySize} employees</p>}
             </div>
           )}
         </div>
 
         {/* Company info */}
-        <div className="bg-[--ag-surface] border border-[--ag-border] p-6">
+        <div className="bg-surface border border-hairline p-6">
           <SectionHeader icon={Building2} title="Company Info" onEdit={() => setEditSection("company")} editing={editSection === "company"} />
 
           {editSection === "company" ? (
             <div className="space-y-4">
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <Label className="text-xs font-semibold text-[--ag-muted]">Company Name *</Label>
+                  <Label className="text-xs font-semibold text-muted-foreground">Company Name *</Label>
                   <Input value={companyName} onChange={e => setCompanyName(e.target.value)} placeholder="e.g. Acme Technologies"
-                    className="border-[--ag-border] bg-[--ag-bg] focus:border-[--ag-accent]" />
+                    className="border-hairline bg-canvas focus:border-ink" />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-xs font-semibold text-[--ag-muted]">Industry</Label>
+                  <Label className="text-xs font-semibold text-muted-foreground">Industry</Label>
                   <Sel value={companyIndustry} onChange={setCompanyIndustry} options={INDUSTRIES} placeholder="Select industry" />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-xs font-semibold text-[--ag-muted]">Company Size</Label>
+                  <Label className="text-xs font-semibold text-muted-foreground">Company Size</Label>
                   <Sel value={companySize} onChange={setCompanySize} options={COMPANY_SIZES} placeholder="Select size" />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-xs font-semibold text-[--ag-muted]">Website</Label>
+                  <Label className="text-xs font-semibold text-muted-foreground">Website</Label>
                   <Input value={companyWebsite} onChange={e => setCompanyWebsite(e.target.value)} placeholder="https://yourcompany.com"
-                    className="border-[--ag-border] bg-[--ag-bg] focus:border-[--ag-accent]" />
+                    className="border-hairline bg-canvas focus:border-ink" />
                 </div>
                 <div className="sm:col-span-2 space-y-1">
-                  <Label className="text-xs font-semibold text-[--ag-muted]">Company Description</Label>
+                  <Label className="text-xs font-semibold text-muted-foreground">Company Description</Label>
                   <textarea rows={4} value={companyDescription} onChange={e => setCompanyDescription(e.target.value)}
                     placeholder="What does your company do? What's the culture like? What makes it a great place to work?"
-                    className="w-full border border-[--ag-border] bg-[--ag-bg] px-3 py-2 text-sm text-[--ag-text] focus:outline-none focus:border-[--ag-accent] resize-none" />
+                    className="w-full border border-hairline bg-canvas px-3 py-2 text-sm text-ink focus:outline-none focus:border-ink resize-none" />
                 </div>
               </div>
               <div className="flex gap-2 pt-1">
@@ -179,10 +179,10 @@ export default function HRProfile() {
                   company_website: companyWebsite.trim() || null,
                   company_description: companyDescription.trim() || null,
                 })} disabled={saving || !companyName.trim()}
-                  className="bg-[--ag-accent] text-white font-semibold text-xs">
+                  className="bg-ink text-white font-semibold text-xs">
                   {saving ? "Saving…" : <><Check className="h-3.5 w-3.5 mr-1" />Save Company Info</>}
                 </Button>
-                <Button size="sm" variant="ghost" onClick={() => setEditSection(null)} className="text-[--ag-muted]">Cancel</Button>
+                <Button size="sm" variant="ghost" onClick={() => setEditSection(null)} className="text-muted-foreground">Cancel</Button>
               </div>
             </div>
           ) : (
@@ -191,26 +191,26 @@ export default function HRProfile() {
                 <>
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
-                      <p className="text-xs font-semibold text-[--ag-muted] mb-1">Company</p>
-                      <p className="font-semibold text-[--ag-text]">{companyName}</p>
+                      <p className="text-xs font-semibold text-muted-foreground mb-1">Company</p>
+                      <p className="font-semibold text-ink">{companyName}</p>
                     </div>
                     {companyIndustry && (
                       <div>
-                        <p className="text-xs font-semibold text-[--ag-muted] mb-1">Industry</p>
-                        <p className="text-[--ag-text]">{companyIndustry}</p>
+                        <p className="text-xs font-semibold text-muted-foreground mb-1">Industry</p>
+                        <p className="text-ink">{companyIndustry}</p>
                       </div>
                     )}
                     {companySize && (
                       <div>
-                        <p className="text-xs font-semibold text-[--ag-muted] mb-1">Team Size</p>
-                        <p className="text-[--ag-text]">{companySize} employees</p>
+                        <p className="text-xs font-semibold text-muted-foreground mb-1">Team Size</p>
+                        <p className="text-ink">{companySize} employees</p>
                       </div>
                     )}
                     {companyWebsite && (
                       <div>
-                        <p className="text-xs font-semibold text-[--ag-muted] mb-1">Website</p>
+                        <p className="text-xs font-semibold text-muted-foreground mb-1">Website</p>
                         <a href={companyWebsite} target="_blank" rel="noreferrer"
-                          className="flex items-center gap-1.5 text-[--ag-accent] hover:underline text-sm">
+                          className="flex items-center gap-1.5 text-portal-text hover:underline text-sm">
                           <Globe className="h-3.5 w-3.5" /> {companyWebsite}
                         </a>
                       </div>
@@ -218,50 +218,50 @@ export default function HRProfile() {
                   </div>
                   {companyDescription && (
                     <div>
-                      <p className="text-xs font-semibold text-[--ag-muted] mb-2">About the company</p>
-                      <p className="text-sm text-[--ag-muted] leading-relaxed">{companyDescription}</p>
+                      <p className="text-xs font-semibold text-muted-foreground mb-2">About the company</p>
+                      <p className="text-sm text-muted-foreground leading-relaxed">{companyDescription}</p>
                     </div>
                   )}
                 </>
               ) : (
-                <p className="text-sm text-[--ag-muted]/50 italic">No company info added yet</p>
+                <p className="text-sm text-muted-foreground italic">No company info added yet</p>
               )}
             </div>
           )}
         </div>
 
         {/* Personal info */}
-        <div className="bg-[--ag-surface] border border-[--ag-border] p-6">
+        <div className="bg-surface border border-hairline p-6">
           <SectionHeader icon={User} title="Personal Info" onEdit={() => setEditSection("personal")} editing={editSection === "personal"} />
 
           {editSection === "personal" ? (
             <div className="space-y-4">
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <Label className="text-xs font-semibold text-[--ag-muted]">Full Name</Label>
+                  <Label className="text-xs font-semibold text-muted-foreground">Full Name</Label>
                   <Input value={fullName} onChange={e => setFullName(e.target.value)} placeholder="Your full name"
-                    className="border-[--ag-border] bg-[--ag-bg] focus:border-[--ag-accent]" />
+                    className="border-hairline bg-canvas focus:border-ink" />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-xs font-semibold text-[--ag-muted]">Job Title / Headline</Label>
+                  <Label className="text-xs font-semibold text-muted-foreground">Job Title / Headline</Label>
                   <Input value={headline} onChange={e => setHeadline(e.target.value)} placeholder="e.g. Head of Talent Acquisition"
-                    className="border-[--ag-border] bg-[--ag-bg] focus:border-[--ag-accent]" />
+                    className="border-hairline bg-canvas focus:border-ink" />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-xs font-semibold text-[--ag-muted]">Location</Label>
+                  <Label className="text-xs font-semibold text-muted-foreground">Location</Label>
                   <Input value={location} onChange={e => setLocation(e.target.value)} placeholder="e.g. Mumbai, India"
-                    className="border-[--ag-border] bg-[--ag-bg] focus:border-[--ag-accent]" />
+                    className="border-hairline bg-canvas focus:border-ink" />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-xs font-semibold text-[--ag-muted]">Email (read-only)</Label>
+                  <Label className="text-xs font-semibold text-muted-foreground">Email (read-only)</Label>
                   <Input value={user?.email ?? ""} disabled
-                    className="border-[--ag-border] bg-[--ag-bg] text-[--ag-muted] opacity-60 cursor-not-allowed" />
+                    className="border-hairline bg-canvas text-muted-foreground opacity-60 cursor-not-allowed" />
                 </div>
                 <div className="sm:col-span-2 space-y-1">
-                  <Label className="text-xs font-semibold text-[--ag-muted]">Bio</Label>
+                  <Label className="text-xs font-semibold text-muted-foreground">Bio</Label>
                   <textarea rows={3} value={bio} onChange={e => setBio(e.target.value)}
                     placeholder="A short intro about your role and what you're looking for in candidates…"
-                    className="w-full border border-[--ag-border] bg-[--ag-bg] px-3 py-2 text-sm text-[--ag-text] focus:outline-none focus:border-[--ag-accent] resize-none" />
+                    className="w-full border border-hairline bg-canvas px-3 py-2 text-sm text-ink focus:outline-none focus:border-ink resize-none" />
                 </div>
               </div>
               <div className="flex gap-2 pt-1">
@@ -271,38 +271,38 @@ export default function HRProfile() {
                   bio: bio.trim() || null,
                   location: location.trim() || null,
                 })} disabled={saving}
-                  className="bg-[--ag-accent] text-white font-semibold text-xs">
+                  className="bg-ink text-white font-semibold text-xs">
                   {saving ? "Saving…" : <><Check className="h-3.5 w-3.5 mr-1" />Save Personal Info</>}
                 </Button>
-                <Button size="sm" variant="ghost" onClick={() => setEditSection(null)} className="text-[--ag-muted]">Cancel</Button>
+                <Button size="sm" variant="ghost" onClick={() => setEditSection(null)} className="text-muted-foreground">Cancel</Button>
               </div>
             </div>
           ) : (
             <div className="space-y-4">
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <p className="text-xs font-semibold text-[--ag-muted] mb-1">Name</p>
-                  <p className={cn("text-[--ag-text]", !fullName && "text-[--ag-muted] italic text-sm")}>{fullName || "Not set"}</p>
+                  <p className="text-xs font-semibold text-muted-foreground mb-1">Name</p>
+                  <p className={cn("text-ink", !fullName && "text-muted-foreground italic text-sm")}>{fullName || "Not set"}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-semibold text-[--ag-muted] mb-1">Title</p>
-                  <p className={cn("text-[--ag-text]", !headline && "text-[--ag-muted] italic text-sm")}>{headline || "Not set"}</p>
+                  <p className="text-xs font-semibold text-muted-foreground mb-1">Title</p>
+                  <p className={cn("text-ink", !headline && "text-muted-foreground italic text-sm")}>{headline || "Not set"}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-semibold text-[--ag-muted] mb-1">Email</p>
-                  <p className="text-[--ag-text] font-mono text-sm">{user?.email}</p>
+                  <p className="text-xs font-semibold text-muted-foreground mb-1">Email</p>
+                  <p className="text-ink font-mono text-sm">{user?.email}</p>
                 </div>
                 {location && (
                   <div>
-                    <p className="text-xs font-semibold text-[--ag-muted] mb-1">Location</p>
-                    <p className="text-[--ag-text] flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5 text-[--ag-muted]" /> {location}</p>
+                    <p className="text-xs font-semibold text-muted-foreground mb-1">Location</p>
+                    <p className="text-ink flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5 text-muted-foreground" /> {location}</p>
                   </div>
                 )}
               </div>
               {bio && (
                 <div>
-                  <p className="text-xs font-semibold text-[--ag-muted] mb-2">Bio</p>
-                  <p className="text-sm text-[--ag-muted] leading-relaxed">{bio}</p>
+                  <p className="text-xs font-semibold text-muted-foreground mb-2">Bio</p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{bio}</p>
                 </div>
               )}
             </div>

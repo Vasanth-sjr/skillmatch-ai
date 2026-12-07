@@ -7,7 +7,7 @@ import { Footer } from "@/components/landing/Footer";
 
 const Index = () => {
   return (
-    <div className="min-h-screen bg-[--ag-bg]">
+    <div className="min-h-screen bg-canvas">
       <LandingNav />
       <main>
         <HeroSection />

@@ -25,7 +25,7 @@ interface ApplicationRow {
 }
 
 const STATUS_STYLES: Record<string, string> = {
-  applied:     "bg-[--ag-accent]/10 text-[--ag-accent] border-[--ag-accent]/30",
+  applied:     "bg-surface-subtle text-portal-text border-hairline",
   reviewing:   "bg-yellow-50 text-yellow-700 border-yellow-200",
   shortlisted: "bg-green-50 text-green-700 border-green-200",
   rejected:    "bg-red-50 text-red-600 border-red-200",
@@ -82,13 +82,13 @@ export default function Applications() {
 
           {/* Header */}
           <div>
-            <p className="text-xs font-semibold text-[--ag-muted] mb-1">Job Seeker</p>
-            <h1 className="text-3xl font-semibold text-[--ag-text] tracking-tight">My Applications</h1>
+            <p className="text-xs font-semibold text-muted-foreground mb-1">Job Seeker</p>
+            <h1 className="text-3xl font-semibold text-ink tracking-tight">My Applications</h1>
           </div>
 
           {/* Status filter tabs */}
           <div className="flex items-center gap-1 flex-wrap">
-            <Filter className="h-3.5 w-3.5 text-[--ag-muted] mr-1" />
+            <Filter className="h-3.5 w-3.5 text-muted-foreground mr-1" />
             {ALL_STATUSES.map(s => (
               <button
                 key={s}
@@ -96,8 +96,8 @@ export default function Applications() {
                 className={cn(
                   "px-3 py-1.5 text-xs font-semibold  border transition-all",
                   filter === s
-                    ? "bg-[--ag-accent] text-white border-[--ag-accent]"
-                    : "bg-[--ag-surface] text-[--ag-muted] border-[--ag-border] hover:border-[--ag-accent]/40 hover:text-[--ag-text]"
+                    ? "bg-ink text-white border-ink"
+                    : "bg-surface text-muted-foreground border-hairline hover:border-hairline hover:text-ink"
                 )}>
                 {s} {counts[s] > 0 && <span className="ml-1 opacity-70">({counts[s]})</span>}
               </button>
@@ -108,22 +108,22 @@ export default function Applications() {
           {loading ? (
             <div className="space-y-3">
               {[1, 2, 3, 4].map(i => (
-                <div key={i} className="h-24 bg-[--ag-surface] border border-[--ag-border] animate-pulse" />
+                <div key={i} className="h-24 bg-surface border border-hairline animate-pulse" />
               ))}
             </div>
           ) : filtered.length === 0 ? (
-            <div className="text-center py-20 border border-dashed border-[--ag-border]">
-              <Briefcase className="h-10 w-10 text-[--ag-border] mx-auto mb-4" />
+            <div className="text-center py-20 border border-dashed border-hairline">
+              <Briefcase className="h-10 w-10 text-light-gray mx-auto mb-4" />
               {filter === "all" ? (
                 <>
-                  <p className="font-semibold text-[--ag-muted] mb-3">You haven't applied to any jobs yet</p>
+                  <p className="font-semibold text-muted-foreground mb-3">You haven't applied to any jobs yet</p>
                   <button onClick={() => navigate("/careers")}
-                    className="text-sm font-semibold text-white bg-[--ag-accent] px-5 py-2.5 hover:brightness-110 transition-all">
+                    className="text-sm font-semibold text-white bg-ink px-5 py-2.5 hover:brightness-110 transition-all">
                     Browse Open Jobs
                   </button>
                 </>
               ) : (
-                <p className="font-semibold text-[--ag-muted]">No {filter} applications</p>
+                <p className="font-semibold text-muted-foreground">No {filter} applications</p>
               )}
             </div>
           ) : (
@@ -134,17 +134,17 @@ export default function Applications() {
                 return (
                   <div key={app.id}
                     className={cn(
-                      "bg-[--ag-surface] border p-5 flex items-center justify-between gap-4 transition-all",
-                      isActive ? "border-[--ag-border] hover:border-[--ag-accent]/30" : "border-[--ag-border] opacity-70"
+                      "bg-surface border p-5 flex items-center justify-between gap-4 transition-all",
+                      isActive ? "border-hairline hover:border-hairline" : "border-hairline opacity-70"
                     )}>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap mb-1">
-                        <h3 className="font-semibold text-[--ag-text]">{app.job?.title ?? "Unknown Position"}</h3>
+                        <h3 className="font-semibold text-ink">{app.job?.title ?? "Unknown Position"}</h3>
                         {!isActive && (
-                          <span className="text-xs font-semibold text-[--ag-muted] border border-[--ag-border] px-1.5 py-0.5">Closed</span>
+                          <span className="text-xs font-semibold text-muted-foreground border border-hairline px-1.5 py-0.5">Closed</span>
                         )}
                       </div>
-                      <div className="flex items-center gap-3 text-xs text-[--ag-muted] flex-wrap">
+                      <div className="flex items-center gap-3 text-xs text-muted-foreground flex-wrap">
                         <span className="flex items-center gap-1">
                           <Building2 className="h-3 w-3" /> {company}
                         </span>
@@ -160,18 +160,18 @@ export default function Applications() {
                           <span>{app.job.work_mode}</span>
                         )}
                         {app.job?.salary_range && (
-                          <span className="font-mono text-[--ag-text]">{app.job.salary_range}</span>
+                          <span className="font-mono text-ink">{app.job.salary_range}</span>
                         )}
                       </div>
                       {app.cover_note && (
-                        <p className="text-xs text-[--ag-muted] mt-2 line-clamp-1 italic">"{app.cover_note}"</p>
+                        <p className="text-xs text-muted-foreground mt-2 line-clamp-1 italic">"{app.cover_note}"</p>
                       )}
                     </div>
                     <div className="flex flex-col items-end gap-2 shrink-0">
                       <span className={cn("text-xs font-semibold px-2.5 py-1 border capitalize", STATUS_STYLES[app.status] ?? STATUS_STYLES.applied)}>
                         {app.status}
                       </span>
-                      <span className="text-xs font-mono text-[--ag-muted]">{relativeDate(app.applied_at)}</span>
+                      <span className="text-xs font-mono text-muted-foreground">{relativeDate(app.applied_at)}</span>
                     </div>
                   </div>
                 );
@@ -180,7 +180,7 @@ export default function Applications() {
           )}
 
           {!loading && applications.length > 0 && (
-            <p className="text-center text-xs text-[--ag-muted] font-mono">
+            <p className="text-center text-xs text-muted-foreground font-mono">
               {filtered.length} of {applications.length} applications
             </p>
           )}

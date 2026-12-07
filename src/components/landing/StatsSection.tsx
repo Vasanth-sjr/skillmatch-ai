@@ -9,14 +9,14 @@ const stats = [
 
 export function StatsSection() {
   return (
-    <section className="py-16 bg-[--ag-bg] border-t border-[--ag-border]">
+    <section className="py-16 bg-canvas border-t border-hairline">
       <div className="container mx-auto px-4">
-        <div className="border-t-4 border-t-[--ag-accent] bg-[--ag-surface] border-[--ag-border] border-[1px] p-8 card-shadow">
+        <div className="border-t-4 border-t-ink bg-surface border-hairline border-[1px] p-8 card-shadow">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             {stats.map((stat) => (
               <div key={stat.label} className="text-center">
-                <p className="text-4xl md:text-5xl font-mono font-semibold text-[--ag-accent] tracking-tight">{stat.value}</p>
-                <p className="text-xs font-semibold text-[--ag-muted] mt-2">{stat.label}</p>
+                <p className="text-4xl md:text-5xl font-mono font-semibold text-portal-text tracking-tight">{stat.value}</p>
+                <p className="text-xs font-semibold text-muted-foreground mt-2">{stat.label}</p>
               </div>
             ))}
           </div>

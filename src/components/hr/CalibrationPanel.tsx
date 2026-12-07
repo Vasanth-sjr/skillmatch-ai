@@ -31,7 +31,7 @@ export function CalibrationPanel({ employerId }: { employerId: string | undefine
 
   if (loading) {
     return (
-      <div className="bg-[--ag-surface] border border-[--ag-border] p-5 flex items-center gap-2 text-[--ag-muted]">
+      <div className="bg-surface border border-hairline p-5 flex items-center gap-2 text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin" />
         <span className="text-sm">Checking score calibration…</span>
       </div>
@@ -43,12 +43,12 @@ export function CalibrationPanel({ employerId }: { employerId: string | undefine
   const pct = (v: number | null) => v === null ? "—" : `${Math.round(v * 100)}%`;
 
   return (
-    <div className="bg-[--ag-surface] border border-[--ag-border] p-5 space-y-3">
+    <div className="bg-surface border border-hairline p-5 space-y-3">
       <div>
-        <h2 className="font-semibold text-[--ag-text] text-sm flex items-center gap-2">
-          <BarChart3 className="h-4 w-4 text-[--ag-accent]" /> Score Calibration
+        <h2 className="font-semibold text-ink text-sm flex items-center gap-2">
+          <BarChart3 className="h-4 w-4 text-portal-text" /> Score Calibration
         </h2>
-        <p className="text-[11px] text-[--ag-muted] mt-1">
+        <p className="text-[11px] text-muted-foreground mt-1">
           Whether higher AMSCE confidence has gone with better outcomes in your own hiring.
         </p>
       </div>
@@ -62,7 +62,7 @@ export function CalibrationPanel({ employerId }: { employerId: string | undefine
       {report.interpretable && report.separation !== null && (
         <p className={cn(
           "text-xs font-semibold",
-          report.separation > 0 ? "text-[--ag-success]" : "text-[--ag-warning]",
+          report.separation > 0 ? "text-ink" : "text-attention",
         )}>
           {report.separation > 0
             ? `Candidates you hired scored ${Math.round(report.separation * 100)} points higher on average.`
@@ -70,36 +70,36 @@ export function CalibrationPanel({ employerId }: { employerId: string | undefine
         </p>
       )}
 
-      <p className="text-[11px] text-[--ag-muted]">{report.note}</p>
+      <p className="text-[11px] text-muted-foreground">{report.note}</p>
 
       {/* Reviewer verdicts vs the evidence gathered independently.
           Hiring outcomes are the stronger signal but most employers will
           have only a handful for months; graded reviews accumulate far
           sooner and give the same question an earlier answer. */}
       {verdicts && verdicts.totalReviews > 0 && (
-        <div className="pt-3 border-t border-[--ag-border] space-y-2">
-          <p className="text-[10px] font-semibold text-[--ag-muted]">
+        <div className="pt-3 border-t border-hairline space-y-2">
+          <p className="text-[10px] font-semibold text-muted-foreground">
             Reviewer verdict vs evidence
           </p>
 
           <div className="space-y-1">
             {verdicts.rows.filter(r => r.reviewCount > 0).map(r => (
               <div key={r.recommendation} className="flex items-center gap-2">
-                <span className="text-[11px] text-[--ag-text] w-24 shrink-0 capitalize">
+                <span className="text-[11px] text-ink w-24 shrink-0 capitalize">
                   {r.recommendation.replace("_", " ")}
                 </span>
-                <span className="text-[10px] text-[--ag-muted] w-14 shrink-0 font-mono">
+                <span className="text-[10px] text-muted-foreground w-14 shrink-0 font-mono">
                   n={r.reviewCount}
                 </span>
-                <div className="flex-1 h-2 bg-[--ag-border]">
+                <div className="flex-1 h-2 bg-surface-subtle">
                   {r.meanConfidence !== null && (
                     <div
-                      className="h-full bg-[--ag-accent]"
+                      className="h-full bg-ink"
                       style={{ width: `${Math.round(r.meanConfidence * 100)}%` }}
                     />
                   )}
                 </div>
-                <span className="text-[11px] font-mono text-[--ag-muted] w-10 text-right shrink-0">
+                <span className="text-[11px] font-mono text-muted-foreground w-10 text-right shrink-0">
                   {r.meanConfidence === null ? "—" : `${Math.round(r.meanConfidence * 100)}%`}
                 </span>
               </div>
@@ -109,7 +109,7 @@ export function CalibrationPanel({ employerId }: { employerId: string | undefine
           {verdicts.interpretable && verdicts.ordersCorrectly !== null && (
             <p className={cn(
               "text-xs font-semibold",
-              verdicts.ordersCorrectly ? "text-[--ag-success]" : "text-[--ag-warning]",
+              verdicts.ordersCorrectly ? "text-ink" : "text-attention",
             )}>
               {verdicts.ordersCorrectly
                 ? "Evidence tracks your reviewers' conclusions."
@@ -117,14 +117,14 @@ export function CalibrationPanel({ employerId }: { employerId: string | undefine
             </p>
           )}
 
-          <p className="text-[11px] text-[--ag-muted]">{verdicts.note}</p>
+          <p className="text-[11px] text-muted-foreground">{verdicts.note}</p>
         </div>
       )}
 
-      <div className="flex items-start gap-1.5 pt-2 border-t border-[--ag-border]">
-        <Info className="h-3 w-3 mt-0.5 shrink-0 text-[--ag-muted]" />
-        <p className="text-[11px] text-[--ag-muted]">
-          Module weights are <span className="font-semibold text-[--ag-text]">never tuned automatically</span> from
+      <div className="flex items-start gap-1.5 pt-2 border-t border-hairline">
+        <Info className="h-3 w-3 mt-0.5 shrink-0 text-muted-foreground" />
+        <p className="text-[11px] text-muted-foreground">
+          Module weights are <span className="font-semibold text-ink">never tuned automatically</span> from
           these outcomes. Hiring data encodes whatever preferences a process already
           had, and optimising a score to predict past decisions would reproduce them
           behind a number that looks objective. Changes stay a deliberate human call.
@@ -136,9 +136,9 @@ export function CalibrationPanel({ employerId }: { employerId: string | undefine
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="bg-[--ag-bg] border border-[--ag-border] px-3 py-2">
-      <p className="text-[10px] font-semibold text-[--ag-muted]">{label}</p>
-      <p className="text-lg font-mono font-semibold text-[--ag-text] leading-tight">{value}</p>
+    <div className="bg-canvas border border-hairline px-3 py-2">
+      <p className="text-[10px] font-semibold text-muted-foreground">{label}</p>
+      <p className="text-lg font-mono font-semibold text-ink leading-tight">{value}</p>
     </div>
   );
 }

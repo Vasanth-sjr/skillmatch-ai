@@ -49,12 +49,12 @@ function StatCard({ label, value, icon: Icon, accent }: {
   label: string; value: string | number; icon: React.ElementType; accent?: boolean;
 }) {
   return (
-    <div className={cn("bg-[--ag-surface] border p-5 space-y-3", accent ? "border-[--ag-accent]/40" : "border-[--ag-border]")}>
+    <div className={cn("bg-surface border p-5 space-y-3", accent ? "border-hairline" : "border-hairline")}>
       <div className="flex items-center justify-between">
-        <p className="text-xs font-semibold text-[--ag-muted]">{label}</p>
-        <Icon className={cn("h-4 w-4", accent ? "text-[--ag-accent]" : "text-[--ag-muted]")} />
+        <p className="text-xs font-semibold text-muted-foreground">{label}</p>
+        <Icon className={cn("h-4 w-4", accent ? "text-portal-text" : "text-muted-foreground")} />
       </div>
-      <p className={cn("text-3xl font-mono font-semibold", accent ? "text-[--ag-accent]" : "text-[--ag-text]")}>
+      <p className={cn("text-3xl font-mono font-semibold", accent ? "text-portal-text" : "text-ink")}>
         {value}
       </p>
     </div>
@@ -65,7 +65,7 @@ function ScoreBar({ score }: { score: number }) {
   const { color } = getFitLabel(score);
   return (
     <div className="flex items-center gap-3 min-w-[140px]">
-      <div className="flex-1 h-1.5 bg-[--ag-border]">
+      <div className="flex-1 h-1.5 bg-surface-subtle">
         <div
           className="h-full transition-all duration-700"
           style={{ width: `${score}%`, backgroundColor: color }}
@@ -86,7 +86,7 @@ function RankBadge({ rank }: { rank: number }) {
     rank === 1 ? "bg-amber-500/20 border-amber-500/50 text-amber-400" :
     rank === 2 ? "bg-slate-500/20 border-slate-400/50 text-slate-300" :
     rank === 3 ? "bg-orange-800/20 border-orange-700/50 text-orange-400" :
-    "bg-[--ag-bg] border-[--ag-border] text-[--ag-muted]";
+    "bg-canvas border-hairline text-muted-foreground";
 
   return (
     <div className={cn("w-8 h-8 flex items-center justify-center font-mono font-semibold text-sm border shrink-0", styles)}>
@@ -202,10 +202,10 @@ export default function Reports() {
 
         {/* Header */}
         <div>
-          <h1 className="text-2xl font-semibold text-[--ag-text] flex items-center gap-2">
-            <BarChart3 className="h-6 w-6 text-[--ag-accent]" /> Reports & Rankings
+          <h1 className="text-2xl font-semibold text-ink flex items-center gap-2">
+            <BarChart3 className="h-6 w-6 text-portal-text" /> Reports & Rankings
           </h1>
-          <p className="text-[--ag-muted] text-sm mt-0.5">
+          <p className="text-muted-foreground text-sm mt-0.5">
             Candidate fit scores, pipeline overview, and hiring insights
           </p>
         </div>
@@ -222,21 +222,21 @@ export default function Reports() {
 
         {/* Pipeline bar chart */}
         {!loading && (
-          <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
-            <h2 className="font-semibold text-[--ag-text] text-sm mb-4 flex items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-[--ag-accent]" /> Hiring Pipeline
+          <div className="bg-surface border border-hairline p-5">
+            <h2 className="font-semibold text-ink text-sm mb-4 flex items-center gap-2">
+              <TrendingUp className="h-4 w-4 text-portal-text" /> Hiring Pipeline
             </h2>
             <div className="flex items-end gap-4 h-28">
               {(Object.entries(pipeline) as [string, number][]).map(([stage, count]) => (
                 <div key={stage} className="flex flex-col items-center gap-2 flex-1">
-                  <span className="text-sm font-mono font-semibold text-[--ag-accent]">{count}</span>
-                  <div className="w-full bg-[--ag-bg] border border-[--ag-border] relative" style={{ height: "60px" }}>
+                  <span className="text-sm font-mono font-semibold text-portal-text">{count}</span>
+                  <div className="w-full bg-canvas border border-hairline relative" style={{ height: "60px" }}>
                     <div
-                      className="absolute bottom-0 left-0 right-0 bg-[--ag-accent] transition-all duration-700"
+                      className="absolute bottom-0 left-0 right-0 bg-ink transition-all duration-700"
                       style={{ height: `${(count / maxPipeline) * 100}%` }}
                     />
                   </div>
-                  <span className="text-[10px] text-[--ag-muted] font-semibold capitalize">{stage}</span>
+                  <span className="text-[10px] text-muted-foreground font-semibold capitalize">{stage}</span>
                 </div>
               ))}
             </div>
@@ -244,9 +244,9 @@ export default function Reports() {
         )}
 
         {/* Candidate Ranking Leaderboard */}
-        <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
+        <div className="bg-surface border border-hairline p-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-            <h2 className="font-semibold text-[--ag-text] text-sm flex items-center gap-2">
+            <h2 className="font-semibold text-ink text-sm flex items-center gap-2">
               <Trophy className="h-4 w-4 text-amber-400" /> Candidate Fit Score Ranking
             </h2>
 
@@ -257,14 +257,14 @@ export default function Reports() {
                 <select
                   value={statusFilter}
                   onChange={e => setStatusFilter(e.target.value as typeof statusFilter)}
-                  className="h-8 border border-[--ag-border] bg-[--ag-bg] px-3 pr-7 text-xs text-[--ag-text] focus:outline-none focus:border-[--ag-accent] appearance-none"
+                  className="h-8 border border-hairline bg-canvas px-3 pr-7 text-xs text-ink focus:outline-none focus:border-ink appearance-none"
                 >
                   <option value="all">All Statuses</option>
                   <option value="applied">Applied</option>
                   <option value="reviewing">Reviewing</option>
                   <option value="shortlisted">Shortlisted</option>
                 </select>
-                <ChevronDown className="absolute right-1.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[--ag-muted] pointer-events-none" />
+                <ChevronDown className="absolute right-1.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
               </div>
 
               {/* Job filter */}
@@ -272,18 +272,18 @@ export default function Reports() {
                 <select
                   value={selectedJob}
                   onChange={e => setSelectedJob(e.target.value)}
-                  className="h-8 border border-[--ag-border] bg-[--ag-bg] px-3 pr-7 text-xs text-[--ag-text] focus:outline-none focus:border-[--ag-accent] appearance-none min-w-[180px]"
+                  className="h-8 border border-hairline bg-canvas px-3 pr-7 text-xs text-ink focus:outline-none focus:border-ink appearance-none min-w-[180px]"
                 >
                   <option value="all">All Jobs</option>
                   {jobs.map(j => <option key={j.id} value={j.id}>{j.title}</option>)}
                 </select>
-                <ChevronDown className="absolute right-1.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[--ag-muted] pointer-events-none" />
+                <ChevronDown className="absolute right-1.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
               </div>
             </div>
           </div>
 
           {/* Score legend */}
-          <div className="flex flex-wrap gap-x-4 gap-y-1 mb-4 text-[10px] text-[--ag-muted] font-semibold">
+          <div className="flex flex-wrap gap-x-4 gap-y-1 mb-4 text-[10px] text-muted-foreground font-semibold">
             {[["80–100", "#10B981", "Excellent"], ["65–79", "#0E7490", "Strong"], ["50–64", "#3B82F6", "Good"], ["35–49", "#F59E0B", "Fair"], ["0–34", "#EF4444", "Weak"]].map(([range, color, label]) => (
               <span key={label} className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 inline-block rounded-full" style={{ backgroundColor: color as string }} />
@@ -294,18 +294,18 @@ export default function Reports() {
 
           {loading ? (
             <div className="space-y-3">
-              {[1, 2, 3, 4, 5].map(i => <div key={i} className="h-16 bg-[--ag-bg] border border-[--ag-border] animate-pulse" />)}
+              {[1, 2, 3, 4, 5].map(i => <div key={i} className="h-16 bg-canvas border border-hairline animate-pulse" />)}
             </div>
           ) : ranked.length === 0 ? (
-            <div className="text-center py-16 border border-dashed border-[--ag-border]">
-              <Target className="h-10 w-10 text-[--ag-border] mx-auto mb-3" />
-              <p className="font-semibold text-[--ag-muted]">No candidates to rank</p>
-              <p className="text-xs text-[--ag-muted] mt-1">Post a job or adjust filters to see rankings.</p>
+            <div className="text-center py-16 border border-dashed border-hairline">
+              <Target className="h-10 w-10 text-light-gray mx-auto mb-3" />
+              <p className="font-semibold text-muted-foreground">No candidates to rank</p>
+              <p className="text-xs text-muted-foreground mt-1">Post a job or adjust filters to see rankings.</p>
             </div>
           ) : (
             <>
               {/* Table header */}
-              <div className="hidden sm:grid grid-cols-[32px_1fr_120px_160px_80px_32px] gap-3 px-3 py-2 text-[10px] font-semibold text-[--ag-muted] border-b border-[--ag-border] mb-1">
+              <div className="hidden sm:grid grid-cols-[32px_1fr_120px_160px_80px_32px] gap-3 px-3 py-2 text-[10px] font-semibold text-muted-foreground border-b border-hairline mb-1">
                 <span>#</span>
                 <span>Candidate</span>
                 <span>Applied For</span>
@@ -324,8 +324,8 @@ export default function Reports() {
                     <div
                       key={app.id}
                       className={cn(
-                        "grid grid-cols-1 sm:grid-cols-[32px_1fr_120px_160px_80px_32px] gap-3 items-center px-3 py-3 border transition-all hover:border-[--ag-accent]/30",
-                        i === 0 ? "border-amber-500/20 bg-amber-950/10" : "border-[--ag-border] bg-[--ag-bg]"
+                        "grid grid-cols-1 sm:grid-cols-[32px_1fr_120px_160px_80px_32px] gap-3 items-center px-3 py-3 border transition-all hover:border-hairline",
+                        i === 0 ? "border-amber-500/20 bg-amber-950/10" : "border-hairline bg-canvas"
                       )}
                     >
                       {/* Rank */}
@@ -334,30 +334,30 @@ export default function Reports() {
                       {/* Candidate */}
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <div className="h-7 w-7 bg-[--ag-accent-dim] flex items-center justify-center shrink-0 text-[--ag-accent] font-semibold text-xs">
+                          <div className="h-7 w-7 bg-portal-tint flex items-center justify-center shrink-0 text-portal-text font-semibold text-xs">
                             {p?.full_name?.charAt(0).toUpperCase() ?? "?"}
                           </div>
                           <div className="min-w-0">
-                            <p className="font-semibold text-[--ag-text] text-sm truncate">{p?.full_name ?? "Unknown"}</p>
+                            <p className="font-semibold text-ink text-sm truncate">{p?.full_name ?? "Unknown"}</p>
                             {goalPath && (
-                              <p className="text-[10px] text-[--ag-muted] truncate">{goalPath.emoji} {goalPath.label}</p>
+                              <p className="text-[10px] text-muted-foreground truncate">{goalPath.emoji} {goalPath.label}</p>
                             )}
                           </div>
                         </div>
                         {/* Status badge on mobile */}
                         <div className="sm:hidden mt-1">
-                          <span className="text-[10px] font-semibold capitalize text-[--ag-muted]">{app.status}</span>
+                          <span className="text-[10px] font-semibold capitalize text-muted-foreground">{app.status}</span>
                         </div>
                       </div>
 
                       {/* Job */}
                       <div className="min-w-0 hidden sm:block">
-                        <p className="text-xs text-[--ag-muted] truncate">{app.job?.title ?? "—"}</p>
+                        <p className="text-xs text-muted-foreground truncate">{app.job?.title ?? "—"}</p>
                         <span className={cn(
                           "text-[10px] font-semibold capitalize",
                           app.status === "shortlisted" ? "text-emerald-400" :
                           app.status === "hired" ? "text-purple-400" :
-                          app.status === "rejected" ? "text-red-400" : "text-[--ag-muted]"
+                          app.status === "rejected" ? "text-red-400" : "text-muted-foreground"
                         )}>
                           {app.status}
                         </span>
@@ -367,13 +367,13 @@ export default function Reports() {
                       <div className="hidden sm:block">
                         {app.breakdown
                           ? <ScoreBar score={app.breakdown.total} />
-                          : <span className="text-xs text-[--ag-muted]">—</span>
+                          : <span className="text-xs text-muted-foreground">—</span>
                         }
                         <p className="text-[10px] mt-0.5" style={{ color: fitColor }}>{fitLabel}</p>
                       </div>
 
                       {/* Breakdown mini */}
-                      <div className="hidden sm:block text-[10px] text-[--ag-muted] space-y-0.5 font-mono">
+                      <div className="hidden sm:block text-[10px] text-muted-foreground space-y-0.5 font-mono">
                         {app.breakdown && (
                           <>
                             <div>Sk {app.breakdown.skillsScore}/70</div>
@@ -388,7 +388,7 @@ export default function Reports() {
                         {p?.id && (
                           <button
                             onClick={() => navigate(`/hr/candidates/${p.id}`)}
-                            className="p-1.5 border border-[--ag-border] text-[--ag-muted] hover:border-[--ag-accent] hover:text-[--ag-accent] transition-all"
+                            className="p-1.5 border border-hairline text-muted-foreground hover:border-ink hover:text-portal-text transition-all"
                             title="View Profile"
                           >
                             <ExternalLink className="h-3.5 w-3.5" />
@@ -400,7 +400,7 @@ export default function Reports() {
                 })}
               </div>
 
-              <p className="text-[10px] text-[--ag-muted] mt-3 text-right">
+              <p className="text-[10px] text-muted-foreground mt-3 text-right">
                 Fit Score = Skills (40) + Domain (20) + Experience (20) + Portfolio (10) + Profile (10)
               </p>
             </>

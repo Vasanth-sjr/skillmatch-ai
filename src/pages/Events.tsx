@@ -19,18 +19,18 @@ const TYPE_ICONS: Record<ResourceType, typeof BookOpen> = {
 };
 
 const TYPE_STYLES: Record<ResourceType, string> = {
-  Course:    "bg-[--ag-accent-dim] text-[--ag-accent] border-[--ag-accent]/30",
+  Course:    "bg-portal-tint text-portal-text border-hairline",
   YouTube:   "bg-red-950/30 text-red-400 border-red-900/30",
   Community: "bg-purple-950/30 text-purple-400 border-purple-900/30",
-  Practice:  "bg-[--ag-success]/10 text-[--ag-success] border-[--ag-success]/20",
+  Practice:  "bg-surface-subtle text-ink border-hairline",
   Book:      "bg-amber-950/30 text-amber-400 border-amber-900/30",
-  Tool:      "bg-[--ag-muted]/10 text-[--ag-muted] border-[--ag-border]",
+  Tool:      "bg-surface-subtle text-muted-foreground border-hairline",
 };
 
 function ResourceCard({ r, onOpen }: { r: LearningResource; onOpen: (r: LearningResource) => void }) {
   const Icon = TYPE_ICONS[r.type];
   return (
-    <div className="bg-[--ag-surface] border border-[--ag-border] p-5 flex flex-col gap-3 hover:shadow-[0_4px_20px_-5px_rgba(0,216,255,0.12)] hover:border-[--ag-accent]/40 transition-all duration-200">
+    <div className="bg-surface border border-hairline p-5 flex flex-col gap-3 hover:shadow-[0_4px_20px_-5px_rgba(0,216,255,0.12)] hover:border-hairline transition-all duration-200">
       {/* Badges */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -41,29 +41,29 @@ function ResourceCard({ r, onOpen }: { r: LearningResource; onOpen: (r: Learning
             className={cn(
               "px-2 py-0.5 text-[10px] font-semibold  border",
               r.free
-                ? "bg-[--ag-success]/10 text-[--ag-success] border-[--ag-success]/20"
-                : "bg-[--ag-bg] text-[--ag-muted] border-[--ag-border]",
+                ? "bg-surface-subtle text-ink border-hairline"
+                : "bg-canvas text-muted-foreground border-hairline",
             )}
           >
             {r.free ? "Free" : "Paid"}
           </span>
         </div>
-        <span className="text-[10px] text-[--ag-muted] font-mono">{r.level}</span>
+        <span className="text-[10px] text-muted-foreground font-mono">{r.level}</span>
       </div>
 
       {/* Title + platform */}
       <div>
-        <h3 className="text-sm font-semibold text-[--ag-text] leading-snug">{r.title}</h3>
-        <p className="text-[10px] text-[--ag-muted] font-mono mt-0.5">{r.platform}</p>
+        <h3 className="text-sm font-semibold text-ink leading-snug">{r.title}</h3>
+        <p className="text-[10px] text-muted-foreground font-mono mt-0.5">{r.platform}</p>
       </div>
 
       {/* Description */}
-      <p className="text-xs text-[--ag-muted] leading-relaxed flex-1">{r.description}</p>
+      <p className="text-xs text-muted-foreground leading-relaxed flex-1">{r.description}</p>
 
       {/* Tags */}
       <div className="flex flex-wrap gap-1.5">
         {r.tags.slice(0, 4).map(tag => (
-          <span key={tag} className="px-1.5 py-0.5 text-[10px] text-[--ag-muted] bg-[--ag-bg] border border-[--ag-border]">
+          <span key={tag} className="px-1.5 py-0.5 text-[10px] text-muted-foreground bg-canvas border border-hairline">
             {tag}
           </span>
         ))}
@@ -75,7 +75,7 @@ function ResourceCard({ r, onOpen }: { r: LearningResource; onOpen: (r: Learning
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => onOpen(r)}
-        className="flex items-center justify-center gap-2 py-2 text-xs font-semibold bg-[--ag-accent-dim] text-[--ag-accent] border border-[--ag-accent]/30 hover:bg-[--ag-accent]/20 transition-colors"
+        className="flex items-center justify-center gap-2 py-2 text-xs font-semibold bg-portal-tint text-portal-text border border-hairline hover:bg-surface-subtle transition-colors"
       >
         Open Resource <ExternalLink className="h-3.5 w-3.5" />
       </a>
@@ -126,24 +126,24 @@ const Events = () => {
 
           {/* Header */}
           <div>
-            <h1 className="text-3xl font-semibold text-[--ag-text] tracking-tight flex items-center gap-3">
-              <GraduationCap className="h-8 w-8 text-[--ag-accent]" />
+            <h1 className="text-3xl font-semibold text-ink tracking-tight flex items-center gap-3">
+              <GraduationCap className="h-8 w-8 text-portal-text" />
               Learning Resources
             </h1>
-            <p className="text-sm text-[--ag-muted] mt-1">
+            <p className="text-sm text-muted-foreground mt-1">
               Curated, high-quality resources per career path ·{" "}
-              <span className="text-[--ag-success] font-semibold">{freeCount}</span>/{resources.length} free
+              <span className="text-ink font-semibold">{freeCount}</span>/{resources.length} free
             </p>
           </div>
 
           {/* Controls */}
           <div className="flex items-center gap-4 flex-wrap">
             <div className="flex items-center gap-2">
-              <label className="text-xs font-semibold text-[--ag-muted]">Path</label>
+              <label className="text-xs font-semibold text-muted-foreground">Path</label>
               <select
                 value={selectedPath}
                 onChange={e => setSelectedPath(e.target.value as CareerPathKey)}
-                className="bg-[--ag-surface] border border-[--ag-border] text-[--ag-text] text-sm px-3 py-1.5 focus:outline-none focus:border-[--ag-accent] cursor-pointer"
+                className="bg-surface border border-hairline text-ink text-sm px-3 py-1.5 focus:outline-none focus:border-ink cursor-pointer"
               >
                 {Object.entries(CAREER_PATHS).map(([key, path]) => (
                   <option key={key} value={key}>{path.emoji} {path.label}</option>
@@ -159,8 +159,8 @@ const Events = () => {
                   className={cn(
                     "px-3 py-1.5 text-xs font-semibold  border transition-all",
                     typeFilter === f
-                      ? "bg-[--ag-accent] text-surface border-[--ag-accent]"
-                      : "bg-[--ag-surface] border-[--ag-border] text-[--ag-muted] hover:border-[--ag-accent]/40",
+                      ? "bg-ink text-surface border-ink"
+                      : "bg-surface border-hairline text-muted-foreground hover:border-hairline",
                   )}
                 >
                   {f}
@@ -171,11 +171,11 @@ const Events = () => {
 
           {/* Section label */}
           <div className="flex items-center gap-2">
-            <span className="text-base font-semibold text-[--ag-text]">
+            <span className="text-base font-semibold text-ink">
               {pathInfo.emoji} {pathInfo.label}
             </span>
-            <span className="text-[--ag-muted]">·</span>
-            <span className="text-xs text-[--ag-muted]">{filtered.length} resources</span>
+            <span className="text-muted-foreground">·</span>
+            <span className="text-xs text-muted-foreground">{filtered.length} resources</span>
           </div>
 
           {/* Grid */}
@@ -184,7 +184,7 @@ const Events = () => {
               {filtered.map(r => <ResourceCard key={r.id} r={r} onOpen={logEngagement} />)}
             </div>
           ) : (
-            <div className="text-center py-16 text-[--ag-muted]">
+            <div className="text-center py-16 text-muted-foreground">
               <p className="text-sm">No resources match this filter.</p>
             </div>
           )}

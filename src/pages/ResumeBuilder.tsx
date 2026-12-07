@@ -105,11 +105,11 @@ async function saveDraft(uid: string, d: ResumeData) {
 function Field({ label, required, children, hint }: { label: string; required?: boolean; children: React.ReactNode; hint?: string }) {
   return (
     <div className="space-y-1">
-      <label className="text-xs font-semibold text-[--ag-muted]">
-        {label}{required && <span className="text-[--ag-danger] ml-0.5">*</span>}
+      <label className="text-xs font-semibold text-muted-foreground">
+        {label}{required && <span className="text-attention ml-0.5">*</span>}
       </label>
       {children}
-      {hint && <p className="text-[10px] text-[--ag-muted]">{hint}</p>}
+      {hint && <p className="text-[10px] text-muted-foreground">{hint}</p>}
     </div>
   );
 }
@@ -123,7 +123,7 @@ function Input({ value, onChange, placeholder, type = "text", className }: {
       value={value}
       onChange={e => onChange(e.target.value)}
       placeholder={placeholder}
-      className={cn("w-full bg-[--ag-bg] border border-[--ag-border] text-[--ag-text] text-sm px-3 py-2 focus:outline-none focus:border-[--ag-accent] placeholder:text-[--ag-muted]/50", className)}
+      className={cn("w-full bg-canvas border border-hairline text-ink text-sm px-3 py-2 focus:outline-none focus:border-ink placeholder:text-muted-foreground", className)}
     />
   );
 }
@@ -135,7 +135,7 @@ function Select({ value, onChange, options, placeholder }: {
     <select
       value={value}
       onChange={e => onChange(e.target.value)}
-      className="w-full bg-[--ag-bg] border border-[--ag-border] text-[--ag-text] text-sm px-3 py-2 focus:outline-none focus:border-[--ag-accent] cursor-pointer"
+      className="w-full bg-canvas border border-hairline text-ink text-sm px-3 py-2 focus:outline-none focus:border-ink cursor-pointer"
     >
       {placeholder && <option value="">{placeholder}</option>}
       {options.map(o => <option key={o} value={o}>{o}</option>)}
@@ -159,7 +159,7 @@ function SelectOrCustom({ value, onChange, options, placeholder }: {
       <select
         value={showCustom ? "__custom__" : value}
         onChange={e => handleSelect(e.target.value)}
-        className="w-full bg-[--ag-bg] border border-[--ag-border] text-[--ag-text] text-sm px-3 py-2 focus:outline-none focus:border-[--ag-accent] cursor-pointer"
+        className="w-full bg-canvas border border-hairline text-ink text-sm px-3 py-2 focus:outline-none focus:border-ink cursor-pointer"
       >
         {placeholder && <option value="">{placeholder}</option>}
         {options.map(o => <option key={o} value={o}>{o}</option>)}
@@ -181,7 +181,7 @@ function Textarea({ value, onChange, placeholder, rows = 3 }: {
       onChange={e => onChange(e.target.value)}
       placeholder={placeholder}
       rows={rows}
-      className="w-full bg-[--ag-bg] border border-[--ag-border] text-[--ag-text] text-sm px-3 py-2 focus:outline-none focus:border-[--ag-accent] resize-none placeholder:text-[--ag-muted]/50"
+      className="w-full bg-canvas border border-hairline text-ink text-sm px-3 py-2 focus:outline-none focus:border-ink resize-none placeholder:text-muted-foreground"
     />
   );
 }
@@ -192,11 +192,11 @@ function ScoreRow({ scoreType, score, onTypeChange, onScoreChange }: {
 }) {
   return (
     <div className="flex gap-2">
-      <div className="flex border border-[--ag-border] overflow-hidden shrink-0">
+      <div className="flex border border-hairline overflow-hidden shrink-0">
         {(["%", "CGPA"] as const).map(t => (
           <button key={t} type="button" onClick={() => onTypeChange(t)}
             className={cn("px-3 py-2 text-xs font-semibold transition-colors",
-              scoreType === t ? "bg-[--ag-accent] text-surface" : "bg-[--ag-bg] text-[--ag-muted] hover:bg-[--ag-surface]"
+              scoreType === t ? "bg-ink text-surface" : "bg-canvas text-muted-foreground hover:bg-surface"
             )}
           >{t}</button>
         ))}
@@ -225,7 +225,7 @@ const STEPS = [
 function Step1({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknown) => void }) {
   return (
     <div className="space-y-4">
-      <h2 className="text-lg font-semibold text-[--ag-text]">Personal Information</h2>
+      <h2 className="text-lg font-semibold text-ink">Personal Information</h2>
       <div className="grid md:grid-cols-2 gap-4">
         <Field label="Full Name" required>
           <Input value={d.fullName} onChange={v => set("fullName", v)} placeholder="e.g. Priya Sharma" />
@@ -250,7 +250,7 @@ function Step1({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
 function Step2({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknown) => void }) {
   return (
     <div className="space-y-4">
-      <h2 className="text-lg font-semibold text-[--ag-text]">Links & Profiles</h2>
+      <h2 className="text-lg font-semibold text-ink">Links & Profiles</h2>
       <div className="space-y-4">
         <Field label="LinkedIn Profile URL">
           <Input value={d.linkedin} onChange={v => set("linkedin", v)} placeholder="https://linkedin.com/in/your-name" />
@@ -277,7 +277,7 @@ function Step3({ d, set, profile }: { d: ResumeData; set: (k: keyof ResumeData, 
 
   return (
     <div className="space-y-4">
-      <h2 className="text-lg font-semibold text-[--ag-text]">Career Objective</h2>
+      <h2 className="text-lg font-semibold text-ink">Career Objective</h2>
       <Field label="Career Goal / Target Role" required>
         <Select
           value={d.careerGoal}
@@ -292,7 +292,7 @@ function Step3({ d, set, profile }: { d: ResumeData; set: (k: keyof ResumeData, 
             <button
               type="button"
               onClick={suggest}
-              className="text-[10px] font-semibold text-[--ag-accent] hover:underline"
+              className="text-[10px] font-semibold text-portal-text hover:underline"
             >
               ✨ Auto-fill from career goal
             </button>
@@ -316,11 +316,11 @@ function Step4({ d, setEdu }: {
 }) {
   return (
     <div className="space-y-6">
-      <h2 className="text-lg font-semibold text-[--ag-text]">Education</h2>
+      <h2 className="text-lg font-semibold text-ink">Education</h2>
 
       {/* 10th */}
-      <div className="border border-[--ag-border] p-4 space-y-3">
-        <p className="text-xs font-semibold text-[--ag-accent]">10th / SSC / Matriculation</p>
+      <div className="border border-hairline p-4 space-y-3">
+        <p className="text-xs font-semibold text-portal-text">10th / SSC / Matriculation</p>
         <div className="grid md:grid-cols-2 gap-3">
           <Field label="School Name" required>
             <Input value={d.edu10.school} onChange={v => setEdu("edu10", "school", v)} placeholder="St. Xavier's High School" />
@@ -343,8 +343,8 @@ function Step4({ d, setEdu }: {
       </div>
 
       {/* 12th */}
-      <div className="border border-[--ag-border] p-4 space-y-3">
-        <p className="text-xs font-semibold text-[--ag-accent]">12th / HSC / Intermediate / Diploma</p>
+      <div className="border border-hairline p-4 space-y-3">
+        <p className="text-xs font-semibold text-portal-text">12th / HSC / Intermediate / Diploma</p>
         <div className="grid md:grid-cols-2 gap-3">
           <Field label="School / College Name" required>
             <Input value={d.edu12.school} onChange={v => setEdu("edu12", "school", v)} placeholder="Delhi Public School" />
@@ -370,8 +370,8 @@ function Step4({ d, setEdu }: {
       </div>
 
       {/* Degree */}
-      <div className="border border-[--ag-border] p-4 space-y-3">
-        <p className="text-xs font-semibold text-[--ag-accent]">Undergraduate Degree</p>
+      <div className="border border-hairline p-4 space-y-3">
+        <p className="text-xs font-semibold text-portal-text">Undergraduate Degree</p>
         <div className="grid md:grid-cols-2 gap-3">
           <Field label="College Name" required>
             <Input value={d.eduDeg.college} onChange={v => setEdu("eduDeg", "college", v)} placeholder="PSG College of Technology" />
@@ -414,13 +414,13 @@ function Step5({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-[--ag-text]">Technical Skills</h2>
-        <span className="text-xs text-[--ag-muted] font-mono">{d.selectedSkills.length} selected</span>
+        <h2 className="text-lg font-semibold text-ink">Technical Skills</h2>
+        <span className="text-xs text-muted-foreground font-mono">{d.selectedSkills.length} selected</span>
       </div>
 
       {Object.entries(TECH_SKILLS_BY_CATEGORY).map(([cat, skills]) => (
         <div key={cat} className="space-y-2">
-          <p className="text-[10px] font-semibold text-[--ag-muted]">{cat}</p>
+          <p className="text-[10px] font-semibold text-muted-foreground">{cat}</p>
           <div className="flex flex-wrap gap-2">
             {skills.map(skill => {
               const on = d.selectedSkills.includes(skill);
@@ -432,8 +432,8 @@ function Step5({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
                   className={cn(
                     "px-3 py-1.5 text-xs font-semibold border transition-all flex items-center gap-1.5",
                     on
-                      ? "bg-[--ag-accent] text-surface border-[--ag-accent]"
-                      : "bg-[--ag-bg] border-[--ag-border] text-[--ag-muted] hover:border-[--ag-accent]/40 hover:text-[--ag-text]",
+                      ? "bg-ink text-surface border-ink"
+                      : "bg-canvas border-hairline text-muted-foreground hover:border-hairline hover:text-ink",
                   )}
                 >
                   {on && <Check className="h-3 w-3" />} {skill}
@@ -444,8 +444,8 @@ function Step5({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
         </div>
       ))}
 
-      <div className="space-y-2 pt-2 border-t border-[--ag-border]">
-        <p className="text-[10px] font-semibold text-[--ag-muted]">Additional / Custom Skills</p>
+      <div className="space-y-2 pt-2 border-t border-hairline">
+        <p className="text-[10px] font-semibold text-muted-foreground">Additional / Custom Skills</p>
         <Textarea
           value={d.customSkills}
           onChange={v => set("customSkills", v)}
@@ -467,8 +467,8 @@ function Step6({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
 
   return (
     <div className="space-y-4">
-      <h2 className="text-lg font-semibold text-[--ag-text]">Languages</h2>
-      <p className="text-xs text-[--ag-muted]">Languages you can communicate in (spoken / written).</p>
+      <h2 className="text-lg font-semibold text-ink">Languages</h2>
+      <p className="text-xs text-muted-foreground">Languages you can communicate in (spoken / written).</p>
 
       <div className="space-y-3">
         {d.languages.map((lang, i) => (
@@ -480,7 +480,7 @@ function Step6({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
               <Select value={lang.proficiency} onChange={v => update(i, "proficiency", v)} options={PROFICIENCY_LEVELS} />
             </Field>
             <button type="button" onClick={() => remove(i)} disabled={d.languages.length <= 1}
-              className="p-2 text-[--ag-danger] hover:bg-[--ag-danger]/10 border border-[--ag-border] disabled:opacity-30 disabled:cursor-not-allowed transition-colors mb-0.5"
+              className="p-2 text-attention hover:bg-attention-bg border border-hairline disabled:opacity-30 disabled:cursor-not-allowed transition-colors mb-0.5"
             >
               <Trash2 className="h-4 w-4" />
             </button>
@@ -489,7 +489,7 @@ function Step6({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
       </div>
 
       <button type="button" onClick={add}
-        className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-[--ag-accent] border border-[--ag-accent]/30 hover:bg-[--ag-accent-dim] transition-colors"
+        className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-portal-text border border-hairline hover:bg-portal-tint transition-colors"
       >
         <Plus className="h-3.5 w-3.5" /> Add Language
       </button>
@@ -506,14 +506,14 @@ function Step7({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
 
   return (
     <div className="space-y-5">
-      <h2 className="text-lg font-semibold text-[--ag-text]">Projects</h2>
+      <h2 className="text-lg font-semibold text-ink">Projects</h2>
 
       {d.projects.map((proj, i) => (
-        <div key={i} className="border border-[--ag-border] p-4 space-y-3">
+        <div key={i} className="border border-hairline p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold text-[--ag-accent]">Project {i + 1}</p>
+            <p className="text-xs font-semibold text-portal-text">Project {i + 1}</p>
             <button type="button" onClick={() => remove(i)} disabled={d.projects.length <= 1}
-              className="text-[--ag-danger] hover:bg-[--ag-danger]/10 p-1 disabled:opacity-30 transition-colors"
+              className="text-attention hover:bg-attention-bg p-1 disabled:opacity-30 transition-colors"
             >
               <Trash2 className="h-4 w-4" />
             </button>
@@ -544,7 +544,7 @@ function Step7({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
       ))}
 
       <button type="button" onClick={add}
-        className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-[--ag-accent] border border-[--ag-accent]/30 hover:bg-[--ag-accent-dim] transition-colors"
+        className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-portal-text border border-hairline hover:bg-portal-tint transition-colors"
       >
         <Plus className="h-3.5 w-3.5" /> Add Project
       </button>
@@ -563,21 +563,21 @@ function Step8({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
 
   return (
     <div className="space-y-5">
-      <h2 className="text-lg font-semibold text-[--ag-text]">Internships & Work Experience</h2>
-      <p className="text-xs text-[--ag-muted]">Include internships, part-time work, freelance projects, and full-time jobs.</p>
+      <h2 className="text-lg font-semibold text-ink">Internships & Work Experience</h2>
+      <p className="text-xs text-muted-foreground">Include internships, part-time work, freelance projects, and full-time jobs.</p>
 
       {d.internships.length === 0 && (
-        <div className="py-8 text-center border border-dashed border-[--ag-border] text-[--ag-muted]">
+        <div className="py-8 text-center border border-dashed border-hairline text-muted-foreground">
           <Briefcase className="h-6 w-6 mx-auto mb-2 opacity-40" />
           <p className="text-sm">No internships added yet.</p>
         </div>
       )}
 
       {d.internships.map((intern, i) => (
-        <div key={i} className="border border-[--ag-border] p-4 space-y-3">
+        <div key={i} className="border border-hairline p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold text-[--ag-accent]">Experience {i + 1}</p>
-            <button type="button" onClick={() => remove(i)} className="text-[--ag-danger] p-1 hover:bg-[--ag-danger]/10 transition-colors">
+            <p className="text-xs font-semibold text-portal-text">Experience {i + 1}</p>
+            <button type="button" onClick={() => remove(i)} className="text-attention p-1 hover:bg-attention-bg transition-colors">
               <Trash2 className="h-4 w-4" />
             </button>
           </div>
@@ -609,9 +609,9 @@ function Step8({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
               id={`current-${i}`}
               checked={intern.current}
               onChange={e => update(i, "current", e.target.checked)}
-              className="accent-[--ag-accent]"
+              className="accent-portal-text"
             />
-            <label htmlFor={`current-${i}`} className="text-xs text-[--ag-muted] cursor-pointer">Currently working here</label>
+            <label htmlFor={`current-${i}`} className="text-xs text-muted-foreground cursor-pointer">Currently working here</label>
           </div>
           <Field label="Key Responsibilities / Achievements" hint="Use bullet-style lines — what you built, metrics, impact">
             <Textarea value={intern.description} onChange={v => update(i, "description", v)} placeholder="• Built REST APIs using FastAPI, reduced response time by 30%&#10;• Collaborated with 4-member agile team using Jira" rows={4} />
@@ -620,7 +620,7 @@ function Step8({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
       ))}
 
       <button type="button" onClick={add}
-        className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-[--ag-accent] border border-[--ag-accent]/30 hover:bg-[--ag-accent-dim] transition-colors"
+        className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-portal-text border border-hairline hover:bg-portal-tint transition-colors"
       >
         <Plus className="h-3.5 w-3.5" /> Add Experience
       </button>
@@ -643,23 +643,23 @@ function Step9({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
 
   return (
     <div className="space-y-6">
-      <h2 className="text-lg font-semibold text-[--ag-text]">Achievements & Certifications</h2>
+      <h2 className="text-lg font-semibold text-ink">Achievements & Certifications</h2>
 
       {/* Achievements */}
       <div className="space-y-4">
-        <p className="text-xs font-semibold text-[--ag-accent]">Achievements / Awards / Positions of Responsibility</p>
+        <p className="text-xs font-semibold text-portal-text">Achievements / Awards / Positions of Responsibility</p>
 
         {d.achievements.length === 0 && (
-          <div className="py-6 text-center border border-dashed border-[--ag-border] text-[--ag-muted]">
+          <div className="py-6 text-center border border-dashed border-hairline text-muted-foreground">
             <p className="text-sm">No achievements added yet.</p>
           </div>
         )}
 
         {d.achievements.map((a, i) => (
-          <div key={i} className="border border-[--ag-border] p-4 space-y-3">
+          <div key={i} className="border border-hairline p-4 space-y-3">
             <div className="flex justify-between">
-              <p className="text-[10px] font-semibold text-[--ag-muted]">Achievement {i + 1}</p>
-              <button type="button" onClick={() => removeA(i)} className="text-[--ag-danger] p-1 hover:bg-[--ag-danger]/10 transition-colors">
+              <p className="text-[10px] font-semibold text-muted-foreground">Achievement {i + 1}</p>
+              <button type="button" onClick={() => removeA(i)} className="text-attention p-1 hover:bg-attention-bg transition-colors">
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
             </div>
@@ -684,27 +684,27 @@ function Step9({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
         ))}
 
         <button type="button" onClick={addA}
-          className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-[--ag-accent] border border-[--ag-accent]/30 hover:bg-[--ag-accent-dim] transition-colors"
+          className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-portal-text border border-hairline hover:bg-portal-tint transition-colors"
         >
           <Plus className="h-3.5 w-3.5" /> Add Achievement
         </button>
       </div>
 
       {/* Certifications */}
-      <div className="space-y-4 pt-4 border-t border-[--ag-border]">
-        <p className="text-xs font-semibold text-[--ag-accent]">Certifications</p>
+      <div className="space-y-4 pt-4 border-t border-hairline">
+        <p className="text-xs font-semibold text-portal-text">Certifications</p>
 
         {d.certifications.length === 0 && (
-          <div className="py-6 text-center border border-dashed border-[--ag-border] text-[--ag-muted]">
+          <div className="py-6 text-center border border-dashed border-hairline text-muted-foreground">
             <p className="text-sm">No certifications added yet.</p>
           </div>
         )}
 
         {d.certifications.map((c, i) => (
-          <div key={i} className="border border-[--ag-border] p-4 space-y-3">
+          <div key={i} className="border border-hairline p-4 space-y-3">
             <div className="flex justify-between">
-              <p className="text-[10px] font-semibold text-[--ag-muted]">Certification {i + 1}</p>
-              <button type="button" onClick={() => removeC(i)} className="text-[--ag-danger] p-1 hover:bg-[--ag-danger]/10 transition-colors">
+              <p className="text-[10px] font-semibold text-muted-foreground">Certification {i + 1}</p>
+              <button type="button" onClick={() => removeC(i)} className="text-attention p-1 hover:bg-attention-bg transition-colors">
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
             </div>
@@ -726,7 +726,7 @@ function Step9({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
         ))}
 
         <button type="button" onClick={addC}
-          className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-[--ag-accent] border border-[--ag-accent]/30 hover:bg-[--ag-accent-dim] transition-colors"
+          className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-portal-text border border-hairline hover:bg-portal-tint transition-colors"
         >
           <Plus className="h-3.5 w-3.5" /> Add Certification
         </button>
@@ -1031,17 +1031,17 @@ const ResumeBuilder = () => {
           {/* Header */}
           <div className="flex items-start justify-between">
             <div>
-              <h1 className="text-3xl font-semibold text-[--ag-text] tracking-tight flex items-center gap-3">
-                <FileText className="h-8 w-8 text-[--ag-accent]" />
+              <h1 className="text-3xl font-semibold text-ink tracking-tight flex items-center gap-3">
+                <FileText className="h-8 w-8 text-portal-text" />
                 Resume Builder
               </h1>
-              <p className="text-sm text-[--ag-muted] mt-1 flex items-center gap-2">
+              <p className="text-sm text-muted-foreground mt-1 flex items-center gap-2">
                 Build a professional resume step by step
-                <span className="text-[--ag-border]">·</span>
+                <span className="text-light-gray">·</span>
                 <span className={cn(
                   "text-xs font-mono",
-                  saveState === "error" ? "text-[--ag-danger]" :
-                  saveState === "saved" ? "text-[--ag-success]" : "text-[--ag-muted]",
+                  saveState === "error" ? "text-attention" :
+                  saveState === "saved" ? "text-ink" : "text-muted-foreground",
                 )}>
                   {saveState === "saving" ? "saving…"
                     : saveState === "saved" ? "saved to your account"
@@ -1053,14 +1053,14 @@ const ResumeBuilder = () => {
             <div className="flex gap-2">
               <button
                 onClick={() => setShowPreview(p => !p)}
-                className="flex items-center gap-2 px-4 py-2 text-xs font-semibold border border-[--ag-border] text-[--ag-muted] hover:border-[--ag-accent]/40 hover:text-[--ag-text] transition-colors"
+                className="flex items-center gap-2 px-4 py-2 text-xs font-semibold border border-hairline text-muted-foreground hover:border-hairline hover:text-ink transition-colors"
               >
                 {showPreview ? "← Back to Editor" : "Preview Resume"}
               </button>
               {showPreview && (
                 <button
                   onClick={handlePrint}
-                  className="flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-[--ag-accent] text-surface hover:brightness-110 transition-all"
+                  className="flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-ink text-surface hover:brightness-110 transition-all"
                 >
                   <Printer className="h-3.5 w-3.5" /> Print / Save PDF
                 </button>
@@ -1077,14 +1077,14 @@ const ResumeBuilder = () => {
           {!showPreview && !hasSubstantialContent && (
             <Link
               to="/profile"
-              className="flex items-start gap-2 p-3 border border-[--ag-accent]/30 bg-[--ag-accent]/5 hover:border-[--ag-accent]/60 transition-colors"
+              className="flex items-start gap-2 p-3 border border-hairline bg-surface-subtle hover:border-hairline transition-colors"
             >
-              <Upload className="h-4 w-4 text-[--ag-accent] shrink-0 mt-0.5" />
+              <Upload className="h-4 w-4 text-portal-text shrink-0 mt-0.5" />
               <span className="min-w-0">
-                <span className="block text-xs font-semibold text-[--ag-text]">
+                <span className="block text-xs font-semibold text-ink">
                   Already have a resume? Import it instead of retyping →
                 </span>
-                <span className="block text-[11px] text-[--ag-muted] mt-0.5">
+                <span className="block text-[11px] text-muted-foreground mt-0.5">
                   Upload your PDF on your profile and this builder fills in from it.
                 </span>
               </span>
@@ -1110,28 +1110,28 @@ const ResumeBuilder = () => {
                     className={cn(
                       "w-full flex items-center gap-3 px-3 py-2.5 text-sm font-semibold transition-all border-l-2",
                       step === id
-                        ? "text-[--ag-accent] border-[--ag-accent] bg-[--ag-surface]"
-                        : "text-[--ag-muted] border-transparent hover:text-[--ag-text] hover:border-[--ag-border]",
+                        ? "text-portal-text border-ink bg-surface"
+                        : "text-muted-foreground border-transparent hover:text-ink hover:border-hairline",
                     )}
                   >
                     <Icon className="h-4 w-4 shrink-0" />
                     <span className="text-xs">{label}</span>
-                    {step > id && <Check className="h-3 w-3 ml-auto text-[--ag-success]" />}
+                    {step > id && <Check className="h-3 w-3 ml-auto text-ink" />}
                   </button>
                 ))}
               </div>
 
               {/* Step content */}
-              <div className="bg-[--ag-surface] border border-[--ag-border] p-6">
+              <div className="bg-surface border border-hairline p-6">
                 {/* Progress bar */}
                 <div className="mb-6">
-                  <div className="flex justify-between text-[10px] text-[--ag-muted] mb-1.5">
+                  <div className="flex justify-between text-[10px] text-muted-foreground mb-1.5">
                     <span className="font-semibold">Step {step} of {STEPS.length}</span>
                     <span>{Math.round((step / STEPS.length) * 100)}% complete</span>
                   </div>
-                  <div className="h-1.5 bg-[--ag-bg] border border-[--ag-border] overflow-hidden">
+                  <div className="h-1.5 bg-canvas border border-hairline overflow-hidden">
                     <div
-                      className="h-full bg-[--ag-accent] transition-all duration-500"
+                      className="h-full bg-ink transition-all duration-500"
                       style={{ width: `${(step / STEPS.length) * 100}%` }}
                     />
                   </div>
@@ -1149,11 +1149,11 @@ const ResumeBuilder = () => {
                 {step === 9 && <Step9 d={data} set={set} />}
 
                 {/* Nav buttons */}
-                <div className="flex justify-between mt-8 pt-6 border-t border-[--ag-border]">
+                <div className="flex justify-between mt-8 pt-6 border-t border-hairline">
                   <button
                     onClick={goPrev}
                     disabled={step === 1}
-                    className="flex items-center gap-2 px-4 py-2 text-xs font-semibold border border-[--ag-border] text-[--ag-muted] hover:text-[--ag-text] transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                    className="flex items-center gap-2 px-4 py-2 text-xs font-semibold border border-hairline text-muted-foreground hover:text-ink transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                   >
                     <ChevronLeft className="h-4 w-4" /> Previous
                   </button>
@@ -1161,14 +1161,14 @@ const ResumeBuilder = () => {
                   {step < STEPS.length ? (
                     <button
                       onClick={goNext}
-                      className="flex items-center gap-2 px-6 py-2 text-xs font-semibold bg-[--ag-accent] text-surface hover:brightness-110 transition-all"
+                      className="flex items-center gap-2 px-6 py-2 text-xs font-semibold bg-ink text-surface hover:brightness-110 transition-all"
                     >
                       Next <ChevronRight className="h-4 w-4" />
                     </button>
                   ) : (
                     <button
                       onClick={() => setShowPreview(true)}
-                      className="flex items-center gap-2 px-6 py-2 text-xs font-semibold bg-[--ag-success] text-white hover:brightness-110 transition-all"
+                      className="flex items-center gap-2 px-6 py-2 text-xs font-semibold bg-ink text-white hover:brightness-110 transition-all"
                     >
                       <FileText className="h-4 w-4" /> Preview Resume
                     </button>

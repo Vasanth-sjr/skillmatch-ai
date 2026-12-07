@@ -37,10 +37,10 @@ interface Applicant {
 }
 
 const RECOMMENDATION_META: Record<Recommendation, { label: string; classes: string }> = {
-  strong_hire: { label: "Strong hire", classes: "bg-[--ag-success]/10 border-[--ag-success]/40 text-[--ag-success]" },
-  hire:        { label: "Hire",        classes: "bg-[--ag-accent]/10  border-[--ag-accent]/40  text-[--ag-accent]" },
-  maybe:       { label: "Maybe",       classes: "bg-[--ag-warning]/10 border-[--ag-warning]/40 text-[--ag-warning]" },
-  no_hire:     { label: "No hire",     classes: "bg-[--ag-danger]/10  border-[--ag-danger]/40  text-[--ag-danger]" },
+  strong_hire: { label: "Strong hire", classes: "bg-surface-subtle border-hairline text-ink" },
+  hire:        { label: "Hire",        classes: "bg-surface-subtle  border-hairline  text-portal-text" },
+  maybe:       { label: "Maybe",       classes: "bg-attention-bg border-attention-border text-attention" },
+  no_hire:     { label: "No hire",     classes: "bg-attention-bg  border-attention-border  text-attention" },
 };
 
 // Two of these were renamed to match what a reviewer can actually judge.
@@ -82,7 +82,7 @@ function Stars({ value, onChange, size = "sm" }: {
           className={cn(onChange && "hover:scale-110 transition-transform", !onChange && "cursor-default")}
           aria-label={`${n} of 5`}
         >
-          <Star className={cn(px, n <= value ? "fill-[--ag-warning] text-[--ag-warning]" : "text-[--ag-border]")} />
+          <Star className={cn(px, n <= value ? "fill-attention text-attention" : "text-light-gray")} />
         </button>
       ))}
     </span>
@@ -122,16 +122,16 @@ function ReviewForm({ draft, applicants, answers, answersLoading, saving, onChan
   const canSave = draft.candidate_id && draft.overall_rating > 0;
 
   return (
-    <div className="border border-[--ag-accent]/40 bg-[--ag-bg] p-4 space-y-4">
+    <div className="border border-hairline bg-canvas p-4 space-y-4">
       <div className="space-y-1">
-        <label className="text-xs font-semibold text-[--ag-muted]">Candidate *</label>
+        <label className="text-xs font-semibold text-muted-foreground">Candidate *</label>
         <select
           value={draft.candidate_id}
           onChange={e => {
             const a = applicants.find(x => x.candidateId === e.target.value);
             onChange({ ...draft, candidate_id: e.target.value, application_id: a?.applicationId ?? null });
           }}
-          className="w-full bg-[--ag-surface] border border-[--ag-border] text-[--ag-text] text-sm px-3 py-2 focus:outline-none focus:border-[--ag-accent]"
+          className="w-full bg-surface border border-hairline text-ink text-sm px-3 py-2 focus:outline-none focus:border-ink"
         >
           <option value="">Select a candidate…</option>
           {applicants.map(a => (
@@ -141,24 +141,24 @@ function ReviewForm({ draft, applicants, answers, answersLoading, saving, onChan
       </div>
 
       <div className="space-y-1">
-        <label className="text-xs font-semibold text-[--ag-muted]">Overall *</label>
+        <label className="text-xs font-semibold text-muted-foreground">Overall *</label>
         <Stars value={draft.overall_rating} onChange={v => upd("overall_rating", v)} size="md" />
       </div>
 
       {/* The candidate's own words, so "written communication" is rated
           from something real rather than an impression. */}
       {draft.candidate_id && (
-        <div className="border border-[--ag-border] bg-[--ag-surface] p-3">
-          <p className="text-[10px] font-semibold text-[--ag-muted] mb-2 flex items-center gap-1.5">
+        <div className="border border-hairline bg-surface p-3">
+          <p className="text-[10px] font-semibold text-muted-foreground mb-2 flex items-center gap-1.5">
             <MessageSquareText className="h-3 w-3" /> Their interview answers
           </p>
 
           {answersLoading ? (
-            <p className="text-[11px] text-[--ag-muted] flex items-center gap-1.5">
+            <p className="text-[11px] text-muted-foreground flex items-center gap-1.5">
               <Loader2 className="h-3 w-3 animate-spin" /> Loading…
             </p>
           ) : answers.length === 0 ? (
-            <p className="text-[11px] text-[--ag-muted]">
+            <p className="text-[11px] text-muted-foreground">
               No shared answers. This candidate hasn't completed mock interviews, or
               hasn't chosen to share them — rate written communication only if you've
               seen their writing elsewhere.
@@ -169,24 +169,24 @@ function ReviewForm({ draft, applicants, answers, answersLoading, saving, onChan
                 const brief = buildAnswerBrief(a.answerText);
                 const composition = describeComposition(a.composition, a.answerText.length);
                 return (
-                  <div key={a.questionId} className="border-l-2 border-[--ag-accent]/30 pl-2.5">
-                    <p className="text-[11px] text-[--ag-muted] leading-relaxed whitespace-pre-wrap">
+                  <div key={a.questionId} className="border-l-2 border-hairline pl-2.5">
+                    <p className="text-[11px] text-muted-foreground leading-relaxed whitespace-pre-wrap">
                       {a.answerText}
                     </p>
                     <ul className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1.5">
                       {brief.observations.filter(o => o.present).map(o => (
-                        <li key={o.label} className="flex items-center gap-1 text-[10px] text-[--ag-success]">
+                        <li key={o.label} className="flex items-center gap-1 text-[10px] text-ink">
                           <Check className="h-2.5 w-2.5" /> {o.label}
                         </li>
                       ))}
                       {brief.observations.every(o => !o.present) && (
-                        <li className="flex items-center gap-1 text-[10px] text-[--ag-muted]">
+                        <li className="flex items-center gap-1 text-[10px] text-muted-foreground">
                           <Minus className="h-2.5 w-2.5" /> No reasoning markers detected
                         </li>
                       )}
                     </ul>
                     {composition && (
-                      <p className="text-[10px] text-[--ag-muted] mt-1 flex items-center gap-1">
+                      <p className="text-[10px] text-muted-foreground mt-1 flex items-center gap-1">
                         <Clock className="h-2.5 w-2.5" /> {composition.label}
                       </p>
                     )}
@@ -199,17 +199,17 @@ function ReviewForm({ draft, applicants, answers, answersLoading, saving, onChan
       )}
 
       <div className="space-y-1">
-        <p className="text-xs font-semibold text-[--ag-muted]">
+        <p className="text-xs font-semibold text-muted-foreground">
           Detail <span className="font-normal normal-case tracking-normal">— optional</span>
         </p>
-        <p className="text-[11px] text-[--ag-muted]">
+        <p className="text-[11px] text-muted-foreground">
           Rate only what you've actually observed. Leave a criterion blank rather than
           guessing; blanks are excluded, not counted as zero.
         </p>
         <div className="grid sm:grid-cols-3 gap-3 pt-1">
           {CRITERIA.map(c => (
             <div key={c.key} className="space-y-1">
-              <label className="text-xs text-[--ag-muted]">{c.label}</label>
+              <label className="text-xs text-muted-foreground">{c.label}</label>
               <Stars value={draft[c.key]} onChange={v => upd(c.key, v)} />
             </div>
           ))}
@@ -217,7 +217,7 @@ function ReviewForm({ draft, applicants, answers, answersLoading, saving, onChan
       </div>
 
       <div className="space-y-1">
-        <label className="text-xs font-semibold text-[--ag-muted]">Recommendation</label>
+        <label className="text-xs font-semibold text-muted-foreground">Recommendation</label>
         <div className="flex flex-wrap gap-2">
           {(Object.keys(RECOMMENDATION_META) as Recommendation[]).map(r => (
             <button
@@ -228,7 +228,7 @@ function ReviewForm({ draft, applicants, answers, answersLoading, saving, onChan
                 "px-3 py-1.5 text-xs font-semibold  border transition-all",
                 draft.recommendation === r
                   ? RECOMMENDATION_META[r].classes
-                  : "bg-[--ag-surface] border-[--ag-border] text-[--ag-muted] hover:border-[--ag-accent]/40",
+                  : "bg-surface border-hairline text-muted-foreground hover:border-hairline",
               )}
             >
               {RECOMMENDATION_META[r].label}
@@ -238,13 +238,13 @@ function ReviewForm({ draft, applicants, answers, answersLoading, saving, onChan
       </div>
 
       <div className="space-y-1">
-        <label className="text-xs font-semibold text-[--ag-muted]">Notes</label>
+        <label className="text-xs font-semibold text-muted-foreground">Notes</label>
         <textarea
           value={draft.comments}
           onChange={e => upd("comments", e.target.value)}
           rows={3}
           placeholder="What stood out, and what you'd want to probe next round…"
-          className="w-full bg-[--ag-surface] border border-[--ag-border] text-[--ag-text] text-sm px-3 py-2 focus:outline-none focus:border-[--ag-accent] resize-none placeholder:text-[--ag-muted]/50"
+          className="w-full bg-surface border border-hairline text-ink text-sm px-3 py-2 focus:outline-none focus:border-ink resize-none placeholder:text-muted-foreground"
         />
       </div>
 
@@ -255,18 +255,18 @@ function ReviewForm({ draft, applicants, answers, answersLoading, saving, onChan
           className={cn(
             "inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold  border transition-all",
             canSave && !saving
-              ? "bg-[--ag-accent] border-[--ag-accent] text-white"
-              : "bg-[--ag-surface] border-[--ag-border] text-[--ag-muted] cursor-not-allowed",
+              ? "bg-ink border-ink text-white"
+              : "bg-surface border-hairline text-muted-foreground cursor-not-allowed",
           )}
         >
           {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
           Save review
         </button>
-        <button onClick={onCancel} className="px-3 py-2 text-xs text-[--ag-muted] hover:text-[--ag-text] transition-colors">
+        <button onClick={onCancel} className="px-3 py-2 text-xs text-muted-foreground hover:text-ink transition-colors">
           Cancel
         </button>
         {!canSave && (
-          <span className="text-[11px] text-[--ag-muted]">Pick a candidate and an overall rating.</span>
+          <span className="text-[11px] text-muted-foreground">Pick a candidate and an overall rating.</span>
         )}
       </div>
     </div>
@@ -409,17 +409,17 @@ export default function Reviews() {
         {/* Header */}
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div>
-            <h1 className="text-2xl font-semibold text-[--ag-text] flex items-center gap-2">
-              <FileText className="h-6 w-6 text-[--ag-accent]" /> Candidate Reviews
+            <h1 className="text-2xl font-semibold text-ink flex items-center gap-2">
+              <FileText className="h-6 w-6 text-portal-text" /> Candidate Reviews
             </h1>
-            <p className="text-sm text-[--ag-muted] mt-0.5">
+            <p className="text-sm text-muted-foreground mt-0.5">
               Your team's verdicts on candidates who applied to your roles
             </p>
           </div>
           {!draft && applicants.length > 0 && (
             <button
               onClick={() => setDraft(blankDraft())}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold bg-[--ag-accent] border border-[--ag-accent] text-white"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold bg-ink border border-ink text-white"
             >
               <Plus className="h-3.5 w-3.5" /> New review
             </button>
@@ -434,9 +434,9 @@ export default function Reviews() {
               ["Avg rating", avg.toFixed(1)],
               ["Strong hires", String(strongHires)],
             ].map(([label, value]) => (
-              <div key={label} className="bg-[--ag-surface] border border-[--ag-border] px-4 py-3">
-                <p className="text-[10px] font-semibold text-[--ag-muted]">{label}</p>
-                <p className="text-xl font-mono font-semibold text-[--ag-text]">{value}</p>
+              <div key={label} className="bg-surface border border-hairline px-4 py-3">
+                <p className="text-[10px] font-semibold text-muted-foreground">{label}</p>
+                <p className="text-xl font-mono font-semibold text-ink">{value}</p>
               </div>
             ))}
           </div>
@@ -457,31 +457,31 @@ export default function Reviews() {
 
         {/* List */}
         {loading ? (
-          <div className="flex items-center justify-center gap-2 py-16 text-[--ag-muted]">
+          <div className="flex items-center justify-center gap-2 py-16 text-muted-foreground">
             <Loader2 className="h-4 w-4 animate-spin" />
             <span className="text-sm font-mono">Loading reviews…</span>
           </div>
         ) : applicants.length === 0 ? (
-          <div className="bg-[--ag-surface] border border-[--ag-border] p-10 text-center">
-            <Users className="h-6 w-6 text-[--ag-muted] mx-auto mb-2" />
-            <p className="text-sm text-[--ag-text] font-medium">No applicants yet</p>
-            <p className="text-xs text-[--ag-muted] mt-1">
+          <div className="bg-surface border border-hairline p-10 text-center">
+            <Users className="h-6 w-6 text-muted-foreground mx-auto mb-2" />
+            <p className="text-sm text-ink font-medium">No applicants yet</p>
+            <p className="text-xs text-muted-foreground mt-1">
               Once candidates apply to your roles, you can record reviews here.
             </p>
-            <Link to="/hr/jobs" className="inline-block mt-3 text-xs font-semibold text-[--ag-accent] hover:underline">
+            <Link to="/hr/jobs" className="inline-block mt-3 text-xs font-semibold text-portal-text hover:underline">
               Post a job →
             </Link>
           </div>
         ) : reviews.length === 0 && !draft ? (
-          <div className="bg-[--ag-surface] border border-[--ag-border] p-10 text-center">
-            <FileText className="h-6 w-6 text-[--ag-muted] mx-auto mb-2" />
-            <p className="text-sm text-[--ag-text] font-medium">No reviews recorded yet</p>
-            <p className="text-xs text-[--ag-muted] mt-1">
+          <div className="bg-surface border border-hairline p-10 text-center">
+            <FileText className="h-6 w-6 text-muted-foreground mx-auto mb-2" />
+            <p className="text-sm text-ink font-medium">No reviews recorded yet</p>
+            <p className="text-xs text-muted-foreground mt-1">
               {applicants.length} candidate{applicants.length === 1 ? "" : "s"} ready to review.
             </p>
             <button
               onClick={() => setDraft(blankDraft())}
-              className="inline-flex items-center gap-1.5 mt-3 px-3 py-2 text-xs font-semibold bg-[--ag-accent] border border-[--ag-accent] text-white"
+              className="inline-flex items-center gap-1.5 mt-3 px-3 py-2 text-xs font-semibold bg-ink border border-ink text-white"
             >
               <Plus className="h-3.5 w-3.5" /> Write the first review
             </button>
@@ -491,13 +491,13 @@ export default function Reviews() {
             {reviews.map(r => {
               const meta = RECOMMENDATION_META[r.recommendation];
               return (
-                <div key={r.id} className="bg-[--ag-surface] border border-[--ag-border] p-4 group">
+                <div key={r.id} className="bg-surface border border-hairline p-4 group">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
                         <Link
                           to={`/hr/candidates/${r.candidate_id}`}
-                          className="font-semibold text-[--ag-text] text-sm hover:text-[--ag-accent] transition-colors inline-flex items-center gap-1"
+                          className="font-semibold text-ink text-sm hover:text-portal-text transition-colors inline-flex items-center gap-1"
                         >
                           {r.candidate?.full_name || r.candidate?.email || "Candidate"}
                           <ExternalLink className="h-3 w-3" />
@@ -507,11 +507,11 @@ export default function Reviews() {
                         </span>
                       </div>
                       {r.candidate?.headline && (
-                        <p className="text-xs text-[--ag-muted] mt-0.5">{r.candidate.headline}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">{r.candidate.headline}</p>
                       )}
                       <div className="flex items-center gap-2 mt-1.5">
                         <Stars value={r.overall_rating} />
-                        <span className="text-[11px] text-[--ag-muted] font-mono">
+                        <span className="text-[11px] text-muted-foreground font-mono">
                           {r.overall_rating}/5 · {formatDate(r.created_at)}
                         </span>
                       </div>
@@ -519,7 +519,7 @@ export default function Reviews() {
 
                     <button
                       onClick={() => remove(r.id)}
-                      className="opacity-0 group-hover:opacity-100 text-[--ag-muted] hover:text-[--ag-danger] transition-all shrink-0"
+                      className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-attention transition-all shrink-0"
                       aria-label="Delete review"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -527,10 +527,10 @@ export default function Reviews() {
                   </div>
 
                   {(r.technical_skills || r.communication || r.experience_fit) && (
-                    <div className="flex flex-wrap gap-4 mt-3 pt-3 border-t border-[--ag-border]">
+                    <div className="flex flex-wrap gap-4 mt-3 pt-3 border-t border-hairline">
                       {CRITERIA.map(c => r[c.key] ? (
                         <span key={c.key} className="flex items-center gap-1.5">
-                          <span className="text-[11px] text-[--ag-muted]">{c.label}</span>
+                          <span className="text-[11px] text-muted-foreground">{c.label}</span>
                           <Stars value={r[c.key] as number} />
                         </span>
                       ) : null)}
@@ -538,7 +538,7 @@ export default function Reviews() {
                   )}
 
                   {r.comments && (
-                    <p className="text-xs text-[--ag-muted] mt-3 leading-relaxed border-l-2 border-[--ag-accent]/30 pl-3">
+                    <p className="text-xs text-muted-foreground mt-3 leading-relaxed border-l-2 border-hairline pl-3">
                       {r.comments}
                     </p>
                   )}

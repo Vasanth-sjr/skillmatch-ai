@@ -38,7 +38,7 @@ export function MetricCard({
   return (
     <div
       className={cn(
-        "group relative overflow-hidden  bg-[--ag-surface] p-5 border border-[--ag-border] hover:shadow-[0_4px_20px_-5px_rgba(0,216,255,0.1)]",
+        "group relative overflow-hidden  bg-surface p-5 border border-hairline hover:shadow-[0_4px_20px_-5px_rgba(0,216,255,0.1)]",
         "border-t-4 transition-all duration-300",
         borderColors[color]
       )}
@@ -46,13 +46,13 @@ export function MetricCard({
     >
       <div className="flex items-start justify-between">
         <div className="space-y-1.5">
-          <p className="text-xs font-semibold text-[--ag-muted]">
+          <p className="text-xs font-semibold text-muted-foreground">
             {title}
           </p>
-          <p className="text-3xl font-mono font-semibold text-[--ag-accent] tracking-tight">{value}</p>
-          <p className="text-xs text-[--ag-muted]">{note}</p>
+          <p className="text-3xl font-mono font-semibold text-portal-text tracking-tight">{value}</p>
+          <p className="text-xs text-muted-foreground">{note}</p>
         </div>
-        <div className={cn("p-3  bg-[--ag-accent-dim] text-[--ag-accent]")}>
+        <div className={cn("p-3  bg-portal-tint text-portal-text")}>
           <Icon className="h-5 w-5" />
         </div>
       </div>

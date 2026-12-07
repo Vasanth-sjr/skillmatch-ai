@@ -246,9 +246,9 @@ function isMatch(jdTerm: string, userSkills: string[]): boolean {
 
 function GradeRing({ score, grade }: { score: number; grade: string }) {
   const color =
-    score >= 85 ? "text-[--ag-success]"  :
-    score >= 70 ? "text-[--ag-accent]"   :
-    score >= 55 ? "text-[--ag-warning]"  : "text-[--ag-danger]";
+    score >= 85 ? "text-ink"  :
+    score >= 70 ? "text-portal-text"   :
+    score >= 55 ? "text-attention"  : "text-attention";
   const label =
     score >= 85 ? "Excellent" : score >= 70 ? "Strong" :
     score >= 55 ? "Average"   : score >= 40 ? "Weak"   : "Poor";
@@ -258,13 +258,13 @@ function GradeRing({ score, grade }: { score: number; grade: string }) {
       <div className={cn("text-7xl font-mono font-semibold tracking-tight leading-none", color)}>
         {score}
       </div>
-      <div className="text-3xl font-mono font-semibold text-[--ag-muted]">/ 100</div>
+      <div className="text-3xl font-mono font-semibold text-muted-foreground">/ 100</div>
       <span className={cn(
         "px-3 py-1 text-xs font-semibold  border",
-        score >= 85 ? "border-[--ag-success]/40 bg-[--ag-success]/10 text-[--ag-success]" :
-        score >= 70 ? "border-[--ag-accent]/40 bg-[--ag-accent-dim] text-[--ag-accent]" :
-        score >= 55 ? "border-[--ag-warning]/40 bg-[--ag-warning]/10 text-[--ag-warning]" :
-        "border-[--ag-danger]/40 bg-[--ag-danger]/10 text-[--ag-danger]"
+        score >= 85 ? "border-hairline bg-surface-subtle text-ink" :
+        score >= 70 ? "border-hairline bg-portal-tint text-portal-text" :
+        score >= 55 ? "border-attention-border bg-attention-bg text-attention" :
+        "border-attention-border bg-attention-bg text-attention"
       )}>
         Grade {grade} — {label}
       </span>
@@ -275,17 +275,17 @@ function GradeRing({ score, grade }: { score: number; grade: string }) {
 function CategoryCard({ cat }: { cat: { name: string; score: number; max: number; items: CategoryItem[] } }) {
   const pct = Math.round((cat.score / cat.max) * 100);
   return (
-    <div className="bg-[--ag-bg] border border-[--ag-border] p-4 space-y-3">
+    <div className="bg-canvas border border-hairline p-4 space-y-3">
       <div className="flex items-center justify-between">
-        <p className="text-xs font-semibold text-[--ag-text]">{cat.name}</p>
-        <span className="text-sm font-mono font-semibold text-[--ag-text]">
-          {cat.score}<span className="text-[--ag-muted] text-xs">/{cat.max}</span>
+        <p className="text-xs font-semibold text-ink">{cat.name}</p>
+        <span className="text-sm font-mono font-semibold text-ink">
+          {cat.score}<span className="text-muted-foreground text-xs">/{cat.max}</span>
         </span>
       </div>
-      <div className="h-1.5 bg-[--ag-surface] border border-[--ag-border] overflow-hidden">
+      <div className="h-1.5 bg-surface border border-hairline overflow-hidden">
         <div
           className={cn("h-full transition-all duration-700",
-            pct >= 70 ? "bg-[--ag-success]" : pct >= 40 ? "bg-[--ag-warning]" : "bg-[--ag-danger]"
+            pct >= 70 ? "bg-ink" : pct >= 40 ? "bg-attention" : "bg-attention"
           )}
           style={{ width: `${pct}%` }}
         />
@@ -294,13 +294,13 @@ function CategoryCard({ cat }: { cat: { name: string; score: number; max: number
         {cat.items.map((item, i) => (
           <div key={i} className="flex items-center gap-2">
             {item.passed
-              ? <CheckCircle2 className="h-3.5 w-3.5 text-[--ag-success] shrink-0" />
-              : <XCircle      className="h-3.5 w-3.5 text-[--ag-danger] shrink-0" />
+              ? <CheckCircle2 className="h-3.5 w-3.5 text-ink shrink-0" />
+              : <XCircle      className="h-3.5 w-3.5 text-attention shrink-0" />
             }
-            <span className={cn("text-xs flex-1", item.passed ? "text-[--ag-muted]" : "text-[--ag-text] font-semibold")}>
+            <span className={cn("text-xs flex-1", item.passed ? "text-muted-foreground" : "text-ink font-semibold")}>
               {item.label}
             </span>
-            <span className="text-[10px] text-[--ag-muted] font-mono shrink-0">{item.detail}</span>
+            <span className="text-[10px] text-muted-foreground font-mono shrink-0">{item.detail}</span>
           </div>
         ))}
       </div>
@@ -403,18 +403,18 @@ export default function ATSChecker() {
 
           {/* Header */}
           <div>
-            <p className="text-xs font-semibold text-[--ag-muted] mb-1">Career Tools</p>
-            <h1 className="text-3xl font-semibold text-[--ag-text] tracking-tight flex items-center gap-3">
-              <ClipboardCheck className="h-8 w-8 text-[--ag-accent]" />
+            <p className="text-xs font-semibold text-muted-foreground mb-1">Career Tools</p>
+            <h1 className="text-3xl font-semibold text-ink tracking-tight flex items-center gap-3">
+              <ClipboardCheck className="h-8 w-8 text-portal-text" />
               ATS Checker
             </h1>
-            <p className="text-sm text-[--ag-muted] mt-1">
+            <p className="text-sm text-muted-foreground mt-1">
               Upload your resume for AI analysis · Or check your profile against a job description
             </p>
           </div>
 
           {/* Tabs */}
-          <div className="flex border-b border-[--ag-border]">
+          <div className="flex border-b border-hairline">
             {[
               { key: "scanner",  label: "Resume ATS Scanner",   icon: Scan },
               { key: "jd_match", label: "JD Profile Match",     icon: ClipboardCheck },
@@ -425,8 +425,8 @@ export default function ATSChecker() {
                 className={cn(
                   "flex items-center gap-2 px-5 py-3 text-sm font-semibold border-b-2 -mb-px transition-all",
                   activeTab === key
-                    ? "border-[--ag-accent] text-[--ag-accent]"
-                    : "border-transparent text-[--ag-muted] hover:text-[--ag-text]",
+                    ? "border-ink text-portal-text"
+                    : "border-transparent text-muted-foreground hover:text-ink",
                 )}
               >
                 <Icon className="h-4 w-4" /> {label}
@@ -438,9 +438,9 @@ export default function ATSChecker() {
           {activeTab === "scanner" && (
             <div className="space-y-6">
               {/* What this does */}
-              <div className="bg-[--ag-surface] border border-[--ag-accent]/20 p-4">
-                <p className="text-xs text-[--ag-muted] leading-relaxed">
-                  <span className="font-semibold text-[--ag-accent]">AI Resume Analysis</span> —
+              <div className="bg-surface border border-hairline p-4">
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  <span className="font-semibold text-portal-text">AI Resume Analysis</span> —
                   Goes beyond keyword matching: detects resume sections, measures impact language (action verbs + metrics),
                   finds tech skills in context, and checks ATS formatting rules. Score is 0–100 across 4 categories.
                 </p>
@@ -453,25 +453,25 @@ export default function ATSChecker() {
                   <div className="space-y-4">
                     <div
                       onClick={() => fileInputRef.current?.click()}
-                      className="border-2 border-dashed border-[--ag-border] hover:border-[--ag-accent]/50 p-10 flex flex-col items-center gap-3 cursor-pointer transition-colors text-center"
+                      className="border-2 border-dashed border-hairline hover:border-hairline p-10 flex flex-col items-center gap-3 cursor-pointer transition-colors text-center"
                     >
                       {extracting ? (
-                        <Loader2 className="h-8 w-8 text-[--ag-accent] animate-spin" />
+                        <Loader2 className="h-8 w-8 text-portal-text animate-spin" />
                       ) : resumeFile ? (
-                        <FileText className="h-8 w-8 text-[--ag-success]" />
+                        <FileText className="h-8 w-8 text-ink" />
                       ) : (
-                        <Upload className="h-8 w-8 text-[--ag-muted]" />
+                        <Upload className="h-8 w-8 text-muted-foreground" />
                       )}
                       <div>
-                        <p className="text-sm font-semibold text-[--ag-text]">
+                        <p className="text-sm font-semibold text-ink">
                           {extracting ? "Extracting text from PDF…" :
                            resumeFile ? resumeFile.name :
                            "Click to upload your resume"}
                         </p>
-                        <p className="text-xs text-[--ag-muted] mt-1">PDF or TXT · Max 10 MB</p>
+                        <p className="text-xs text-muted-foreground mt-1">PDF or TXT · Max 10 MB</p>
                       </div>
                       {resumeFile && !extracting && (
-                        <span className="text-[10px] font-semibold text-[--ag-success] border border-[--ag-success]/30 px-2 py-0.5">
+                        <span className="text-[10px] font-semibold text-ink border border-hairline px-2 py-0.5">
                           ✓ {resumeText.split(/\s+/).filter(Boolean).length} words extracted
                         </span>
                       )}
@@ -485,7 +485,7 @@ export default function ATSChecker() {
                     />
 
                     {pdfError && (
-                      <div className="p-3 bg-[--ag-warning]/10 border border-[--ag-warning]/30 text-xs text-[--ag-warning]">
+                      <div className="p-3 bg-attention-bg border border-attention-border text-xs text-attention">
                         <AlertCircle className="inline h-3.5 w-3.5 mr-1.5" />
                         {pdfError}
                       </div>
@@ -494,7 +494,7 @@ export default function ATSChecker() {
                     {/* Toggle paste mode */}
                     <button
                       onClick={() => setTextMode(m => !m)}
-                      className="text-xs font-semibold text-[--ag-accent] hover:underline"
+                      className="text-xs font-semibold text-portal-text hover:underline"
                     >
                       {textMode ? "↑ Hide text box" : "Or paste resume text instead →"}
                     </button>
@@ -502,13 +502,13 @@ export default function ATSChecker() {
 
                   {/* Text paste fallback */}
                   <div className={cn("space-y-3", !textMode && !pdfError && "lg:opacity-40 pointer-events-none")}>
-                    <p className="text-xs font-semibold text-[--ag-muted]">Paste Resume Text</p>
+                    <p className="text-xs font-semibold text-muted-foreground">Paste Resume Text</p>
                     <textarea
                       value={resumeText}
                       onChange={e => setResumeText(e.target.value)}
                       placeholder="Paste your full resume text here (copy-paste from your Word/Google Docs resume)…"
                       rows={14}
-                      className="w-full bg-[--ag-bg] border border-[--ag-border] text-[--ag-text] text-xs px-3 py-2.5 placeholder:text-[--ag-muted]/50 focus:outline-none focus:border-[--ag-accent] resize-none font-mono"
+                      className="w-full bg-canvas border border-hairline text-ink text-xs px-3 py-2.5 placeholder:text-muted-foreground focus:outline-none focus:border-ink resize-none font-mono"
                     />
                   </div>
                 </div>
@@ -520,7 +520,7 @@ export default function ATSChecker() {
                   <button
                     onClick={runScan}
                     disabled={!resumeText.trim() || analyzing}
-                    className="flex items-center gap-2 px-6 py-3 bg-[--ag-accent] text-surface font-semibold text-sm hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="flex items-center gap-2 px-6 py-3 bg-ink text-surface font-semibold text-sm hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     {analyzing ? (
                       <><Loader2 className="h-4 w-4 animate-spin" /> Analyzing…</>
@@ -529,7 +529,7 @@ export default function ATSChecker() {
                     )}
                   </button>
                   {(resumeFile || resumeText) && (
-                    <button onClick={resetScan} className="flex items-center gap-2 px-4 py-3 text-sm font-semibold text-[--ag-muted] border border-[--ag-border] hover:border-[--ag-danger]/40 hover:text-[--ag-danger] transition-colors">
+                    <button onClick={resetScan} className="flex items-center gap-2 px-4 py-3 text-sm font-semibold text-muted-foreground border border-hairline hover:border-attention-border hover:text-attention transition-colors">
                       <RefreshCw className="h-4 w-4" /> Reset
                     </button>
                   )}
@@ -540,7 +540,7 @@ export default function ATSChecker() {
               {report && (
                 <div className="space-y-6 animate-in fade-in duration-400">
                   {/* Reset button */}
-                  <button onClick={resetScan} className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-[--ag-muted] border border-[--ag-border] hover:border-[--ag-accent]/40 hover:text-[--ag-text] transition-colors">
+                  <button onClick={resetScan} className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-muted-foreground border border-hairline hover:border-hairline hover:text-ink transition-colors">
                     <RefreshCw className="h-3.5 w-3.5" /> Scan Another Resume
                   </button>
 
@@ -550,14 +550,14 @@ export default function ATSChecker() {
                       profile is what left that work on the floor. */}
                   <Link
                     to="/profile"
-                    className="flex items-start gap-2 p-3 mb-4 border border-[--ag-accent]/30 bg-[--ag-accent]/5 hover:border-[--ag-accent]/60 transition-colors"
+                    className="flex items-start gap-2 p-3 mb-4 border border-hairline bg-surface-subtle hover:border-hairline transition-colors"
                   >
-                    <Upload className="h-4 w-4 text-[--ag-accent] shrink-0 mt-0.5" />
+                    <Upload className="h-4 w-4 text-portal-text shrink-0 mt-0.5" />
                     <span className="min-w-0">
-                      <span className="block text-xs font-semibold text-[--ag-text]">
+                      <span className="block text-xs font-semibold text-ink">
                         Put this resume on your profile →
                       </span>
-                      <span className="block text-[11px] text-[--ag-muted] mt-0.5">
+                      <span className="block text-[11px] text-muted-foreground mt-0.5">
                         Import it under “Import from your resume” so employers and your
                         skill scores can actually use it.
                       </span>
@@ -567,10 +567,10 @@ export default function ATSChecker() {
                   <div className="grid lg:grid-cols-[280px_1fr] gap-6">
                     {/* Score panel */}
                     <div className="space-y-5">
-                      <div className="bg-[--ag-surface] border border-[--ag-border] p-6 flex flex-col items-center gap-4">
-                        <p className="text-xs font-semibold text-[--ag-muted]">ATS Score</p>
+                      <div className="bg-surface border border-hairline p-6 flex flex-col items-center gap-4">
+                        <p className="text-xs font-semibold text-muted-foreground">ATS Score</p>
                         <GradeRing score={report.overall} grade={report.grade} />
-                        <div className="w-full space-y-1.5 pt-3 border-t border-[--ag-border]">
+                        <div className="w-full space-y-1.5 pt-3 border-t border-hairline">
                           {[
                             { label: "Words",           value: report.wordCount },
                             { label: "Skills found",    value: report.foundSkills.length },
@@ -578,8 +578,8 @@ export default function ATSChecker() {
                             { label: "Action verbs",    value: report.actionVerbs.length },
                           ].map(({ label, value }) => (
                             <div key={label} className="flex justify-between text-xs">
-                              <span className="text-[--ag-muted]">{label}</span>
-                              <span className="font-mono font-semibold text-[--ag-text]">{value}</span>
+                              <span className="text-muted-foreground">{label}</span>
+                              <span className="font-mono font-semibold text-ink">{value}</span>
                             </div>
                           ))}
                         </div>
@@ -587,12 +587,12 @@ export default function ATSChecker() {
 
                       {/* Issues */}
                       {report.issues.length > 0 && (
-                        <div className="bg-[--ag-surface] border border-[--ag-danger]/30 p-4 space-y-2">
-                          <p className="text-[10px] font-semibold text-[--ag-danger]">Issues to Fix</p>
+                        <div className="bg-surface border border-attention-border p-4 space-y-2">
+                          <p className="text-[10px] font-semibold text-attention">Issues to Fix</p>
                           {report.issues.map((issue, i) => (
                             <div key={i} className="flex gap-2">
-                              <XCircle className="h-3.5 w-3.5 text-[--ag-danger] shrink-0 mt-0.5" />
-                              <p className="text-xs text-[--ag-text]">{issue}</p>
+                              <XCircle className="h-3.5 w-3.5 text-attention shrink-0 mt-0.5" />
+                              <p className="text-xs text-ink">{issue}</p>
                             </div>
                           ))}
                         </div>
@@ -600,12 +600,12 @@ export default function ATSChecker() {
 
                       {/* Recommendations */}
                       {report.recommendations.length > 0 && (
-                        <div className="bg-[--ag-surface] border border-[--ag-warning]/30 p-4 space-y-2">
-                          <p className="text-[10px] font-semibold text-[--ag-warning]">Recommendations</p>
+                        <div className="bg-surface border border-attention-border p-4 space-y-2">
+                          <p className="text-[10px] font-semibold text-attention">Recommendations</p>
                           {report.recommendations.map((rec, i) => (
                             <div key={i} className="flex gap-2">
-                              <AlertCircle className="h-3.5 w-3.5 text-[--ag-warning] shrink-0 mt-0.5" />
-                              <p className="text-xs text-[--ag-text]">{rec}</p>
+                              <AlertCircle className="h-3.5 w-3.5 text-attention shrink-0 mt-0.5" />
+                              <p className="text-xs text-ink">{rec}</p>
                             </div>
                           ))}
                         </div>
@@ -620,11 +620,11 @@ export default function ATSChecker() {
 
                       {/* Found skills */}
                       {report.foundSkills.length > 0 && (
-                        <div className="bg-[--ag-bg] border border-[--ag-border] p-4">
-                          <p className="text-[10px] font-semibold text-[--ag-muted] mb-3">
+                        <div className="bg-canvas border border-hairline p-4">
+                          <p className="text-[10px] font-semibold text-muted-foreground mb-3">
                             Skills Detected ({report.foundSkills.length})
-                            <span className="ml-2 text-[--ag-success]">● in experience</span>
-                            <span className="ml-2 text-[--ag-border]">○ skills section only</span>
+                            <span className="ml-2 text-ink">● in experience</span>
+                            <span className="ml-2 text-light-gray">○ skills section only</span>
                           </p>
                           <div className="flex flex-wrap gap-1.5">
                             {report.foundSkills.map(skill => {
@@ -633,8 +633,8 @@ export default function ATSChecker() {
                                 <span key={skill} className={cn(
                                   "text-[10px] px-2 py-0.5 font-semibold  border",
                                   inExp
-                                    ? "bg-[--ag-success]/10 border-[--ag-success]/30 text-[--ag-success]"
-                                    : "bg-[--ag-bg] border-[--ag-border] text-[--ag-muted]",
+                                    ? "bg-surface-subtle border-hairline text-ink"
+                                    : "bg-canvas border-hairline text-muted-foreground",
                                 )}>
                                   {skill}
                                 </span>
@@ -653,38 +653,38 @@ export default function ATSChecker() {
           {/* ── Tab: JD Match ── */}
           {activeTab === "jd_match" && (
             <div className="space-y-4">
-              <div className="bg-[--ag-surface] border border-[--ag-accent]/20 p-4">
-                <p className="text-xs text-[--ag-muted]">
-                  <span className="font-semibold text-[--ag-accent]">Profile vs JD</span> —
+              <div className="bg-surface border border-hairline p-4">
+                <p className="text-xs text-muted-foreground">
+                  <span className="font-semibold text-portal-text">Profile vs JD</span> —
                   Paste a job description. We extract only tech keywords (not noise like "team player") and match them against your profile skills with synonym awareness (JS = JavaScript, Node = Node.js).
                 </p>
               </div>
 
               {!userSkills.length && (
-                <div className="bg-[--ag-warning]/10 border border-[--ag-warning]/30 p-4 flex items-center gap-3">
-                  <AlertCircle className="h-4 w-4 text-[--ag-warning] shrink-0" />
-                  <p className="text-sm text-[--ag-text]">
+                <div className="bg-attention-bg border border-attention-border p-4 flex items-center gap-3">
+                  <AlertCircle className="h-4 w-4 text-attention shrink-0" />
+                  <p className="text-sm text-ink">
                     No skills in your profile yet.{" "}
-                    <a href="/profile" className="font-semibold text-[--ag-accent] hover:underline">Add skills first</a> for an accurate match.
+                    <a href="/profile" className="font-semibold text-portal-text hover:underline">Add skills first</a> for an accurate match.
                   </p>
                 </div>
               )}
 
               <div className="grid lg:grid-cols-2 gap-6">
                 {/* JD input */}
-                <div className="bg-[--ag-surface] border border-[--ag-border] p-5 space-y-4">
-                  <h2 className="text-xs font-semibold text-[--ag-muted]">Paste Job Description</h2>
+                <div className="bg-surface border border-hairline p-5 space-y-4">
+                  <h2 className="text-xs font-semibold text-muted-foreground">Paste Job Description</h2>
                   <textarea
                     value={jdText}
                     onChange={e => { setJdText(e.target.value); setJdResult(null); }}
                     placeholder="Paste the full job description here — requirements, tech stack, responsibilities…"
                     rows={16}
-                    className="w-full border border-[--ag-border] bg-[--ag-bg] px-3 py-2 text-sm text-[--ag-text] focus:outline-none focus:border-[--ag-accent] resize-none font-mono"
+                    className="w-full border border-hairline bg-canvas px-3 py-2 text-sm text-ink focus:outline-none focus:border-ink resize-none font-mono"
                   />
                   <button
                     onClick={runJdMatch}
                     disabled={!jdText.trim()}
-                    className="w-full flex items-center justify-center gap-2 bg-[--ag-accent] text-surface py-3 font-semibold text-sm hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="w-full flex items-center justify-center gap-2 bg-ink text-surface py-3 font-semibold text-sm hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     <ClipboardCheck className="h-4 w-4" /> Analyze Match
                   </button>
@@ -693,20 +693,20 @@ export default function ATSChecker() {
                 {/* Results */}
                 <div className="space-y-4">
                   {/* Profile skills */}
-                  <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
-                    <h2 className="text-xs font-semibold text-[--ag-muted] mb-3">
+                  <div className="bg-surface border border-hairline p-5">
+                    <h2 className="text-xs font-semibold text-muted-foreground mb-3">
                       {userName}'s Profile Skills ({userSkills.length})
                     </h2>
                     {userSkills.length === 0 ? (
-                      <p className="text-xs text-[--ag-muted] italic">No skills added yet</p>
+                      <p className="text-xs text-muted-foreground italic">No skills added yet</p>
                     ) : (
                       <div className="flex flex-wrap gap-1.5">
                         {userSkills.map(s => (
                           <span key={s} className={cn(
                             "text-xs px-2 py-0.5 border font-semibold  transition-all",
                             matchedSkillSet.has(s)
-                              ? "bg-[--ag-success]/10 border-[--ag-success]/30 text-[--ag-success]"
-                              : "bg-[--ag-bg] border-[--ag-border] text-[--ag-muted]",
+                              ? "bg-surface-subtle border-hairline text-ink"
+                              : "bg-canvas border-hairline text-muted-foreground",
                           )}>{s}</span>
                         ))}
                       </div>
@@ -715,54 +715,54 @@ export default function ATSChecker() {
 
                   {jdResult ? (
                     jdResult.total === 0 ? (
-                      <div className="bg-[--ag-surface] border border-[--ag-warning]/30 p-6 text-center">
-                        <AlertCircle className="h-8 w-8 text-[--ag-warning] mx-auto mb-3" />
-                        <p className="font-semibold text-[--ag-text] mb-1">No tech keywords found</p>
-                        <p className="text-xs text-[--ag-muted]">Try pasting a more detailed JD with tech requirements.</p>
+                      <div className="bg-surface border border-attention-border p-6 text-center">
+                        <AlertCircle className="h-8 w-8 text-attention mx-auto mb-3" />
+                        <p className="font-semibold text-ink mb-1">No tech keywords found</p>
+                        <p className="text-xs text-muted-foreground">Try pasting a more detailed JD with tech requirements.</p>
                       </div>
                     ) : (
                       <>
                         {/* Score */}
-                        <div className="bg-[--ag-surface] border border-[--ag-border] p-6 flex flex-col items-center gap-4">
-                          <p className="text-xs font-semibold text-[--ag-muted]">Profile Match Score</p>
+                        <div className="bg-surface border border-hairline p-6 flex flex-col items-center gap-4">
+                          <p className="text-xs font-semibold text-muted-foreground">Profile Match Score</p>
                           <div className={cn(
                             "text-6xl font-mono font-semibold",
-                            jdResult.score >= 70 ? "text-[--ag-success]" : jdResult.score >= 40 ? "text-[--ag-warning]" : "text-[--ag-danger]",
+                            jdResult.score >= 70 ? "text-ink" : jdResult.score >= 40 ? "text-attention" : "text-attention",
                           )}>
                             {jdResult.score}%
                           </div>
-                          <div className="w-full h-2 bg-[--ag-bg] border border-[--ag-border]">
+                          <div className="w-full h-2 bg-canvas border border-hairline">
                             <div className={cn("h-full transition-all duration-700",
-                              jdResult.score >= 70 ? "bg-[--ag-success]" : jdResult.score >= 40 ? "bg-[--ag-warning]" : "bg-[--ag-danger]"
+                              jdResult.score >= 70 ? "bg-ink" : jdResult.score >= 40 ? "bg-attention" : "bg-attention"
                             )} style={{ width: `${jdResult.score}%` }} />
                           </div>
-                          <p className="text-xs text-[--ag-muted] font-mono">
+                          <p className="text-xs text-muted-foreground font-mono">
                             {jdResult.matched.length} of {jdResult.total} tech keywords matched
                           </p>
                         </div>
                         {jdResult.missing.length > 0 && (
-                          <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
-                            <h3 className="text-xs font-semibold text-[--ag-danger] mb-3 flex items-center gap-2">
+                          <div className="bg-surface border border-hairline p-5">
+                            <h3 className="text-xs font-semibold text-attention mb-3 flex items-center gap-2">
                               <XCircle className="h-4 w-4" /> Missing ({jdResult.missing.length})
                             </h3>
                             <div className="flex flex-wrap gap-1.5">
                               {jdResult.missing.map(kw => (
-                                <span key={kw} className="text-xs px-2.5 py-1 border border-[--ag-danger]/30 bg-[--ag-danger]/10 text-[--ag-danger] font-semibold">{kw}</span>
+                                <span key={kw} className="text-xs px-2.5 py-1 border border-attention-border bg-attention-bg text-attention font-semibold">{kw}</span>
                               ))}
                             </div>
-                            <a href="/profile" className="mt-4 flex items-center gap-1 text-xs font-semibold text-[--ag-accent] hover:underline">
+                            <a href="/profile" className="mt-4 flex items-center gap-1 text-xs font-semibold text-portal-text hover:underline">
                               Add missing skills to profile →
                             </a>
                           </div>
                         )}
                         {jdResult.matched.length > 0 && (
-                          <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
-                            <h3 className="text-xs font-semibold text-[--ag-success] mb-3 flex items-center gap-2">
+                          <div className="bg-surface border border-hairline p-5">
+                            <h3 className="text-xs font-semibold text-ink mb-3 flex items-center gap-2">
                               <CheckCircle2 className="h-4 w-4" /> Matched ({jdResult.matched.length})
                             </h3>
                             <div className="flex flex-wrap gap-1.5">
                               {jdResult.matched.map(kw => (
-                                <span key={kw} className="text-xs px-2.5 py-1 border border-[--ag-success]/30 bg-[--ag-success]/10 text-[--ag-success] font-semibold">{kw}</span>
+                                <span key={kw} className="text-xs px-2.5 py-1 border border-hairline bg-surface-subtle text-ink font-semibold">{kw}</span>
                               ))}
                             </div>
                           </div>
@@ -770,10 +770,10 @@ export default function ATSChecker() {
                       </>
                     )
                   ) : (
-                    <div className="bg-[--ag-surface] border border-dashed border-[--ag-border] p-12 flex flex-col items-center gap-3 text-center">
-                      <ClipboardCheck className="h-10 w-10 text-[--ag-border]" />
-                      <p className="font-semibold text-[--ag-muted] text-sm">Paste a JD and click Analyze</p>
-                      <p className="text-xs text-[--ag-muted]">Synonym-aware — JS = JavaScript, Node = Node.js, k8s = Kubernetes</p>
+                    <div className="bg-surface border border-dashed border-hairline p-12 flex flex-col items-center gap-3 text-center">
+                      <ClipboardCheck className="h-10 w-10 text-light-gray" />
+                      <p className="font-semibold text-muted-foreground text-sm">Paste a JD and click Analyze</p>
+                      <p className="text-xs text-muted-foreground">Synonym-aware — JS = JavaScript, Node = Node.js, k8s = Kubernetes</p>
                     </div>
                   )}
                 </div>

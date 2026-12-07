@@ -71,23 +71,23 @@ export function LinkedInImportPanel({
   const reset = () => { setParsed(null); setPlan(null); setError(null); };
 
   return (
-    <div className="bg-[--ag-surface] border border-[--ag-border]">
+    <div className="bg-surface border border-hairline">
       <button
         onClick={() => setOpen(o => !o)}
         className="w-full flex items-center gap-2 p-4 text-left"
       >
         <Linkedin className="h-4 w-4 text-[#0A66C2]" />
-        <span className="font-semibold text-[--ag-text] text-sm flex-1">
+        <span className="font-semibold text-ink text-sm flex-1">
           Import from LinkedIn
         </span>
-        <ChevronDown className={cn("h-4 w-4 text-[--ag-muted] transition-transform", open && "rotate-180")} />
+        <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform", open && "rotate-180")} />
       </button>
 
       {open && (
-        <div className="px-4 pb-4 space-y-3 border-t border-[--ag-border] pt-3">
+        <div className="px-4 pb-4 space-y-3 border-t border-hairline pt-3">
           {!plan && (
             <>
-              <div className="text-[11px] text-[--ag-muted] space-y-1.5">
+              <div className="text-[11px] text-muted-foreground space-y-1.5">
                 <p className="flex items-start gap-1.5">
                   <Info className="h-3 w-3 mt-0.5 shrink-0" />
                   LinkedIn doesn't let apps read your profile directly, so this uses
@@ -95,9 +95,9 @@ export function LinkedInImportPanel({
                 </p>
                 <ol className="list-decimal list-inside space-y-0.5 pl-1">
                   <li>
-                    On LinkedIn: <span className="font-semibold text-[--ag-text]">Settings → Data Privacy → Get a copy of your data</span>
+                    On LinkedIn: <span className="font-semibold text-ink">Settings → Data Privacy → Get a copy of your data</span>
                   </li>
-                  <li>Pick <span className="font-semibold text-[--ag-text]">"Want something in particular?"</span> and tick Positions, Education, Skills, Certifications, Projects</li>
+                  <li>Pick <span className="font-semibold text-ink">"Want something in particular?"</span> and tick Positions, Education, Skills, Certifications, Projects</li>
                   <li>They email you a .zip — upload it below, still zipped</li>
                 </ol>
               </div>
@@ -106,7 +106,7 @@ export function LinkedInImportPanel({
                 onClick={() => inputRef.current?.click()}
                 onDragOver={e => e.preventDefault()}
                 onDrop={e => { e.preventDefault(); const f = e.dataTransfer.files?.[0]; if (f) handleFile(f); }}
-                className="border border-dashed border-[--ag-border] hover:border-[#0A66C2]/50 p-5 text-center cursor-pointer transition-colors"
+                className="border border-dashed border-hairline hover:border-[#0A66C2]/50 p-5 text-center cursor-pointer transition-colors"
               >
                 <input
                   ref={inputRef}
@@ -116,14 +116,14 @@ export function LinkedInImportPanel({
                   onChange={e => { const f = e.target.files?.[0]; if (f) handleFile(f); }}
                 />
                 {parsing ? (
-                  <div className="flex items-center justify-center gap-2 text-[--ag-muted] text-xs">
+                  <div className="flex items-center justify-center gap-2 text-muted-foreground text-xs">
                     <Loader2 className="h-4 w-4 animate-spin" /> Reading your archive…
                   </div>
                 ) : (
                   <>
-                    <Upload className="h-4 w-4 text-[--ag-muted] mx-auto mb-1.5" />
-                    <p className="text-xs text-[--ag-text] font-medium">Upload your LinkedIn archive</p>
-                    <p className="text-[11px] text-[--ag-muted] mt-0.5">The .zip file, exactly as LinkedIn sent it</p>
+                    <Upload className="h-4 w-4 text-muted-foreground mx-auto mb-1.5" />
+                    <p className="text-xs text-ink font-medium">Upload your LinkedIn archive</p>
+                    <p className="text-[11px] text-muted-foreground mt-0.5">The .zip file, exactly as LinkedIn sent it</p>
                   </>
                 )}
               </div>
@@ -131,20 +131,20 @@ export function LinkedInImportPanel({
           )}
 
           {error && (
-            <p className="text-[11px] text-[--ag-danger] flex items-start gap-1.5">
+            <p className="text-[11px] text-attention flex items-start gap-1.5">
               <AlertCircle className="h-3 w-3 mt-0.5 shrink-0" /> {error}
             </p>
           )}
 
           {parsed?.warnings.map((w, i) => (
-            <p key={i} className="text-[11px] text-[--ag-warning] flex items-start gap-1.5">
+            <p key={i} className="text-[11px] text-attention flex items-start gap-1.5">
               <AlertCircle className="h-3 w-3 mt-0.5 shrink-0" /> {w}
             </p>
           ))}
 
           {plan && (
             <div className="space-y-3">
-              <p className="text-[11px] text-[--ag-muted] flex items-start gap-1.5 border border-[--ag-border] bg-[--ag-bg] p-2">
+              <p className="text-[11px] text-muted-foreground flex items-start gap-1.5 border border-hairline bg-canvas p-2">
                 <Info className="h-3 w-3 mt-0.5 shrink-0" />
                 Nothing is saved until you apply. Items already on your profile are
                 unticked — your existing entries won't be overwritten.
@@ -177,13 +177,13 @@ export function LinkedInImportPanel({
                   size="sm"
                   onClick={() => onApply(plan)}
                   disabled={applying || countSelected(plan) === 0}
-                  className="bg-[--ag-accent] text-white font-semibold text-xs"
+                  className="bg-ink text-white font-semibold text-xs"
                 >
                   {applying
                     ? <><Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" /> Importing…</>
                     : <><Check className="h-3.5 w-3.5 mr-1" /> Import {countSelected(plan)} items</>}
                 </Button>
-                <Button size="sm" variant="ghost" onClick={reset} className="text-[--ag-muted]">
+                <Button size="sm" variant="ghost" onClick={reset} className="text-muted-foreground">
                   Start over
                 </Button>
               </div>

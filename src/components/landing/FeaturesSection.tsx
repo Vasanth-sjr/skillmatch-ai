@@ -65,16 +65,16 @@ const borderColors = {
 
 export function FeaturesSection() {
   return (
-    <section id="features" className="py-24 bg-[--ag-bg]">
+    <section id="features" className="py-24 bg-canvas">
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
-          <span className="inline-flex items-center gap-2 bg-[--ag-surface] text-[--ag-muted] px-4 py-2 text-sm font-semibold border border-[--ag-border] mb-4">
+          <span className="inline-flex items-center gap-2 bg-surface text-muted-foreground px-4 py-2 text-sm font-semibold border border-hairline mb-4">
             WHAT SKILLMATCH SURFACES
           </span>
-          <h2 className="text-4xl md:text-5xl font-semibold text-[--ag-text] tracking-tight mb-4">
+          <h2 className="text-4xl md:text-5xl font-semibold text-ink tracking-tight mb-4">
             What SkillMatch surfaces
           </h2>
-          <p className="text-lg text-[--ag-muted] max-w-2xl mx-auto">
+          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
             Our platform combines cutting-edge AI technology with intuitive design to revolutionize
             how talent meets opportunity.
           </p>
@@ -85,23 +85,23 @@ export function FeaturesSection() {
             <div
               key={feature.title}
               className={cn(
-                "group  bg-[--ag-surface] border border-[--ag-border] p-6 hover:shadow-[0_4px_20px_-5px_rgba(0,216,255,0.1)] transition-all duration-300",
-                "border-t-4 border-t-[--ag-accent]",
+                "group  bg-surface border border-hairline p-6 hover:shadow-[0_4px_20px_-5px_rgba(0,216,255,0.1)] transition-all duration-300",
+                "border-t-4 border-t-ink",
                 feature.isHero && "md:col-span-2 lg:col-span-2"
               )}
               style={{ animationDelay: `${index * 0.1}s` }}
             >
-              <div className={cn("p-3 inline-flex mb-4 bg-[--ag-accent-dim] text-[--ag-accent]")}>
+              <div className={cn("p-3 inline-flex mb-4 bg-portal-tint text-portal-text")}>
                 <feature.icon className={cn("h-6 w-6", feature.isHero && "h-8 w-8")} />
               </div>
-              <h3 className={cn("font-semibold text-[--ag-text] mb-2", feature.isHero ? "text-2xl " : "text-lg")}>
+              <h3 className={cn("font-semibold text-ink mb-2", feature.isHero ? "text-2xl " : "text-lg")}>
                 {feature.title}
               </h3>
-              <p className={cn("text-[--ag-muted]", feature.isHero ? "text-base" : "text-sm")}>
+              <p className={cn("text-muted-foreground", feature.isHero ? "text-base" : "text-sm")}>
                 {feature.description}
               </p>
               {feature.tech && (
-                <span className="inline-block mt-3 px-2 py-0.5 text-[10px] font-semibold bg-[--ag-bg] border border-[--ag-border] text-[--ag-muted]">
+                <span className="inline-block mt-3 px-2 py-0.5 text-[10px] font-semibold bg-canvas border border-hairline text-muted-foreground">
                   {feature.tech}
                 </span>
               )}

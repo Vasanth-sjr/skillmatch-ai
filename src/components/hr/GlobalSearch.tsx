@@ -70,7 +70,7 @@ export function GlobalSearch() {
 
   return (
     <div className="relative max-w-sm flex-1" ref={containerRef}>
-      <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[--ag-muted] pointer-events-none" />
+      <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground pointer-events-none" />
       <input
         ref={inputRef}
         value={query}
@@ -79,41 +79,41 @@ export function GlobalSearch() {
         onKeyDown={(e) => { if (e.key === "Escape") setIsOpen(false); }}
         placeholder="Search your candidates and jobs…"
         className={cn(
-          "w-full bg-[--ag-bg] border border-[--ag-border] text-[--ag-text] text-sm",
-          "pl-9 pr-9 py-2 focus:outline-none focus:border-[--ag-accent]",
-          "placeholder:text-[--ag-muted]/60",
+          "w-full bg-canvas border border-hairline text-ink text-sm",
+          "pl-9 pr-9 py-2 focus:outline-none focus:border-ink",
+          "placeholder:text-muted-foreground",
         )}
       />
 
       {isSearching && (
-        <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-[--ag-muted]" />
+        <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />
       )}
 
       {isOpen && query.trim().length >= 2 && (
-        <div className="absolute w-full mt-1 bg-[--ag-surface] border border-[--ag-border] shadow-lg overflow-hidden z-50">
+        <div className="absolute w-full mt-1 bg-surface border border-hairline shadow-lg overflow-hidden z-50">
           {!isSearching && !hasResults ? (
-            <p className="p-4 text-center text-xs text-[--ag-muted]">
+            <p className="p-4 text-center text-xs text-muted-foreground">
               Nothing matching “{query}” in your candidates or jobs.
             </p>
           ) : (
             <div className="max-h-[350px] overflow-y-auto">
               {Object.entries(results).map(([category, items]) => (
                 <div key={category}>
-                  <p className="px-3 py-1.5 text-[10px] font-semibold text-[--ag-muted] bg-[--ag-bg] border-b border-[--ag-border]">
+                  <p className="px-3 py-1.5 text-[10px] font-semibold text-muted-foreground bg-canvas border-b border-hairline">
                     {category}
                   </p>
-                  <ul className="divide-y divide-[--ag-border]">
+                  <ul className="divide-y divide-hairline">
                     {items.map((item) => (
                       <li key={item.id}>
                         <button
                           onClick={() => openHit(item.href)}
-                          className="w-full text-left px-3 py-2 hover:bg-[--ag-accent]/5 transition-colors"
+                          className="w-full text-left px-3 py-2 hover:bg-surface-subtle transition-colors"
                         >
-                          <span className="block text-sm text-[--ag-text] font-medium truncate">
+                          <span className="block text-sm text-ink font-medium truncate">
                             {item.title}
                           </span>
                           {item.subtitle && (
-                            <span className="block text-[11px] text-[--ag-muted] truncate">
+                            <span className="block text-[11px] text-muted-foreground truncate">
                               {item.subtitle}
                             </span>
                           )}

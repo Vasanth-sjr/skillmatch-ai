@@ -35,27 +35,27 @@ export function AnswerSharingConsent({
     <div className={cn(
       "border p-4",
       enabled
-        ? "bg-[--ag-accent]/5 border-[--ag-accent]/30"
-        : "bg-[--ag-surface] border-[--ag-border]",
+        ? "bg-surface-subtle border-hairline"
+        : "bg-surface border-hairline",
     )}>
       <div className="flex items-start gap-3">
         <div className="shrink-0 mt-0.5">
           {enabled
-            ? <Eye className="h-4 w-4 text-[--ag-accent]" />
-            : <EyeOff className="h-4 w-4 text-[--ag-muted]" />}
+            ? <Eye className="h-4 w-4 text-portal-text" />
+            : <EyeOff className="h-4 w-4 text-muted-foreground" />}
         </div>
 
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold text-[--ag-text]">
+          <p className="text-sm font-semibold text-ink">
             {enabled ? "Employers can read your answers" : "Your answers are private"}
           </p>
-          <p className="text-[11px] text-[--ag-muted] mt-1">
+          <p className="text-[11px] text-muted-foreground mt-1">
             {enabled
               ? "Employers you've applied to can read what you wrote. No one else can — not other employers, not other candidates."
               : "Only you can see what you wrote. Employers see the skill score derived from it, never the text."}
           </p>
 
-          <p className="text-[11px] text-[--ag-muted] mt-2 flex items-start gap-1.5">
+          <p className="text-[11px] text-muted-foreground mt-2 flex items-start gap-1.5">
             <Info className="h-3 w-3 mt-0.5 shrink-0" />
             Your written reasoning is the strongest evidence you have — a recruiter
             can judge it directly instead of trusting a number. Sharing is entirely
@@ -70,8 +70,8 @@ export function AnswerSharingConsent({
             "shrink-0 px-3 py-1.5 text-xs font-semibold  border transition-all",
             saving && "opacity-50 cursor-wait",
             enabled
-              ? "bg-[--ag-surface] border-[--ag-border] text-[--ag-muted] hover:border-[--ag-danger]/40 hover:text-[--ag-danger]"
-              : "bg-[--ag-accent] border-[--ag-accent] text-white",
+              ? "bg-surface border-hairline text-muted-foreground hover:border-attention-border hover:text-attention"
+              : "bg-ink border-ink text-white",
           )}
         >
           {saving

@@ -100,12 +100,12 @@ const PATH_SKILLS: SkillAreaMap = {
 };
 
 const RATING_LABELS: Record<number, { label: string; color: string }> = {
-  0: { label: "Not rated", color: "text-[--ag-muted]" },
-  1: { label: "Never heard of it", color: "text-[--ag-danger]" },
+  0: { label: "Not rated", color: "text-muted-foreground" },
+  1: { label: "Never heard of it", color: "text-attention" },
   2: { label: "Know the basics",   color: "text-orange-400" },
-  3: { label: "Built with it",     color: "text-[--ag-warning]" },
-  4: { label: "Comfortable",       color: "text-[--ag-accent]" },
-  5: { label: "Could teach it",    color: "text-[--ag-success]" },
+  3: { label: "Built with it",     color: "text-attention" },
+  4: { label: "Comfortable",       color: "text-portal-text" },
+  5: { label: "Could teach it",    color: "text-ink" },
 };
 
 type Ratings = Record<string, number>; // skill → most recent 1-5 rating
@@ -206,11 +206,11 @@ async function persistConfidenceScores(userId: string, path: string, results: Sk
 
 function RatingButton({ value, active, disabled, onClick }: { value: number; active: boolean; disabled: boolean; onClick: () => void }) {
   const colors: Record<number, string> = {
-    1: active ? "bg-[--ag-danger]   border-[--ag-danger]   text-white" : "border-[--ag-danger]/40   text-[--ag-danger]/70   hover:bg-[--ag-danger]/10",
+    1: active ? "bg-attention   border-attention   text-white" : "border-attention-border   text-attention   hover:bg-attention-bg",
     2: active ? "bg-orange-500      border-orange-500       text-white" : "border-orange-400/40      text-orange-400/70      hover:bg-orange-400/10",
-    3: active ? "bg-[--ag-warning]  border-[--ag-warning]  text-white" : "border-[--ag-warning]/40  text-[--ag-warning]/70  hover:bg-[--ag-warning]/10",
-    4: active ? "bg-[--ag-accent]   border-[--ag-accent]   text-white" : "border-[--ag-accent]/40   text-[--ag-accent]/70   hover:bg-[--ag-accent]/10",
-    5: active ? "bg-[--ag-success]  border-[--ag-success]  text-white" : "border-[--ag-success]/40  text-[--ag-success]/70  hover:bg-[--ag-success]/10",
+    3: active ? "bg-attention  border-attention  text-white" : "border-attention-border  text-attention  hover:bg-attention-bg",
+    4: active ? "bg-ink   border-ink   text-white" : "border-hairline   text-portal-text   hover:bg-surface-subtle",
+    5: active ? "bg-ink  border-ink  text-white" : "border-hairline  text-ink  hover:bg-surface-subtle",
   };
   return (
     <button
@@ -230,9 +230,9 @@ function RatingButton({ value, active, disabled, onClick }: { value: number; act
 
 function confidenceBadgeClasses(state: ConfidenceState): string {
   switch (state) {
-    case "High":   return "bg-[--ag-success]/10 border-[--ag-success]/40 text-[--ag-success]";
-    case "Medium": return "bg-[--ag-warning]/10 border-[--ag-warning]/40 text-[--ag-warning]";
-    default:       return "bg-[--ag-danger]/10  border-[--ag-danger]/40  text-[--ag-danger]";
+    case "High":   return "bg-surface-subtle border-hairline text-ink";
+    case "Medium": return "bg-attention-bg border-attention-border text-attention";
+    default:       return "bg-attention-bg  border-attention-border  text-attention";
   }
 }
 
@@ -252,7 +252,7 @@ function SkillRow({
     <div className="px-4 py-3">
       <div className="flex items-center gap-3">
         <div className="flex-1 min-w-0">
-          <p className="text-sm text-[--ag-text] font-medium truncate">{skill}</p>
+          <p className="text-sm text-ink font-medium truncate">{skill}</p>
           {rating > 0 && (
             <p className={cn("text-xs mt-0.5", RATING_LABELS[rating].color)}>{RATING_LABELS[rating].label}</p>
           )}
@@ -272,7 +272,7 @@ function SkillRow({
 
       {rating > 0 && (
         computing && !confidence ? (
-          <p className="mt-2 text-[11px] text-[--ag-muted] flex items-center gap-1.5">
+          <p className="mt-2 text-[11px] text-muted-foreground flex items-center gap-1.5">
             <Loader2 className="h-3 w-3 animate-spin" /> Calibrating against your evidence…
           </p>
         ) : confidence ? (
@@ -284,15 +284,15 @@ function SkillRow({
               <span className={cn("text-[10px] font-semibold  px-1.5 py-0.5 border", confidenceBadgeClasses(confidence.confidenceState))}>
                 {confidence.confidenceState} confidence
               </span>
-              <span className="text-[11px] font-mono text-[--ag-muted]">
+              <span className="text-[11px] font-mono text-muted-foreground">
                 AMSCE {confidence.skillScore.toFixed(1)}/5
               </span>
-              <ChevronDown className={cn("h-3 w-3 text-[--ag-muted] transition-transform", expanded && "rotate-180")} />
+              <ChevronDown className={cn("h-3 w-3 text-muted-foreground transition-transform", expanded && "rotate-180")} />
             </button>
             {expanded && (
-              <ul className="mt-2 space-y-1 border-l-2 border-[--ag-border] pl-3">
+              <ul className="mt-2 space-y-1 border-l-2 border-hairline pl-3">
                 {confidence.explainability.map((line, i) => (
-                  <li key={i} className="text-[11px] text-[--ag-muted]">{line}</li>
+                  <li key={i} className="text-[11px] text-muted-foreground">{line}</li>
                 ))}
               </ul>
             )}
@@ -319,27 +319,27 @@ function CategoryBlock({
   const pct = Math.round((avg / 5) * 100);
 
   return (
-    <div className="bg-[--ag-bg] border border-[--ag-border] overflow-hidden">
+    <div className="bg-canvas border border-hairline overflow-hidden">
       {/* Category header */}
-      <div className="px-4 py-3 bg-[--ag-surface] border-b border-[--ag-border] flex items-center justify-between">
-        <p className="text-xs font-semibold text-[--ag-text]">{category}</p>
+      <div className="px-4 py-3 bg-surface border-b border-hairline flex items-center justify-between">
+        <p className="text-xs font-semibold text-ink">{category}</p>
         {scores.length > 0 && (
           <div className="flex items-center gap-2">
-            <div className="w-20 h-1.5 bg-[--ag-border]">
+            <div className="w-20 h-1.5 bg-surface-subtle">
               <div
                 className={cn("h-full transition-all duration-500",
-                  avg >= 4 ? "bg-[--ag-success]" : avg >= 3 ? "bg-[--ag-accent]" : avg >= 2 ? "bg-[--ag-warning]" : "bg-[--ag-danger]"
+                  avg >= 4 ? "bg-ink" : avg >= 3 ? "bg-ink" : avg >= 2 ? "bg-attention" : "bg-attention"
                 )}
                 style={{ width: `${pct}%` }}
               />
             </div>
-            <span className="text-xs font-mono font-semibold text-[--ag-muted]">{avg.toFixed(1)}/5</span>
+            <span className="text-xs font-mono font-semibold text-muted-foreground">{avg.toFixed(1)}/5</span>
           </div>
         )}
       </div>
 
       {/* Skills */}
-      <div className="divide-y divide-[--ag-border]">
+      <div className="divide-y divide-hairline">
         {skills.map(skill => (
           <SkillRow
             key={skill}
@@ -552,12 +552,12 @@ export default function SkillReviews() {
 
           {/* Header */}
           <div>
-            <p className="text-xs font-semibold text-[--ag-muted] mb-1">Self Assessment</p>
-            <h1 className="text-3xl font-semibold text-[--ag-text] tracking-tight flex items-center gap-3">
-              <Star className="h-8 w-8 text-[--ag-accent]" />
+            <p className="text-xs font-semibold text-muted-foreground mb-1">Self Assessment</p>
+            <h1 className="text-3xl font-semibold text-ink tracking-tight flex items-center gap-3">
+              <Star className="h-8 w-8 text-portal-text" />
               Skill Reviews
             </h1>
-            <p className="text-sm text-[--ag-muted] mt-1">
+            <p className="text-sm text-muted-foreground mt-1">
               Rate yourself honestly on each skill · AMSCE calibrates it against your resume, interviews & learning activity
             </p>
           </div>
@@ -568,13 +568,13 @@ export default function SkillReviews() {
               <div key={v} className="flex items-center gap-2">
                 <span className={cn(
                   "w-6 h-6 text-xs font-semibold border flex items-center justify-center",
-                  v === 1 ? "bg-[--ag-danger]/10   border-[--ag-danger]/40   text-[--ag-danger]" :
+                  v === 1 ? "bg-attention-bg   border-attention-border   text-attention" :
                   v === 2 ? "bg-orange-400/10       border-orange-400/40       text-orange-400" :
-                  v === 3 ? "bg-[--ag-warning]/10  border-[--ag-warning]/40  text-[--ag-warning]" :
-                  v === 4 ? "bg-[--ag-accent]/10   border-[--ag-accent]/40   text-[--ag-accent]" :
-                            "bg-[--ag-success]/10  border-[--ag-success]/40  text-[--ag-success]"
+                  v === 3 ? "bg-attention-bg  border-attention-border  text-attention" :
+                  v === 4 ? "bg-surface-subtle   border-hairline   text-portal-text" :
+                            "bg-surface-subtle  border-hairline  text-ink"
                 )}>{v}</span>
-                <span className="text-xs text-[--ag-muted]">{RATING_LABELS[v].label}</span>
+                <span className="text-xs text-muted-foreground">{RATING_LABELS[v].label}</span>
               </div>
             ))}
           </div>
@@ -584,7 +584,7 @@ export default function SkillReviews() {
             <div className="space-y-4">
               {/* Path selector */}
               <div className="flex items-center gap-3 flex-wrap">
-                <p className="text-xs font-semibold text-[--ag-muted] shrink-0">Career Path:</p>
+                <p className="text-xs font-semibold text-muted-foreground shrink-0">Career Path:</p>
                 <div className="flex flex-wrap gap-2">
                   {(Object.keys(PATH_SKILLS) as CareerPathKey[]).map(key => {
                     const p = CAREER_PATHS[key];
@@ -595,8 +595,8 @@ export default function SkillReviews() {
                         className={cn(
                           "flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border transition-all",
                           selectedPath === key
-                            ? "bg-[--ag-accent] border-[--ag-accent] text-white"
-                            : "bg-[--ag-surface] border-[--ag-border] text-[--ag-muted] hover:text-[--ag-text] hover:border-[--ag-accent]/30",
+                            ? "bg-ink border-ink text-white"
+                            : "bg-surface border-hairline text-muted-foreground hover:text-ink hover:border-hairline",
                         )}
                       >
                         <span>{p.emoji}</span> {p.label}
@@ -608,7 +608,7 @@ export default function SkillReviews() {
 
               {/* Category blocks */}
               {loading ? (
-                <div className="flex items-center justify-center gap-2 py-16 text-[--ag-muted]">
+                <div className="flex items-center justify-center gap-2 py-16 text-muted-foreground">
                   <Loader2 className="h-4 w-4 animate-spin" />
                   <span className="text-sm font-mono">Loading your rating history…</span>
                 </div>
@@ -630,7 +630,7 @@ export default function SkillReviews() {
               {!loading && totalRated > 0 && (
                 <button
                   onClick={resetAll}
-                  className="flex items-center gap-2 text-xs text-[--ag-muted] hover:text-[--ag-danger] transition-colors"
+                  className="flex items-center gap-2 text-xs text-muted-foreground hover:text-attention transition-colors"
                 >
                   <RefreshCw className="h-3.5 w-3.5" /> Reset all ratings for {goalPath.label}
                 </button>
@@ -641,37 +641,37 @@ export default function SkillReviews() {
             <div className="space-y-4">
 
               {/* Overall score */}
-              <div className="bg-[--ag-surface] border border-[--ag-border] p-5 text-center space-y-3">
-                <p className="text-xs font-semibold text-[--ag-muted]">{goalPath.emoji} {goalPath.label}</p>
+              <div className="bg-surface border border-hairline p-5 text-center space-y-3">
+                <p className="text-xs font-semibold text-muted-foreground">{goalPath.emoji} {goalPath.label}</p>
                 {totalRated === 0 ? (
                   <>
-                    <div className="text-5xl font-mono font-semibold text-[--ag-border]">—</div>
-                    <p className="text-xs text-[--ag-muted]">Rate your first skill to start</p>
+                    <div className="text-5xl font-mono font-semibold text-light-gray">—</div>
+                    <p className="text-xs text-muted-foreground">Rate your first skill to start</p>
                   </>
                 ) : (
                   <>
                     <div className={cn(
                       "text-6xl font-mono font-semibold",
-                      overallAvg >= 4 ? "text-[--ag-success]" : overallAvg >= 3 ? "text-[--ag-accent]" :
-                      overallAvg >= 2 ? "text-[--ag-warning]" : "text-[--ag-danger]",
+                      overallAvg >= 4 ? "text-ink" : overallAvg >= 3 ? "text-portal-text" :
+                      overallAvg >= 2 ? "text-attention" : "text-attention",
                     )}>
                       {overallAvg.toFixed(1)}
                     </div>
-                    <div className="text-sm text-[--ag-muted]">/ 5.0 average</div>
+                    <div className="text-sm text-muted-foreground">/ 5.0 average</div>
                     <span className={cn(
                       "inline-block px-3 py-1 text-xs font-semibold  border",
-                      overallAvg >= 4 ? "bg-[--ag-success]/10 border-[--ag-success]/40 text-[--ag-success]" :
-                      overallAvg >= 3 ? "bg-[--ag-accent]/10  border-[--ag-accent]/40  text-[--ag-accent]"  :
-                      overallAvg >= 2 ? "bg-[--ag-warning]/10 border-[--ag-warning]/40 text-[--ag-warning]" :
-                                        "bg-[--ag-danger]/10  border-[--ag-danger]/40  text-[--ag-danger]",
+                      overallAvg >= 4 ? "bg-surface-subtle border-hairline text-ink" :
+                      overallAvg >= 3 ? "bg-surface-subtle  border-hairline  text-portal-text"  :
+                      overallAvg >= 2 ? "bg-attention-bg border-attention-border text-attention" :
+                                        "bg-attention-bg  border-attention-border  text-attention",
                     )}>
                       Grade {overallGrade}
                     </span>
-                    <div className="w-full h-1.5 bg-[--ag-border] mt-2">
+                    <div className="w-full h-1.5 bg-surface-subtle mt-2">
                       <div
                         className={cn("h-full transition-all duration-700",
-                          overallAvg >= 4 ? "bg-[--ag-success]" : overallAvg >= 3 ? "bg-[--ag-accent]" :
-                          overallAvg >= 2 ? "bg-[--ag-warning]" : "bg-[--ag-danger]"
+                          overallAvg >= 4 ? "bg-ink" : overallAvg >= 3 ? "bg-ink" :
+                          overallAvg >= 2 ? "bg-attention" : "bg-attention"
                         )}
                         style={{ width: `${overallPct}%` }}
                       />
@@ -680,15 +680,15 @@ export default function SkillReviews() {
                 )}
 
                 {/* Progress */}
-                <div className="pt-3 border-t border-[--ag-border] space-y-1">
+                <div className="pt-3 border-t border-hairline space-y-1">
                   <div className="flex justify-between text-xs">
-                    <span className="text-[--ag-muted]">Skills rated</span>
-                    <span className="font-mono font-semibold text-[--ag-text]">{totalRated}/{totalSkills}</span>
+                    <span className="text-muted-foreground">Skills rated</span>
+                    <span className="font-mono font-semibold text-ink">{totalRated}/{totalSkills}</span>
                   </div>
-                  <div className="h-1 bg-[--ag-border]">
-                    <div className="h-full bg-[--ag-accent]/40 transition-all" style={{ width: `${completionPct}%` }} />
+                  <div className="h-1 bg-surface-subtle">
+                    <div className="h-full bg-surface-subtle transition-all" style={{ width: `${completionPct}%` }} />
                   </div>
-                  <p className="text-xs text-[--ag-muted]">{completionPct}% assessment complete</p>
+                  <p className="text-xs text-muted-foreground">{completionPct}% assessment complete</p>
                 </div>
               </div>
 
@@ -708,19 +708,19 @@ export default function SkillReviews() {
 
               {/* Strengths */}
               {strengths.length > 0 && (
-                <div className="bg-[--ag-surface] border border-[--ag-success]/30 p-4">
-                  <p className="text-xs font-semibold text-[--ag-success] mb-3 flex items-center gap-2">
+                <div className="bg-surface border border-hairline p-4">
+                  <p className="text-xs font-semibold text-ink mb-3 flex items-center gap-2">
                     <CheckCircle2 className="h-3.5 w-3.5" /> Your Strengths ({strengths.length})
                   </p>
                   <div className="space-y-1.5">
                     {strengths.map(s => (
                       <div key={s} className="flex items-center justify-between">
-                        <span className="text-xs text-[--ag-text]">{s}</span>
+                        <span className="text-xs text-ink">{s}</span>
                         <span className={cn(
                           "text-[10px] font-semibold px-1.5 py-0.5 border",
                           ratings[s] === 5
-                            ? "bg-[--ag-success]/10 border-[--ag-success]/30 text-[--ag-success]"
-                            : "bg-[--ag-accent]/10  border-[--ag-accent]/30  text-[--ag-accent]",
+                            ? "bg-surface-subtle border-hairline text-ink"
+                            : "bg-surface-subtle  border-hairline  text-portal-text",
                         )}>
                           {ratings[s] === 5 ? "Expert" : "Confident"}
                         </span>
@@ -732,15 +732,15 @@ export default function SkillReviews() {
 
               {/* Focus areas */}
               {focusAreas.length > 0 && (
-                <div className="bg-[--ag-surface] border border-[--ag-warning]/30 p-4">
-                  <p className="text-xs font-semibold text-[--ag-warning] mb-3 flex items-center gap-2">
+                <div className="bg-surface border border-attention-border p-4">
+                  <p className="text-xs font-semibold text-attention mb-3 flex items-center gap-2">
                     <AlertCircle className="h-3.5 w-3.5" /> Focus On These
                   </p>
                   <div className="space-y-1.5">
                     {focusAreas.map(s => (
                       <div key={s} className="flex items-center justify-between">
-                        <span className="text-xs text-[--ag-text]">{s}</span>
-                        <span className="text-[10px] font-semibold px-1.5 py-0.5 border bg-[--ag-warning]/10 border-[--ag-warning]/30 text-[--ag-warning]">
+                        <span className="text-xs text-ink">{s}</span>
+                        <span className="text-[10px] font-semibold px-1.5 py-0.5 border bg-attention-bg border-attention-border text-attention">
                           {ratings[s] === 1 ? "Start here" : "Needs work"}
                         </span>
                       </div>
@@ -748,7 +748,7 @@ export default function SkillReviews() {
                   </div>
                   <a
                     href="/events"
-                    className="mt-4 flex items-center gap-1 text-xs font-semibold text-[--ag-accent] hover:underline"
+                    className="mt-4 flex items-center gap-1 text-xs font-semibold text-portal-text hover:underline"
                   >
                     <TrendingUp className="h-3.5 w-3.5" /> Find learning resources →
                   </a>
@@ -757,8 +757,8 @@ export default function SkillReviews() {
 
               {/* Category breakdown */}
               {totalRated > 0 && (
-                <div className="bg-[--ag-surface] border border-[--ag-border] p-4">
-                  <p className="text-xs font-semibold text-[--ag-muted] mb-3">By Category</p>
+                <div className="bg-surface border border-hairline p-4">
+                  <p className="text-xs font-semibold text-muted-foreground mb-3">By Category</p>
                   <div className="space-y-3">
                     {areas.map(area => {
                       const scores = area.skills.map(s => ratings[s] ?? 0).filter(v => v > 0);
@@ -766,16 +766,16 @@ export default function SkillReviews() {
                       return (
                         <div key={area.category} className="space-y-1">
                           <div className="flex justify-between text-xs">
-                            <span className="text-[--ag-muted]">{area.category}</span>
-                            <span className="font-mono font-semibold text-[--ag-text]">
+                            <span className="text-muted-foreground">{area.category}</span>
+                            <span className="font-mono font-semibold text-ink">
                               {scores.length ? avg.toFixed(1) : "—"}
                             </span>
                           </div>
-                          <div className="h-1 bg-[--ag-border]">
+                          <div className="h-1 bg-surface-subtle">
                             <div
                               className={cn("h-full transition-all duration-500",
-                                avg >= 4 ? "bg-[--ag-success]" : avg >= 3 ? "bg-[--ag-accent]" :
-                                avg >= 2 ? "bg-[--ag-warning]" : avg > 0 ? "bg-[--ag-danger]" : "bg-transparent"
+                                avg >= 4 ? "bg-ink" : avg >= 3 ? "bg-ink" :
+                                avg >= 2 ? "bg-attention" : avg > 0 ? "bg-attention" : "bg-transparent"
                               )}
                               style={{ width: `${(avg / 5) * 100}%` }}
                             />

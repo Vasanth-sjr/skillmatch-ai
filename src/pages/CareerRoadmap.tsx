@@ -51,7 +51,7 @@ const DIFFICULTY_STYLES = {
 
 const JOB_LEVEL_STYLES = {
   Entry:  { accent: "#10B981", label: "Entry Level",  ring: "border-emerald-500/50" },
-  Mid:    { accent: "#0E7490", label: "Mid Level",    ring: "border-[--ag-accent]/50" },
+  Mid:    { accent: "#0E7490", label: "Mid Level",    ring: "border-hairline" },
   Senior: { accent: "#8B5CF6", label: "Senior Level", ring: "border-purple-500/50" },
 };
 
@@ -97,7 +97,7 @@ function ReadinessRing({ pct, level }: { pct: number; level: ReturnType<typeof g
         <p className="font-semibold text-sm" style={{ color: level.color }}>
           {level.title}
         </p>
-        <p className="text-xs text-[--ag-muted]">{level.sub}</p>
+        <p className="text-xs text-muted-foreground">{level.sub}</p>
       </div>
     </div>
   );
@@ -124,20 +124,20 @@ function PhaseTracker({ phases, completions, activePhase }: {
                 className={cn(
                   "w-10 h-10 rounded-full flex items-center justify-center border-2 transition-all relative",
                   done && "border-emerald-500 bg-emerald-500/20",
-                  active && !done && "border-[--ag-accent] bg-[--ag-accent]/20",
-                  locked && "border-[--ag-border] bg-[--ag-surface]"
+                  active && !done && "border-ink bg-surface-subtle",
+                  locked && "border-hairline bg-surface"
                 )}
                 style={active && !done ? { boxShadow: "0 0 16px rgba(14,116,144,0.5)" } : undefined}
               >
                 {active && !done && (
-                  <span className="absolute inset-0 rounded-full border-2 border-[--ag-accent] animate-ping opacity-40" />
+                  <span className="absolute inset-0 rounded-full border-2 border-ink animate-ping opacity-40" />
                 )}
                 {done ? (
                   <CheckCircle2 className="h-5 w-5 text-emerald-400" />
                 ) : locked ? (
-                  <Lock className="h-4 w-4 text-[--ag-muted]" />
+                  <Lock className="h-4 w-4 text-muted-foreground" />
                 ) : (
-                  <span className="text-sm font-mono font-semibold text-[--ag-accent]">
+                  <span className="text-sm font-mono font-semibold text-portal-text">
                     {i + 1}
                   </span>
                 )}
@@ -146,12 +146,12 @@ function PhaseTracker({ phases, completions, activePhase }: {
                 <p className={cn(
                   "text-[10px] font-semibold ",
                   done && "text-emerald-400",
-                  active && !done && "text-[--ag-accent]",
-                  locked && "text-[--ag-muted]"
+                  active && !done && "text-portal-text",
+                  locked && "text-muted-foreground"
                 )}>
                   {done ? "Done" : active ? "← Here" : "Locked"}
                 </p>
-                <p className="text-[10px] text-[--ag-muted] mt-0.5 max-w-[80px] text-center leading-tight hidden sm:block">
+                <p className="text-[10px] text-muted-foreground mt-0.5 max-w-[80px] text-center leading-tight hidden sm:block">
                   {phase.period}
                 </p>
               </div>
@@ -160,7 +160,7 @@ function PhaseTracker({ phases, completions, activePhase }: {
             {/* Connector */}
             {i < phases.length - 1 && (
               <div className="relative w-16 sm:w-24 h-0.5 mx-1 -mt-8">
-                <div className="absolute inset-0 bg-[--ag-border]" />
+                <div className="absolute inset-0 bg-surface-subtle" />
                 {completions[i] >= 70 && (
                   <div
                     className="absolute inset-0 bg-emerald-500"
@@ -190,12 +190,12 @@ function PhaseCard({
   onToggle: (skill: string) => void;
 }) {
   const borderColor = isLocked
-    ? "border-[--ag-border]"
+    ? "border-hairline"
     : completion >= 70
     ? "border-emerald-500/30"
     : isActive
-    ? "border-[--ag-accent]/40"
-    : "border-[--ag-border]";
+    ? "border-hairline"
+    : "border-hairline";
 
   const glowStyle = isActive
     ? { boxShadow: "0 0 30px rgba(14,116,144,0.12), inset 0 1px 0 rgba(14,116,144,0.08)" }
@@ -205,13 +205,13 @@ function PhaseCard({
 
   return (
     <div
-      className={cn("relative bg-[--ag-surface] border p-5 transition-all", borderColor)}
+      className={cn("relative bg-surface border p-5 transition-all", borderColor)}
       style={glowStyle}
     >
       {/* Phase number accent */}
       <div className={cn(
         "absolute top-0 left-0 w-1 h-full",
-        isLocked ? "bg-[--ag-border]" : completion >= 70 ? "bg-emerald-500" : "bg-[--ag-accent]"
+        isLocked ? "bg-surface-subtle" : completion >= 70 ? "bg-emerald-500" : "bg-ink"
       )} />
 
       <div className="pl-3">
@@ -221,38 +221,38 @@ function PhaseCard({
             <div className="flex items-center gap-2 mb-1">
               <span className={cn(
                 "text-xs font-semibold  font-mono",
-                isLocked ? "text-[--ag-muted]" : completion >= 70 ? "text-emerald-400" : "text-[--ag-accent]"
+                isLocked ? "text-muted-foreground" : completion >= 70 ? "text-emerald-400" : "text-portal-text"
               )}>
                 Phase {index + 1}
               </span>
-              <span className="text-xs text-[--ag-muted]">·</span>
-              <span className="text-xs text-[--ag-muted]">{phase.period}</span>
+              <span className="text-xs text-muted-foreground">·</span>
+              <span className="text-xs text-muted-foreground">{phase.period}</span>
               {isActive && (
-                <span className="text-[10px] font-semibold px-1.5 py-0.5 bg-[--ag-accent]/20 text-[--ag-accent] border border-[--ag-accent]/30">
+                <span className="text-[10px] font-semibold px-1.5 py-0.5 bg-surface-subtle text-portal-text border border-hairline">
                   YOU ARE HERE
                 </span>
               )}
             </div>
             <h3 className={cn(
               "font-semibold text-base",
-              isLocked ? "text-[--ag-muted]" : "text-[--ag-text]"
+              isLocked ? "text-muted-foreground" : "text-ink"
             )}>
               {phase.title}
             </h3>
-            <p className="text-xs text-[--ag-muted] mt-0.5">{phase.focus}</p>
+            <p className="text-xs text-muted-foreground mt-0.5">{phase.focus}</p>
           </div>
 
           {/* Phase completion bar */}
           <div className="text-right shrink-0">
             <p className={cn(
               "text-lg font-mono font-semibold",
-              isLocked ? "text-[--ag-muted]" : completion >= 70 ? "text-emerald-400" : "text-[--ag-accent]"
+              isLocked ? "text-muted-foreground" : completion >= 70 ? "text-emerald-400" : "text-portal-text"
             )}>
               {Math.round(completion)}%
             </p>
-            <div className="w-16 h-1 bg-[--ag-border] mt-1">
+            <div className="w-16 h-1 bg-surface-subtle mt-1">
               <div
-                className={cn("h-full transition-all duration-700", completion >= 70 ? "bg-emerald-500" : "bg-[--ag-accent]")}
+                className={cn("h-full transition-all duration-700", completion >= 70 ? "bg-emerald-500" : "bg-ink")}
                 style={{ width: `${completion}%` }}
               />
             </div>
@@ -271,15 +271,15 @@ function PhaseCard({
                 fromProfile
                   ? "bg-emerald-950/60 border-emerald-500/50 text-emerald-300 cursor-default"
                   : learned
-                  ? "bg-[--ag-accent]/20 border-[--ag-accent]/50 text-[--ag-accent] cursor-pointer hover:bg-[--ag-accent]/30"
+                  ? "bg-surface-subtle border-hairline text-portal-text cursor-pointer hover:bg-surface-subtle"
                   : isLocked
-                  ? "bg-transparent border-[--ag-border] text-[--ag-muted] cursor-not-allowed"
-                  : "bg-transparent border-[--ag-border] text-[--ag-muted] cursor-pointer hover:border-[--ag-accent]/40 hover:text-[--ag-text]"
+                  ? "bg-transparent border-hairline text-muted-foreground cursor-not-allowed"
+                  : "bg-transparent border-hairline text-muted-foreground cursor-pointer hover:border-hairline hover:text-ink"
               )}
               style={learned && !fromProfile ? { boxShadow: "0 0 8px rgba(14,116,144,0.25)" } : undefined}
             >
               {(learned || fromProfile) && (
-                <CheckCircle2 className={cn("h-3 w-3 shrink-0", fromProfile ? "text-emerald-400" : "text-[--ag-accent]")} />
+                <CheckCircle2 className={cn("h-3 w-3 shrink-0", fromProfile ? "text-emerald-400" : "text-portal-text")} />
               )}
               {!learned && !fromProfile && <Circle className="h-3 w-3 shrink-0 opacity-40" />}
               {name}
@@ -292,13 +292,13 @@ function PhaseCard({
         <div className={cn(
           "flex items-start gap-2 px-3 py-2 border text-xs",
           isLocked
-            ? "border-[--ag-border] bg-[--ag-bg]"
+            ? "border-hairline bg-canvas"
             : completion >= 70
             ? "border-emerald-500/20 bg-emerald-950/30"
-            : "border-[--ag-accent]/20 bg-[--ag-accent-dim]"
+            : "border-hairline bg-portal-tint"
         )}>
           <span className="shrink-0 mt-0.5">🎯</span>
-          <p className={cn(isLocked ? "text-[--ag-muted]" : "text-[--ag-text]")}>
+          <p className={cn(isLocked ? "text-muted-foreground" : "text-ink")}>
             <span className="font-semibold">Milestone: </span>
             {phase.milestone}
           </p>
@@ -317,22 +317,22 @@ function ProjectCard({ project }: { project: {
   return (
     <div className={cn("border p-4 space-y-3 transition-all hover:brightness-110", s.bg, s.border)}>
       <div className="flex items-start justify-between gap-2">
-        <h4 className="font-semibold text-[--ag-text] text-sm leading-tight">{project.title}</h4>
+        <h4 className="font-semibold text-ink text-sm leading-tight">{project.title}</h4>
         <span className={cn("shrink-0 text-[10px] font-semibold px-2 py-0.5 border flex items-center gap-1", s.badge)}>
           {s.icon} {project.difficulty}
         </span>
       </div>
-      <p className="text-xs text-[--ag-muted] leading-relaxed">{project.description}</p>
+      <p className="text-xs text-muted-foreground leading-relaxed">{project.description}</p>
       <div className="flex flex-wrap gap-1.5">
         {project.techStack.map((t) => (
-          <span key={t} className="text-[10px] px-2 py-0.5 bg-[--ag-bg] border border-[--ag-border] text-[--ag-muted] font-mono">
+          <span key={t} className="text-[10px] px-2 py-0.5 bg-canvas border border-hairline text-muted-foreground font-mono">
             {t}
           </span>
         ))}
       </div>
       <div className="pt-2 border-t border-white/5 flex items-center gap-2">
-        <TrendingUp className="h-3.5 w-3.5 text-[--ag-accent] shrink-0" />
-        <p className="text-[11px] text-[--ag-muted] italic">{project.outcome}</p>
+        <TrendingUp className="h-3.5 w-3.5 text-portal-text shrink-0" />
+        <p className="text-[11px] text-muted-foreground italic">{project.outcome}</p>
       </div>
     </div>
   );
@@ -343,31 +343,31 @@ function ProjectCard({ project }: { project: {
 function JobLevelCard({ level }: { level: { level: "Entry" | "Mid" | "Senior"; titles: string[]; salary: string; experience: string; keySkills: string[] } }) {
   const s = JOB_LEVEL_STYLES[level.level];
   return (
-    <div className={cn("bg-[--ag-surface] border p-5 flex-1 min-w-0 space-y-3", s.ring)}>
+    <div className={cn("bg-surface border p-5 flex-1 min-w-0 space-y-3", s.ring)}>
       <div>
         <span className="text-[10px] font-semibold" style={{ color: s.accent }}>{s.label}</span>
-        <p className="font-semibold text-[--ag-text] text-sm mt-1 leading-tight">
+        <p className="font-semibold text-ink text-sm mt-1 leading-tight">
           {level.titles[0]}
         </p>
         {level.titles[1] && (
-          <p className="text-xs text-[--ag-muted] mt-0.5">also: {level.titles.slice(1).join(", ")}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">also: {level.titles.slice(1).join(", ")}</p>
         )}
       </div>
 
       <div className="flex items-center justify-between gap-2">
         <div>
-          <p className="text-[10px] text-[--ag-muted] font-semibold">Salary</p>
+          <p className="text-[10px] text-muted-foreground font-semibold">Salary</p>
           <p className="font-mono font-semibold text-sm" style={{ color: s.accent }}>{level.salary}</p>
         </div>
         <div className="text-right">
-          <p className="text-[10px] text-[--ag-muted] font-semibold">Experience</p>
-          <p className="text-xs text-[--ag-text] font-semibold">{level.experience}</p>
+          <p className="text-[10px] text-muted-foreground font-semibold">Experience</p>
+          <p className="text-xs text-ink font-semibold">{level.experience}</p>
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-1.5 pt-2 border-t border-[--ag-border]">
+      <div className="flex flex-wrap gap-1.5 pt-2 border-t border-hairline">
         {level.keySkills.map((sk) => (
-          <span key={sk} className="text-[10px] px-2 py-0.5 bg-[--ag-bg] border border-[--ag-border] text-[--ag-muted]">
+          <span key={sk} className="text-[10px] px-2 py-0.5 bg-canvas border border-hairline text-muted-foreground">
             {sk}
           </span>
         ))}
@@ -383,15 +383,15 @@ function NoCareerGoal() {
   return (
     <div className="flex flex-col items-center justify-center min-h-[60vh] text-center px-4">
       <div className="text-6xl mb-6">🗺️</div>
-      <h2 className="font-semibold text-2xl text-[--ag-text] mb-3">
+      <h2 className="font-semibold text-2xl text-ink mb-3">
         Your roadmap is waiting
       </h2>
-      <p className="text-[--ag-muted] max-w-sm text-sm leading-relaxed mb-6">
+      <p className="text-muted-foreground max-w-sm text-sm leading-relaxed mb-6">
         Set your career goal first and we'll generate a personalized 6-month roadmap — with phases, projects, and salary targets.
       </p>
       <button
         onClick={() => navigate("/onboarding/jobseeker")}
-        className="flex items-center gap-2 px-6 py-3 bg-[--ag-accent] text-white font-semibold text-sm hover:brightness-110 transition-all"
+        className="flex items-center gap-2 px-6 py-3 bg-ink text-white font-semibold text-sm hover:brightness-110 transition-all"
       >
         Take the Career Quiz <ChevronRight className="h-4 w-4" />
       </button>
@@ -547,23 +547,23 @@ export default function CareerRoadmap() {
             <>
               {/* ── HERO BANNER ─────────────────────────────────────────── */}
               <div
-                className="relative overflow-hidden border-b border-[--ag-border]"
+                className="relative overflow-hidden border-b border-hairline"
                 style={{
-                  background: "linear-gradient(135deg, rgba(14,116,144,0.12) 0%, rgba(0,0,0,0) 60%), var(--ag-surface)",
+                  background: "linear-gradient(135deg, var(--portal-tint) 0%, rgba(255,255,255,0) 60%), #FFFFFF",
                 }}
               >
                 {/* Background grid pattern */}
                 <div
                   className="absolute inset-0 opacity-[0.03]"
                   style={{
-                    backgroundImage: "linear-gradient(var(--ag-border) 1px, transparent 1px), linear-gradient(90deg, var(--ag-border) 1px, transparent 1px)",
+                    backgroundImage: "linear-gradient(#E6E6E6 1px, transparent 1px), linear-gradient(90deg, #E6E6E6 1px, transparent 1px)",
                     backgroundSize: "32px 32px",
                   }}
                 />
                 {/* Glow orb */}
                 <div
                   className="absolute -top-20 -right-20 w-64 h-64 rounded-full opacity-10 blur-3xl"
-                  style={{ background: "radial-gradient(circle, #0E7490, transparent 70%)" }}
+                  style={{ background: "radial-gradient(circle, var(--portal-accent), transparent 70%)" }}
                 />
 
                 <div className="relative p-6 pb-0">
@@ -571,35 +571,35 @@ export default function CareerRoadmap() {
                     {/* Career Info */}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-2">
-                        <span className="text-xs font-semibold text-[--ag-muted] font-mono">
+                        <span className="text-xs font-semibold text-muted-foreground font-mono">
                           Career Roadmap
                         </span>
-                        <span className="text-[--ag-muted]">·</span>
+                        <span className="text-muted-foreground">·</span>
                         <span className="text-xs font-semibold" style={{ color: careerPath.demandLevel === "Explosive" ? "#10B981" : "#0E7490" }}>
                           {careerPath.demandLevel} Demand
                         </span>
                       </div>
-                      <h1 className="font-semibold text-3xl sm:text-4xl text-[--ag-text] tracking-tight flex items-center gap-3 mb-3">
+                      <h1 className="font-semibold text-3xl sm:text-4xl text-ink tracking-tight flex items-center gap-3 mb-3">
                         <span className="text-4xl">{careerPath.emoji}</span>
                         {careerPath.label}
                       </h1>
-                      <p className="text-[--ag-muted] text-sm leading-relaxed max-w-md">{roadmap.summary}</p>
+                      <p className="text-muted-foreground text-sm leading-relaxed max-w-md">{roadmap.summary}</p>
 
                       <div className="flex flex-wrap items-center gap-3 mt-4">
-                        <span className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 bg-[--ag-accent]/15 border border-[--ag-accent]/30 text-[--ag-accent]">
+                        <span className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 bg-surface-subtle border border-hairline text-portal-text">
                           <Briefcase className="h-3 w-3" /> {careerPath.salaryRange}
                         </span>
-                        <span className="text-[10px] text-[--ag-muted] basis-full">{SALARY_DISCLAIMER}</span>
-                        <span className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 bg-[--ag-surface] border border-[--ag-border] text-[--ag-muted]">
+                        <span className="text-[10px] text-muted-foreground basis-full">{SALARY_DISCLAIMER}</span>
+                        <span className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 bg-surface border border-hairline text-muted-foreground">
                           ⏱ 6-month roadmap
                         </span>
-                        <span className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 bg-[--ag-surface] border border-[--ag-border] text-[--ag-muted]">
+                        <span className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 bg-surface border border-hairline text-muted-foreground">
                           🎯 {allSkills.length} skills tracked
                         </span>
                         {checkedCount > 0 && (
                           <button
                             onClick={resetProgress}
-                            className="flex items-center gap-1.5 text-xs text-[--ag-muted] hover:text-[--ag-danger] transition-colors"
+                            className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-attention transition-colors"
                             title="Reset manual progress"
                           >
                             <RotateCcw className="h-3 w-3" /> Reset progress
@@ -628,27 +628,27 @@ export default function CareerRoadmap() {
                 {/* ── PHASE TIMELINE ───────────────────────────────────────── */}
                 <section>
                   <div className="flex items-center gap-3 mb-5">
-                    <h2 className="font-semibold text-lg text-[--ag-text]">
+                    <h2 className="font-semibold text-lg text-ink">
                       Skill Roadmap
                     </h2>
-                    <div className="flex-1 h-px bg-[--ag-border]" />
-                    <span className="text-xs text-[--ag-muted] font-mono">
+                    <div className="flex-1 h-px bg-surface-subtle" />
+                    <span className="text-xs text-muted-foreground font-mono">
                       {phaseData.reduce((a, p) => a + p.skills.filter((s) => s.learned).length, 0)} / {allSkills.length} skills
                     </span>
                   </div>
 
                   {/* Skill legend */}
-                  <div className="flex flex-wrap items-center gap-4 mb-4 text-xs text-[--ag-muted]">
+                  <div className="flex flex-wrap items-center gap-4 mb-4 text-xs text-muted-foreground">
                     <span className="flex items-center gap-1.5">
                       <span className="w-3 h-3 bg-emerald-500/20 border border-emerald-500/50 inline-block" />
                       From your profile
                     </span>
                     <span className="flex items-center gap-1.5">
-                      <span className="w-3 h-3 bg-[--ag-accent]/20 border border-[--ag-accent]/50 inline-block" />
+                      <span className="w-3 h-3 bg-surface-subtle border border-hairline inline-block" />
                       Manually marked
                     </span>
                     <span className="flex items-center gap-1.5">
-                      <span className="w-3 h-3 bg-transparent border border-[--ag-border] inline-block" />
+                      <span className="w-3 h-3 bg-transparent border border-hairline inline-block" />
                       Still to learn
                     </span>
                   </div>
@@ -672,13 +672,13 @@ export default function CareerRoadmap() {
                 {/* ── PROJECT IDEAS ─────────────────────────────────────────── */}
                 <section>
                   <div className="flex items-center gap-3 mb-5">
-                    <h2 className="font-semibold text-lg text-[--ag-text]">
+                    <h2 className="font-semibold text-lg text-ink">
                       Portfolio Projects
                     </h2>
-                    <div className="flex-1 h-px bg-[--ag-border]" />
-                    <span className="text-xs text-[--ag-muted]">{roadmap.projects.length} project ideas</span>
+                    <div className="flex-1 h-px bg-surface-subtle" />
+                    <span className="text-xs text-muted-foreground">{roadmap.projects.length} project ideas</span>
                   </div>
-                  <p className="text-xs text-[--ag-muted] mb-4">
+                  <p className="text-xs text-muted-foreground mb-4">
                     Build these to prove your skills to employers. Start with Beginner — ship at least 2 before applying.
                   </p>
                   <div className="grid sm:grid-cols-2 gap-4">
@@ -691,12 +691,12 @@ export default function CareerRoadmap() {
                 {/* ── JOB PROGRESSION ──────────────────────────────────────── */}
                 <section>
                   <div className="flex items-center gap-3 mb-5">
-                    <h2 className="font-semibold text-lg text-[--ag-text]">
+                    <h2 className="font-semibold text-lg text-ink">
                       Job Progression
                     </h2>
-                    <div className="flex-1 h-px bg-[--ag-border]" />
+                    <div className="flex-1 h-px bg-surface-subtle" />
                   </div>
-                  <p className="text-xs text-[--ag-muted] mb-4">
+                  <p className="text-xs text-muted-foreground mb-4">
                     Where this path takes you — title, experience, and salary ranges in India.
                   </p>
                   <div className="flex flex-col sm:flex-row gap-4">
@@ -704,7 +704,7 @@ export default function CareerRoadmap() {
                       <div key={lvl.level} className="flex items-stretch gap-4 flex-1 min-w-0">
                         <JobLevelCard level={lvl} />
                         {i < roadmap.jobLevels.length - 1 && (
-                          <div className="hidden sm:flex items-center text-[--ag-muted]">
+                          <div className="hidden sm:flex items-center text-muted-foreground">
                             <ChevronRight className="h-5 w-5" />
                           </div>
                         )}
@@ -716,18 +716,18 @@ export default function CareerRoadmap() {
                 {/* ── TOP COMPANIES ─────────────────────────────────────────── */}
                 <section>
                   <div className="flex items-center gap-3 mb-5">
-                    <h2 className="font-semibold text-lg text-[--ag-text]">
+                    <h2 className="font-semibold text-lg text-ink">
                       Top Companies Hiring
                     </h2>
-                    <div className="flex-1 h-px bg-[--ag-border]" />
+                    <div className="flex-1 h-px bg-surface-subtle" />
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {roadmap.topCompanies.map((company) => (
                       <span
                         key={company}
-                        className="flex items-center gap-2 px-3 py-1.5 bg-[--ag-surface] border border-[--ag-border] text-xs font-semibold text-[--ag-text] hover:border-[--ag-accent]/40 transition-colors"
+                        className="flex items-center gap-2 px-3 py-1.5 bg-surface border border-hairline text-xs font-semibold text-ink hover:border-hairline transition-colors"
                       >
-                        <Building2 className="h-3 w-3 text-[--ag-muted]" />
+                        <Building2 className="h-3 w-3 text-muted-foreground" />
                         {company}
                       </span>
                     ))}
@@ -736,16 +736,16 @@ export default function CareerRoadmap() {
 
                 {/* ── CTA ───────────────────────────────────────────────────── */}
                 <div
-                  className="border border-[--ag-accent]/30 p-6 flex flex-col sm:flex-row items-center justify-between gap-4"
+                  className="border border-hairline p-6 flex flex-col sm:flex-row items-center justify-between gap-4"
                   style={{ background: "linear-gradient(135deg, rgba(14,116,144,0.08), transparent)" }}
                 >
                   <div>
-                    <p className="font-semibold text-[--ag-text]">
+                    <p className="font-semibold text-ink">
                       {readinessPct >= 60
                         ? "You're ready to start applying!"
                         : "Keep building your skills — then apply"}
                     </p>
-                    <p className="text-xs text-[--ag-muted] mt-1">
+                    <p className="text-xs text-muted-foreground mt-1">
                       {readinessPct >= 60
                         ? `At ${readinessPct}% readiness, you match the profile for entry-level roles. Start applying now.`
                         : `At ${readinessPct}% readiness, focus on Phase ${activePhase + 1} first. Jobs are waiting when you're ready.`}
@@ -754,13 +754,13 @@ export default function CareerRoadmap() {
                   <div className="flex gap-3 shrink-0">
                     <button
                       onClick={() => navigate("/ats-check")}
-                      className="px-4 py-2 border border-[--ag-accent] text-[--ag-accent] text-xs font-semibold hover:bg-[--ag-accent-dim] transition-all"
+                      className="px-4 py-2 border border-ink text-portal-text text-xs font-semibold hover:bg-portal-tint transition-all"
                     >
                       Check ATS Match
                     </button>
                     <button
                       onClick={() => navigate("/careers")}
-                      className="flex items-center gap-2 px-4 py-2 bg-[--ag-accent] text-white text-xs font-semibold hover:brightness-110 transition-all"
+                      className="flex items-center gap-2 px-4 py-2 bg-ink text-white text-xs font-semibold hover:brightness-110 transition-all"
                     >
                       Browse Jobs <Zap className="h-3.5 w-3.5" />
                     </button>

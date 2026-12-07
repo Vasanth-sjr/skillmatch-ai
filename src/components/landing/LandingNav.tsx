@@ -16,7 +16,7 @@ export function LandingNav() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 bg-[--ag-surface]/95 backdrop-blur-sm border-b border-[--ag-border]">
+    <header className="sticky top-0 z-50 bg-surface/95 backdrop-blur-sm border-b border-hairline">
       <div className="container mx-auto px-4">
         <div className="flex h-16 items-center justify-between">
           <Link to="/" className="flex items-center gap-2">
@@ -29,7 +29,7 @@ export function LandingNav() {
               <a
                 key={item.name}
                 href={item.href}
-                className="text-sm font-semibold text-[--ag-muted] hover:text-[--ag-accent] transition-colors"
+                className="text-sm font-semibold text-muted-foreground hover:text-portal-text transition-colors"
               >
                 {item.name}
               </a>
@@ -42,7 +42,7 @@ export function LandingNav() {
               <Button variant="ghost" className="font-semibold">Login</Button>
             </Link>
             <Link to="/register">
-              <Button variant="hero" size="sm" className="font-semibold bg-[--ag-accent] text-surface hover:brightness-110 tracking-widest uppercase">Analyze my profile</Button>
+              <Button variant="hero" size="sm" className="font-semibold bg-ink text-surface hover:brightness-110 tracking-widest uppercase">Analyze my profile</Button>
             </Link>
           </div>
 
@@ -57,12 +57,12 @@ export function LandingNav() {
 
         {/* Mobile menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden py-4 space-y-3 border-t border-[--ag-border]">
+          <div className="md:hidden py-4 space-y-3 border-t border-hairline">
             {navItems.map((item) => (
               <a
                 key={item.name}
                 href={item.href}
-                className="block px-2 py-2 text-sm font-semibold text-[--ag-muted] hover:text-[--ag-accent]"
+                className="block px-2 py-2 text-sm font-semibold text-muted-foreground hover:text-portal-text"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 {item.name}
@@ -73,7 +73,7 @@ export function LandingNav() {
                 <Button variant="ghost" className="w-full font-semibold">Login</Button>
               </Link>
               <Link to="/register">
-                <Button variant="hero" className="w-full font-semibold bg-[--ag-accent] text-surface hover:brightness-110 tracking-widest uppercase">Analyze my profile</Button>
+                <Button variant="hero" className="w-full font-semibold bg-ink text-surface hover:brightness-110 tracking-widest uppercase">Analyze my profile</Button>
               </Link>
             </div>
           </div>

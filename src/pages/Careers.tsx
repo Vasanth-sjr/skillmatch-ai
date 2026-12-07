@@ -56,9 +56,9 @@ function calcMatch(job: JobPosting, userGoal: string | null, userSkills: string[
 }
 
 function matchColor(pct: number) {
-  if (pct >= 70) return "text-[--ag-success] bg-[--ag-success]/10 border-[--ag-success]/30";
-  if (pct >= 40) return "text-[--ag-accent] bg-[--ag-accent]/10 border-[--ag-accent]/30";
-  return "text-[--ag-muted] bg-[--ag-bg] border-[--ag-border]";
+  if (pct >= 70) return "text-ink bg-surface-subtle border-hairline";
+  if (pct >= 40) return "text-portal-text bg-surface-subtle border-hairline";
+  return "text-muted-foreground bg-canvas border-hairline";
 }
 
 export default function Careers() {

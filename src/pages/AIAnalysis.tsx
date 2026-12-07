@@ -14,15 +14,15 @@ interface SkillDemand { skill: string; count: number; have: boolean }
 interface AppFunnel  { status: string; count: number; color: string }
 
 const STATUS_COLORS: Record<string, string> = {
-  applied:     "bg-[--ag-accent]",
-  reviewing:   "bg-[--ag-warning]",
-  shortlisted: "bg-[--ag-success]",
-  rejected:    "bg-[--ag-danger]",
+  applied:     "bg-ink",
+  reviewing:   "bg-attention",
+  shortlisted: "bg-ink",
+  rejected:    "bg-attention",
   hired:       "bg-purple-500",
 };
 const STATUS_TEXT: Record<string, string> = {
-  applied: "text-[--ag-accent]", reviewing: "text-[--ag-warning]",
-  shortlisted: "text-[--ag-success]", rejected: "text-[--ag-danger]", hired: "text-purple-400",
+  applied: "text-portal-text", reviewing: "text-attention",
+  shortlisted: "text-ink", rejected: "text-attention", hired: "text-purple-400",
 };
 
 // ─── profile completeness ────────────────────────────────────────────────────
@@ -110,7 +110,7 @@ const AIAnalysis = () => {
       const funnel = Object.entries(statusMap).map(([status, count]) => ({
         status,
         count,
-        color: STATUS_COLORS[status] || "bg-[--ag-muted]",
+        color: STATUS_COLORS[status] || "bg-light-gray",
       }));
       setAppFunnel(funnel);
       setTotalApps(appsRes.data?.length || 0);
@@ -146,18 +146,18 @@ const AIAnalysis = () => {
 
           {/* Header */}
           <div>
-            <h1 className="text-3xl font-semibold text-[--ag-text] tracking-tight flex items-center gap-3">
-              <Brain className="h-8 w-8 text-[--ag-accent]" />
+            <h1 className="text-3xl font-semibold text-ink tracking-tight flex items-center gap-3">
+              <Brain className="h-8 w-8 text-portal-text" />
               AI Profile Analysis
             </h1>
-            <p className="text-sm text-[--ag-muted] mt-1">
+            <p className="text-sm text-muted-foreground mt-1">
               Real insights from live job data and your profile — not simulated
             </p>
           </div>
 
           {loading ? (
-            <div className="flex items-center justify-center py-24 gap-3 text-[--ag-muted]">
-              <Loader2 className="h-5 w-5 animate-spin text-[--ag-accent]" />
+            <div className="flex items-center justify-center py-24 gap-3 text-muted-foreground">
+              <Loader2 className="h-5 w-5 animate-spin text-portal-text" />
               <span className="text-sm font-mono">Analysing platform data…</span>
             </div>
           ) : (
@@ -166,18 +166,18 @@ const AIAnalysis = () => {
               {/* ── Stat cards ── */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {[
-                  { label: "Active Jobs", value: jobCount, icon: Briefcase, color: "text-[--ag-accent]", sub: "on platform" },
-                  { label: "Skills Tracked", value: skillDemand.length, icon: BarChart3, color: "text-[--ag-accent]", sub: "in top demand" },
-                  { label: "My Applications", value: totalApps, icon: Target, color: "text-[--ag-warning]", sub: `${shortlistPct}% shortlisted` },
-                  { label: "Profile Score", value: `${completeness}%`, icon: User, color: completeness >= 70 ? "text-[--ag-success]" : "text-[--ag-warning]", sub: completeness >= 70 ? "Strong" : "Needs work" },
+                  { label: "Active Jobs", value: jobCount, icon: Briefcase, color: "text-portal-text", sub: "on platform" },
+                  { label: "Skills Tracked", value: skillDemand.length, icon: BarChart3, color: "text-portal-text", sub: "in top demand" },
+                  { label: "My Applications", value: totalApps, icon: Target, color: "text-attention", sub: `${shortlistPct}% shortlisted` },
+                  { label: "Profile Score", value: `${completeness}%`, icon: User, color: completeness >= 70 ? "text-ink" : "text-attention", sub: completeness >= 70 ? "Strong" : "Needs work" },
                 ].map(({ label, value, icon: Icon, color, sub }) => (
-                  <div key={label} className="bg-[--ag-surface] border border-[--ag-border] p-4">
+                  <div key={label} className="bg-surface border border-hairline p-4">
                     <div className="flex items-center gap-2 mb-2">
                       <Icon className={cn("h-4 w-4", color)} />
-                      <p className="text-[10px] font-semibold text-[--ag-muted]">{label}</p>
+                      <p className="text-[10px] font-semibold text-muted-foreground">{label}</p>
                     </div>
-                    <p className="text-2xl font-mono font-semibold text-[--ag-text]">{value}</p>
-                    <p className="text-[10px] text-[--ag-muted] mt-0.5">{sub}</p>
+                    <p className="text-2xl font-mono font-semibold text-ink">{value}</p>
+                    <p className="text-[10px] text-muted-foreground mt-0.5">{sub}</p>
                   </div>
                 ))}
               </div>
@@ -186,52 +186,52 @@ const AIAnalysis = () => {
               <div className="grid lg:grid-cols-12 gap-6">
 
                 {/* Skill Demand Map */}
-                <div className="lg:col-span-7 bg-[--ag-surface] border border-[--ag-border] p-5">
+                <div className="lg:col-span-7 bg-surface border border-hairline p-5">
                   <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-xs font-semibold text-[--ag-muted] flex items-center gap-2">
-                      <TrendingUp className="h-4 w-4 text-[--ag-accent]" />
+                    <h2 className="text-xs font-semibold text-muted-foreground flex items-center gap-2">
+                      <TrendingUp className="h-4 w-4 text-portal-text" />
                       Skill Demand — Top {skillDemand.length} across all active jobs
                     </h2>
-                    <span className="text-xs text-[--ag-muted] font-mono">
+                    <span className="text-xs text-muted-foreground font-mono">
                       You have{" "}
-                      <span className="text-[--ag-success] font-semibold">{haveCount}</span>/{skillDemand.length}
+                      <span className="text-ink font-semibold">{haveCount}</span>/{skillDemand.length}
                     </span>
                   </div>
 
                   {skillDemand.length === 0 ? (
-                    <p className="text-xs text-[--ag-muted] py-6 text-center">No job postings yet — check back soon.</p>
+                    <p className="text-xs text-muted-foreground py-6 text-center">No job postings yet — check back soon.</p>
                   ) : (
                     <div className="space-y-2.5">
                       {skillDemand.map(({ skill, count, have }) => (
                         <div key={skill} className="flex items-center gap-3">
                           <div className="w-28 shrink-0">
-                            <p className={cn("text-xs font-semibold truncate", have ? "text-[--ag-text]" : "text-[--ag-muted]")}>
+                            <p className={cn("text-xs font-semibold truncate", have ? "text-ink" : "text-muted-foreground")}>
                               {skill}
                             </p>
                           </div>
-                          <div className="flex-1 h-2 bg-[--ag-bg] border border-[--ag-border] overflow-hidden">
+                          <div className="flex-1 h-2 bg-canvas border border-hairline overflow-hidden">
                             <div
-                              className={cn("h-full transition-all duration-700", have ? "bg-[--ag-success]" : "bg-[--ag-border]")}
+                              className={cn("h-full transition-all duration-700", have ? "bg-ink" : "bg-surface-subtle")}
                               style={{ width: `${(count / maxDemand) * 100}%` }}
                             />
                           </div>
-                          <span className="text-[10px] font-mono text-[--ag-muted] w-6 text-right">{count}</span>
+                          <span className="text-[10px] font-mono text-muted-foreground w-6 text-right">{count}</span>
                           {have ? (
-                            <CheckCircle className="h-3.5 w-3.5 text-[--ag-success] shrink-0" />
+                            <CheckCircle className="h-3.5 w-3.5 text-ink shrink-0" />
                           ) : (
-                            <XCircle className="h-3.5 w-3.5 text-[--ag-border] shrink-0" />
+                            <XCircle className="h-3.5 w-3.5 text-light-gray shrink-0" />
                           )}
                         </div>
                       ))}
                     </div>
                   )}
 
-                  <div className="flex items-center gap-4 mt-4 pt-3 border-t border-[--ag-border]">
-                    <span className="flex items-center gap-1.5 text-[10px] text-[--ag-muted]">
-                      <CheckCircle className="h-3 w-3 text-[--ag-success]" /> You have it
+                  <div className="flex items-center gap-4 mt-4 pt-3 border-t border-hairline">
+                    <span className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                      <CheckCircle className="h-3 w-3 text-ink" /> You have it
                     </span>
-                    <span className="flex items-center gap-1.5 text-[10px] text-[--ag-muted]">
-                      <XCircle className="h-3 w-3 text-[--ag-border]" /> Missing
+                    <span className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                      <XCircle className="h-3 w-3 text-light-gray" /> Missing
                     </span>
                   </div>
                 </div>
@@ -240,13 +240,13 @@ const AIAnalysis = () => {
                 <div className="lg:col-span-5 space-y-5">
 
                   {/* Application Funnel */}
-                  <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
-                    <h2 className="text-xs font-semibold text-[--ag-muted] flex items-center gap-2 mb-4">
-                      <Target className="h-4 w-4 text-[--ag-warning]" />
+                  <div className="bg-surface border border-hairline p-5">
+                    <h2 className="text-xs font-semibold text-muted-foreground flex items-center gap-2 mb-4">
+                      <Target className="h-4 w-4 text-attention" />
                       My Application Funnel
                     </h2>
                     {appFunnel.length === 0 ? (
-                      <p className="text-xs text-[--ag-muted] text-center py-4">
+                      <p className="text-xs text-muted-foreground text-center py-4">
                         No applications yet. Start applying!
                       </p>
                     ) : (
@@ -254,14 +254,14 @@ const AIAnalysis = () => {
                         {appFunnel.map(({ status, count, color }) => (
                           <div key={status} className="space-y-1">
                             <div className="flex items-center justify-between">
-                              <span className={cn("text-xs font-semibold capitalize", STATUS_TEXT[status] || "text-[--ag-muted]")}>
+                              <span className={cn("text-xs font-semibold capitalize", STATUS_TEXT[status] || "text-muted-foreground")}>
                                 {status}
                               </span>
-                              <span className="text-xs font-mono text-[--ag-text]">
+                              <span className="text-xs font-mono text-ink">
                                 {count} / {totalApps}
                               </span>
                             </div>
-                            <div className="h-2 bg-[--ag-bg] border border-[--ag-border] overflow-hidden">
+                            <div className="h-2 bg-canvas border border-hairline overflow-hidden">
                               <div
                                 className={cn("h-full transition-all duration-700", color)}
                                 style={{ width: `${(count / totalApps) * 100}%` }}
@@ -274,23 +274,23 @@ const AIAnalysis = () => {
                   </div>
 
                   {/* Profile Completeness */}
-                  <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
+                  <div className="bg-surface border border-hairline p-5">
                     <div className="flex items-center justify-between mb-3">
-                      <h2 className="text-xs font-semibold text-[--ag-muted] flex items-center gap-2">
-                        <User className="h-4 w-4 text-[--ag-accent]" />
+                      <h2 className="text-xs font-semibold text-muted-foreground flex items-center gap-2">
+                        <User className="h-4 w-4 text-portal-text" />
                         Profile Completeness
                       </h2>
                       <span className={cn(
                         "text-xl font-mono font-semibold",
-                        completeness >= 70 ? "text-[--ag-success]" : "text-[--ag-warning]",
+                        completeness >= 70 ? "text-ink" : "text-attention",
                       )}>
                         {completeness}%
                       </span>
                     </div>
 
-                    <div className="h-2 bg-[--ag-bg] border border-[--ag-border] overflow-hidden mb-4">
+                    <div className="h-2 bg-canvas border border-hairline overflow-hidden mb-4">
                       <div
-                        className={cn("h-full transition-all duration-700", completeness >= 70 ? "bg-[--ag-success]" : "bg-[--ag-warning]")}
+                        className={cn("h-full transition-all duration-700", completeness >= 70 ? "bg-ink" : "bg-attention")}
                         style={{ width: `${completeness}%` }}
                       />
                     </div>
@@ -299,11 +299,11 @@ const AIAnalysis = () => {
                       {completenessItems.map(({ label, done }) => (
                         <div key={label} className="flex items-center gap-1.5">
                           {done ? (
-                            <CheckCircle className="h-3 w-3 text-[--ag-success] shrink-0" />
+                            <CheckCircle className="h-3 w-3 text-ink shrink-0" />
                           ) : (
-                            <XCircle className="h-3 w-3 text-[--ag-danger] shrink-0" />
+                            <XCircle className="h-3 w-3 text-attention shrink-0" />
                           )}
-                          <span className={cn("text-[10px]", done ? "text-[--ag-muted]" : "text-[--ag-text] font-semibold")}>
+                          <span className={cn("text-[10px]", done ? "text-muted-foreground" : "text-ink font-semibold")}>
                             {label}
                           </span>
                         </div>
@@ -315,18 +315,18 @@ const AIAnalysis = () => {
 
               {/* ── Smart action items ── */}
               {actions.length > 0 && (
-                <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
-                  <h2 className="text-xs font-semibold text-[--ag-muted] flex items-center gap-2 mb-4">
-                    <Zap className="h-4 w-4 text-[--ag-accent]" />
+                <div className="bg-surface border border-hairline p-5">
+                  <h2 className="text-xs font-semibold text-muted-foreground flex items-center gap-2 mb-4">
+                    <Zap className="h-4 w-4 text-portal-text" />
                     Smart Recommendations — based on real platform data
                   </h2>
                   <div className="space-y-3">
                     {actions.map((action, i) => (
-                      <div key={i} className="flex items-start gap-3 p-3 bg-[--ag-bg] border border-[--ag-border]">
-                        <span className="text-xs font-mono font-semibold text-[--ag-accent] shrink-0 mt-0.5">
+                      <div key={i} className="flex items-start gap-3 p-3 bg-canvas border border-hairline">
+                        <span className="text-xs font-mono font-semibold text-portal-text shrink-0 mt-0.5">
                           {String(i + 1).padStart(2, "0")}
                         </span>
-                        <p className="text-sm text-[--ag-text]">{action}</p>
+                        <p className="text-sm text-ink">{action}</p>
                       </div>
                     ))}
                   </div>

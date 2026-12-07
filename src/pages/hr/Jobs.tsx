@@ -101,11 +101,11 @@ function Sel({ value, onChange, options, placeholder, className }: {
   return (
     <div className={`relative ${className ?? ""}`}>
       <select value={value} onChange={e => onChange(e.target.value)}
-        className="w-full h-10 border border-[--ag-border] bg-[--ag-bg] px-3 pr-8 text-sm text-[--ag-text] focus:outline-none focus:border-[--ag-accent] appearance-none">
+        className="w-full h-10 border border-hairline bg-canvas px-3 pr-8 text-sm text-ink focus:outline-none focus:border-ink appearance-none">
         {placeholder && <option value="">{placeholder}</option>}
         {options.map(o => <option key={o} value={o}>{o}</option>)}
       </select>
-      <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 h-4 w-4 text-[--ag-muted] pointer-events-none" />
+      <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
     </div>
   );
 }
@@ -247,20 +247,20 @@ export default function Jobs() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-semibold text-[--ag-text]">Job Openings</h1>
-            <p className="text-[--ag-muted] text-sm mt-0.5">Manage your active postings and track applicants</p>
+            <h1 className="text-2xl font-semibold text-ink">Job Openings</h1>
+            <p className="text-muted-foreground text-sm mt-0.5">Manage your active postings and track applicants</p>
           </div>
-          <Button onClick={openCreate} className="gap-2 bg-[--ag-accent] text-white font-semibold hover:brightness-110">
+          <Button onClick={openCreate} className="gap-2 bg-ink text-white font-semibold hover:brightness-110">
             <Plus className="h-4 w-4" /> Post New Job
           </Button>
         </div>
 
         {/* Create / Edit form */}
         {showForm && (
-          <div className="border border-[--ag-accent] bg-[--ag-surface] p-6 space-y-5">
+          <div className="border border-ink bg-surface p-6 space-y-5">
             <div className="flex items-center justify-between">
-              <h2 className="font-semibold text-[--ag-text]">{editId ? "Edit Job" : "Post a New Job"}</h2>
-              <button onClick={() => setShowForm(false)} className="text-[--ag-muted] hover:text-[--ag-text]">
+              <h2 className="font-semibold text-ink">{editId ? "Edit Job" : "Post a New Job"}</h2>
+              <button onClick={() => setShowForm(false)} className="text-muted-foreground hover:text-ink">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -268,74 +268,74 @@ export default function Jobs() {
             <div className="grid sm:grid-cols-2 gap-4">
               {/* Title */}
               <div className="sm:col-span-2 space-y-1.5">
-                <Label className="text-[--ag-text] font-semibold">Job Title *</Label>
+                <Label className="text-ink font-semibold">Job Title *</Label>
                 <Input placeholder="e.g. Senior Backend Developer"
                   value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
-                  className="border-[--ag-border] bg-[--ag-bg] focus:border-[--ag-accent]" />
+                  className="border-hairline bg-canvas focus:border-ink" />
               </div>
 
               {/* Career Domain */}
               <div className="space-y-1.5">
-                <Label className="text-[--ag-text] font-semibold">Career Domain</Label>
+                <Label className="text-ink font-semibold">Career Domain</Label>
                 <div className="relative">
                   <select
                     value={form.career_domain}
                     onChange={e => setForm(f => ({ ...f, career_domain: e.target.value as CareerPathKey | "" }))}
-                    className="w-full h-10 border border-[--ag-border] bg-[--ag-bg] px-3 pr-8 text-sm text-[--ag-text] focus:outline-none focus:border-[--ag-accent] appearance-none"
+                    className="w-full h-10 border border-hairline bg-canvas px-3 pr-8 text-sm text-ink focus:outline-none focus:border-ink appearance-none"
                   >
                     <option value="">Select domain</option>
                     {Object.values(CAREER_PATHS).map(p => (
                       <option key={p.key} value={p.key}>{p.emoji} {p.label}</option>
                     ))}
                   </select>
-                  <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 h-4 w-4 text-[--ag-muted] pointer-events-none" />
+                  <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
                 </div>
               </div>
 
               {/* Job Type */}
               <div className="space-y-1.5">
-                <Label className="text-[--ag-text] font-semibold">Job Type</Label>
+                <Label className="text-ink font-semibold">Job Type</Label>
                 <Sel value={form.job_type} onChange={v => setForm(f => ({ ...f, job_type: v }))} options={JOB_TYPES} />
               </div>
 
               {/* Experience Level */}
               <div className="space-y-1.5">
-                <Label className="text-[--ag-text] font-semibold">Experience Level</Label>
+                <Label className="text-ink font-semibold">Experience Level</Label>
                 <Sel value={form.experience_level} onChange={v => setForm(f => ({ ...f, experience_level: v }))}
                   options={EXPERIENCE_LEVELS} placeholder="Any level" />
               </div>
 
               {/* Work Mode */}
               <div className="space-y-1.5">
-                <Label className="text-[--ag-text] font-semibold">Work Mode</Label>
+                <Label className="text-ink font-semibold">Work Mode</Label>
                 <Sel value={form.work_mode} onChange={v => setForm(f => ({ ...f, work_mode: v }))} options={WORK_MODES} />
               </div>
 
               {/* Location */}
               <div className="space-y-1.5">
-                <Label className="text-[--ag-text] font-semibold">Location</Label>
+                <Label className="text-ink font-semibold">Location</Label>
                 <Input placeholder="e.g. Bangalore, India"
                   value={form.location} onChange={e => setForm(f => ({ ...f, location: e.target.value }))}
-                  className="border-[--ag-border] bg-[--ag-bg] focus:border-[--ag-accent]" />
+                  className="border-hairline bg-canvas focus:border-ink" />
               </div>
 
               {/* Salary */}
               <div className="space-y-1.5">
-                <Label className="text-[--ag-text] font-semibold">Salary / Stipend</Label>
+                <Label className="text-ink font-semibold">Salary / Stipend</Label>
                 <Sel value={form.salary_range} onChange={v => setForm(f => ({ ...f, salary_range: v }))}
                   options={SALARY_RANGES} placeholder="Select range" />
               </div>
 
               {/* Required Skills */}
               <div className="sm:col-span-2 space-y-1.5">
-                <Label className="text-[--ag-text] font-semibold">Required Skills</Label>
+                <Label className="text-ink font-semibold">Required Skills</Label>
 
                 {/* Domain skill quick-add */}
                 {domainSkills.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 mb-2">
                     {domainSkills.filter(s => !form.required_skills.includes(s)).slice(0, 10).map(s => (
                       <button key={s} onClick={() => addSkill(s)}
-                        className="flex items-center gap-1 px-2 py-0.5 border border-dashed border-[--ag-border] text-[--ag-muted] text-xs hover:border-[--ag-accent] hover:text-[--ag-accent] transition-colors">
+                        className="flex items-center gap-1 px-2 py-0.5 border border-dashed border-hairline text-muted-foreground text-xs hover:border-ink hover:text-portal-text transition-colors">
                         <Plus className="h-2.5 w-2.5" /> {s}
                       </button>
                     ))}
@@ -350,13 +350,13 @@ export default function Jobs() {
                       onChange={e => { setSkillInput(e.target.value); updateSkillSuggestions(e.target.value); }}
                       onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); if (skillInput.trim()) addSkill(skillInput); } }}
                       onBlur={() => setTimeout(() => setSkillSuggestions([]), 150)}
-                      className="border-[--ag-border] bg-[--ag-bg] focus:border-[--ag-accent]"
+                      className="border-hairline bg-canvas focus:border-ink"
                     />
                     {skillSuggestions.length > 0 && (
-                      <div className="absolute top-full left-0 right-0 z-20 bg-[--ag-surface] border border-[--ag-accent]/30 shadow-lg mt-0.5">
+                      <div className="absolute top-full left-0 right-0 z-20 bg-surface border border-hairline shadow-lg mt-0.5">
                         {skillSuggestions.map(s => (
                           <button key={s} onMouseDown={e => { e.preventDefault(); addSkill(s); }}
-                            className="w-full text-left px-3 py-2 text-sm text-[--ag-text] hover:bg-[--ag-accent-dim] hover:text-[--ag-accent] transition-colors">
+                            className="w-full text-left px-3 py-2 text-sm text-ink hover:bg-portal-tint hover:text-portal-text transition-colors">
                             {s}
                           </button>
                         ))}
@@ -364,7 +364,7 @@ export default function Jobs() {
                     )}
                   </div>
                   <Button onClick={() => { if (skillInput.trim()) addSkill(skillInput); }}
-                    className="bg-[--ag-accent] text-white hover:brightness-110 px-4">
+                    className="bg-ink text-white hover:brightness-110 px-4">
                     <Plus className="h-4 w-4" />
                   </Button>
                 </div>
@@ -372,9 +372,9 @@ export default function Jobs() {
                 {form.required_skills.length > 0 && (
                   <div className="flex flex-wrap gap-2 mt-2">
                     {form.required_skills.map(s => (
-                      <span key={s} className="flex items-center gap-1.5 px-2.5 py-1 bg-[--ag-accent-dim] border border-[--ag-accent]/30 text-[--ag-accent] text-xs font-semibold">
+                      <span key={s} className="flex items-center gap-1.5 px-2.5 py-1 bg-portal-tint border border-hairline text-portal-text text-xs font-semibold">
                         {s}
-                        <button onClick={() => removeSkill(s)} className="hover:text-[--ag-danger]"><X className="h-3 w-3" /></button>
+                        <button onClick={() => removeSkill(s)} className="hover:text-attention"><X className="h-3 w-3" /></button>
                       </span>
                     ))}
                   </div>
@@ -384,23 +384,23 @@ export default function Jobs() {
               {/* Description */}
               <div className="sm:col-span-2 space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <Label className="text-[--ag-text] font-semibold">Job Description</Label>
+                  <Label className="text-ink font-semibold">Job Description</Label>
                   <button
                     onClick={() => setForm(f => ({ ...f, description: getDescriptionTemplate(f.career_domain, f.job_type, f.title) }))}
-                    className="flex items-center gap-1.5 text-xs text-[--ag-accent] hover:underline transition-colors">
+                    className="flex items-center gap-1.5 text-xs text-portal-text hover:underline transition-colors">
                     <FileText className="h-3.5 w-3.5" /> Use template
                   </button>
                 </div>
                 <textarea rows={6} placeholder="Describe the role, responsibilities, and what you're looking for…"
                   value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
-                  className="w-full border border-[--ag-border] bg-[--ag-bg] px-3 py-2 text-sm text-[--ag-text] focus:outline-none focus:border-[--ag-accent] resize-none" />
+                  className="w-full border border-hairline bg-canvas px-3 py-2 text-sm text-ink focus:outline-none focus:border-ink resize-none" />
               </div>
             </div>
 
-            <div className="flex justify-end gap-3 pt-2 border-t border-[--ag-border]">
-              <Button variant="ghost" onClick={() => setShowForm(false)} className="text-[--ag-muted]">Cancel</Button>
+            <div className="flex justify-end gap-3 pt-2 border-t border-hairline">
+              <Button variant="ghost" onClick={() => setShowForm(false)} className="text-muted-foreground">Cancel</Button>
               <Button onClick={handleSubmit} disabled={submitting || !form.title.trim()}
-                className="bg-[--ag-accent] text-white font-semibold hover:brightness-110 disabled:opacity-40">
+                className="bg-ink text-white font-semibold hover:brightness-110 disabled:opacity-40">
                 {submitting ? "Saving…" : editId ? "Save Changes" : "Post Job"}
               </Button>
             </div>
@@ -409,80 +409,80 @@ export default function Jobs() {
 
         {/* Search */}
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[--ag-muted]" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input placeholder="Search jobs…" value={search} onChange={e => setSearch(e.target.value)}
-            className="pl-9 border-[--ag-border] bg-[--ag-surface] focus:border-[--ag-accent]" />
+            className="pl-9 border-hairline bg-surface focus:border-ink" />
         </div>
 
         {/* Jobs list */}
         {loading ? (
           <div className="space-y-3">
-            {[1, 2, 3].map(i => <div key={i} className="h-32 bg-[--ag-surface] border border-[--ag-border] animate-pulse" />)}
+            {[1, 2, 3].map(i => <div key={i} className="h-32 bg-surface border border-hairline animate-pulse" />)}
           </div>
         ) : filtered.length === 0 ? (
-          <div className="text-center py-20 border border-dashed border-[--ag-border]">
-            <Briefcase className="h-10 w-10 text-[--ag-border] mx-auto mb-3" />
-            <p className="font-semibold text-[--ag-muted]">{search ? "No jobs match your search" : "No job postings yet"}</p>
+          <div className="text-center py-20 border border-dashed border-hairline">
+            <Briefcase className="h-10 w-10 text-light-gray mx-auto mb-3" />
+            <p className="font-semibold text-muted-foreground">{search ? "No jobs match your search" : "No job postings yet"}</p>
             {!search && (
-              <button onClick={openCreate} className="mt-2 text-sm text-[--ag-accent] hover:underline">Post your first job →</button>
+              <button onClick={openCreate} className="mt-2 text-sm text-portal-text hover:underline">Post your first job →</button>
             )}
           </div>
         ) : (
           <div className="space-y-4">
             {filtered.map(job => (
-              <div key={job.id} className={`bg-[--ag-surface] border p-5 transition-all ${job.is_active ? "border-[--ag-border]" : "border-[--ag-border] opacity-60"}`}>
+              <div key={job.id} className={`bg-surface border p-5 transition-all ${job.is_active ? "border-hairline" : "border-hairline opacity-60"}`}>
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap mb-1">
-                      <h3 className="font-semibold text-[--ag-text]">{job.title}</h3>
-                      <span className={`text-xs font-semibold px-2 py-0.5 ${job.is_active ? "text-[--ag-success] bg-[--ag-success]/10" : "text-[--ag-muted] bg-[--ag-border]/50"}`}>
+                      <h3 className="font-semibold text-ink">{job.title}</h3>
+                      <span className={`text-xs font-semibold px-2 py-0.5 ${job.is_active ? "text-ink bg-surface-subtle" : "text-muted-foreground bg-surface-subtle"}`}>
                         {job.is_active ? "Active" : "Paused"}
                       </span>
                     </div>
-                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[--ag-muted] mb-3">
-                      {job.career_domain && <span className="font-semibold text-[--ag-accent]">{domainLabel(job.career_domain)}</span>}
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground mb-3">
+                      {job.career_domain && <span className="font-semibold text-portal-text">{domainLabel(job.career_domain)}</span>}
                       {job.location && <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{job.location}</span>}
                       <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{job.job_type}</span>
                       {job.work_mode && job.work_mode !== "On-site" && (
-                        <span className="px-1.5 py-0.5 bg-[--ag-bg] border border-[--ag-border] text-xs font-semibold text-[--ag-muted]">{job.work_mode}</span>
+                        <span className="px-1.5 py-0.5 bg-canvas border border-hairline text-xs font-semibold text-muted-foreground">{job.work_mode}</span>
                       )}
-                      {job.experience_level && <span className="text-[--ag-muted]">{job.experience_level}</span>}
-                      {job.salary_range && <span className="font-mono font-semibold text-[--ag-text]">{job.salary_range}</span>}
+                      {job.experience_level && <span className="text-muted-foreground">{job.experience_level}</span>}
+                      {job.salary_range && <span className="font-mono font-semibold text-ink">{job.salary_range}</span>}
                     </div>
                     {job.required_skills?.length > 0 && (
                       <div className="flex flex-wrap gap-1.5 mb-3">
                         {job.required_skills.map(s => (
-                          <span key={s} className="text-xs px-2 py-0.5 bg-[--ag-bg] border border-[--ag-border] text-[--ag-muted] font-semibold">{s}</span>
+                          <span key={s} className="text-xs px-2 py-0.5 bg-canvas border border-hairline text-muted-foreground font-semibold">{s}</span>
                         ))}
                       </div>
                     )}
-                    {job.description && <p className="text-sm text-[--ag-muted] line-clamp-2">{job.description}</p>}
+                    {job.description && <p className="text-sm text-muted-foreground line-clamp-2">{job.description}</p>}
                   </div>
                   <div className="flex flex-col items-end gap-2 shrink-0">
-                    <div className="flex items-center gap-1 text-[--ag-muted] text-xs">
+                    <div className="flex items-center gap-1 text-muted-foreground text-xs">
                       <Users className="h-3.5 w-3.5" />
-                      <span className="font-semibold text-[--ag-text]">{job._app_count}</span> applicants
+                      <span className="font-semibold text-ink">{job._app_count}</span> applicants
                     </div>
-                    <span className="text-xs text-[--ag-muted]">{relativeDate(job.created_at)}</span>
+                    <span className="text-xs text-muted-foreground">{relativeDate(job.created_at)}</span>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between pt-4 mt-1 border-t border-[--ag-border]">
+                <div className="flex items-center justify-between pt-4 mt-1 border-t border-hairline">
                   <button onClick={() => navigate(`/hr/candidates?job=${job.id}`)}
-                    className="text-xs font-semibold text-[--ag-accent] hover:underline">
+                    className="text-xs font-semibold text-portal-text hover:underline">
                     View Applicants ({job._app_count})
                   </button>
                   <div className="flex items-center gap-3">
                     <button onClick={() => toggleActive(job)}
-                      className="flex items-center gap-1 text-xs text-[--ag-muted] hover:text-[--ag-text] transition-colors">
+                      className="flex items-center gap-1 text-xs text-muted-foreground hover:text-ink transition-colors">
                       {job.is_active
-                        ? <><ToggleRight className="h-4 w-4 text-[--ag-success]" /> Pause</>
+                        ? <><ToggleRight className="h-4 w-4 text-ink" /> Pause</>
                         : <><ToggleLeft className="h-4 w-4" /> Activate</>}
                     </button>
-                    <button onClick={() => openEdit(job)} className="text-xs text-[--ag-muted] hover:text-[--ag-accent] transition-colors flex items-center gap-1">
+                    <button onClick={() => openEdit(job)} className="text-xs text-muted-foreground hover:text-portal-text transition-colors flex items-center gap-1">
                       <Pencil className="h-3.5 w-3.5" /> Edit
                     </button>
-                    <button onClick={() => deleteJob(job.id)} className="text-xs text-[--ag-muted] hover:text-[--ag-danger] transition-colors flex items-center gap-1">
+                    <button onClick={() => deleteJob(job.id)} className="text-xs text-muted-foreground hover:text-attention transition-colors flex items-center gap-1">
                       <Trash2 className="h-3.5 w-3.5" /> Delete
                     </button>
                   </div>

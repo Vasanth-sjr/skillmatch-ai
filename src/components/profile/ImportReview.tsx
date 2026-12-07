@@ -30,8 +30,8 @@ export function PlanSection({ title, items, onToggle, note, compact }: {
               className={cn(
                 "text-[11px] px-2 py-0.5 border transition-colors",
                 item.selected
-                  ? "bg-[--ag-accent]/10 border-[--ag-accent]/40 text-[--ag-accent]"
-                  : "bg-[--ag-bg] border-[--ag-border] text-[--ag-muted] line-through",
+                  ? "bg-surface-subtle border-hairline text-portal-text"
+                  : "bg-canvas border-hairline text-muted-foreground line-through",
               )}
               title={item.duplicate ? "Already on your profile" : undefined}
             >
@@ -56,8 +56,8 @@ export function PlanSection({ title, items, onToggle, note, compact }: {
 export function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="text-[10px] font-semibold text-[--ag-muted] mb-1">{title}</p>
-      {note && <p className="text-[11px] text-[--ag-muted] mb-1.5">{note}</p>}
+      <p className="text-[10px] font-semibold text-muted-foreground mb-1">{title}</p>
+      {note && <p className="text-[11px] text-muted-foreground mb-1.5">{note}</p>}
       {children}
     </div>
   );
@@ -69,22 +69,22 @@ export function Row({ label, sublabel, selected, duplicate, onToggle }: {
   return (
     <button
       onClick={onToggle}
-      className="w-full flex items-start gap-2 py-1.5 text-left border-b border-[--ag-border] last:border-0"
+      className="w-full flex items-start gap-2 py-1.5 text-left border-b border-hairline last:border-0"
     >
       <span className={cn(
         "w-4 h-4 border flex items-center justify-center shrink-0 mt-0.5",
-        selected ? "bg-[--ag-accent] border-[--ag-accent]" : "border-[--ag-border]",
+        selected ? "bg-ink border-ink" : "border-hairline",
       )}>
-        {selected ? <Check className="h-3 w-3 text-white" /> : <X className="h-2.5 w-2.5 text-[--ag-muted]" />}
+        {selected ? <Check className="h-3 w-3 text-white" /> : <X className="h-2.5 w-2.5 text-muted-foreground" />}
       </span>
       <span className="min-w-0 flex-1">
-        <span className={cn("block text-xs truncate", selected ? "text-[--ag-text]" : "text-[--ag-muted]")}>
+        <span className={cn("block text-xs truncate", selected ? "text-ink" : "text-muted-foreground")}>
           {label}
         </span>
-        {sublabel && <span className="block text-[11px] text-[--ag-muted] truncate">{sublabel}</span>}
+        {sublabel && <span className="block text-[11px] text-muted-foreground truncate">{sublabel}</span>}
       </span>
       {duplicate && (
-        <span className="text-[10px] text-[--ag-muted] border border-[--ag-border] px-1 py-0.5 shrink-0">
+        <span className="text-[10px] text-muted-foreground border border-hairline px-1 py-0.5 shrink-0">
           already added
         </span>
       )}

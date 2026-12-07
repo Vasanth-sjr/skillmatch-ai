@@ -16,9 +16,9 @@ type Rating = "need_practice" | "good" | "nailed";
 type QuestionState = "unanswered" | "submitted";
 
 const DIFF_STYLES: Record<Difficulty, string> = {
-  Easy:   "bg-[--ag-success]/10 text-[--ag-success] border border-[--ag-success]/20",
-  Medium: "bg-[--ag-warning]/10 text-[--ag-warning] border border-[--ag-warning]/20",
-  Hard:   "bg-[--ag-danger]/10 text-[--ag-danger] border border-[--ag-danger]/20",
+  Easy:   "bg-surface-subtle text-ink border border-hairline",
+  Medium: "bg-attention-bg text-attention border border-attention-border",
+  Hard:   "bg-attention-bg text-attention border border-attention-border",
 };
 
 const RATINGS: { key: Rating; label: string; icon: string }[] = [
@@ -28,15 +28,15 @@ const RATINGS: { key: Rating; label: string; icon: string }[] = [
 ];
 
 const RATING_BORDER: Record<Rating, string> = {
-  need_practice: "border-l-[--ag-danger]",
-  good:          "border-l-[--ag-warning]",
-  nailed:        "border-l-[--ag-success]",
+  need_practice: "border-l-attention",
+  good:          "border-l-attention",
+  nailed:        "border-l-ink",
 };
 
 const RATING_BTN: Record<Rating, string> = {
-  need_practice: "border-[--ag-danger]/40 text-[--ag-danger] bg-[--ag-danger]/10",
-  good:          "border-[--ag-warning]/40 text-[--ag-warning] bg-[--ag-warning]/10",
-  nailed:        "border-[--ag-success]/40 text-[--ag-success] bg-[--ag-success]/10",
+  need_practice: "border-attention-border text-attention bg-attention-bg",
+  good:          "border-attention-border text-attention bg-attention-bg",
+  nailed:        "border-hairline text-ink bg-surface-subtle",
 };
 
 // Self-ratings persist to Supabase rather than localStorage. They used to
@@ -128,7 +128,7 @@ function QuestionCard({
   return (
     <div
       className={cn(
-        " border border-[--ag-border] bg-[--ag-surface] transition-all duration-200",
+        " border border-hairline bg-surface transition-all duration-200",
         rating ? "border-l-4 " + RATING_BORDER[rating] : "",
       )}
     >
@@ -138,7 +138,7 @@ function QuestionCard({
           <span className={cn("px-2 py-0.5 text-[10px] font-semibold ", DIFF_STYLES[q.difficulty])}>
             {q.difficulty}
           </span>
-          <span className="px-2 py-0.5 text-[10px] font-semibold bg-[--ag-bg] border border-[--ag-border] text-[--ag-muted]">
+          <span className="px-2 py-0.5 text-[10px] font-semibold bg-canvas border border-hairline text-muted-foreground">
             {q.category}
           </span>
           {rating && (
@@ -150,7 +150,7 @@ function QuestionCard({
         </div>
 
         {/* Question */}
-        <p className="text-[--ag-text] font-semibold text-base leading-relaxed">{q.question}</p>
+        <p className="text-ink font-semibold text-base leading-relaxed">{q.question}</p>
 
         {/* Before submit: textarea + submit */}
         {state === "unanswered" ? (
@@ -161,19 +161,19 @@ function QuestionCard({
               onPaste={() => { composition.current.pastes += 1; }}
               placeholder="Type your answer here… explain your thinking as you would in a real interview."
               rows={4}
-              className="w-full bg-[--ag-bg] border border-[--ag-border] text-[--ag-text] text-sm px-3 py-2.5 placeholder:text-[--ag-muted]/60 focus:outline-none focus:border-[--ag-accent] resize-none leading-relaxed font-mono"
+              className="w-full bg-canvas border border-hairline text-ink text-sm px-3 py-2.5 placeholder:text-muted-foreground focus:outline-none focus:border-ink resize-none leading-relaxed font-mono"
             />
             <div className="flex gap-2">
               <button
                 onClick={handleSubmit}
                 disabled={!userAnswer.trim()}
-                className="flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-[--ag-accent] text-surface hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-ink text-surface hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <Send className="h-3.5 w-3.5" /> Submit Answer
               </button>
               <button
                 onClick={handleSkip}
-                className="px-4 py-2 text-xs font-semibold text-[--ag-muted] border border-[--ag-border] hover:border-[--ag-accent]/40 hover:text-[--ag-text] transition-colors"
+                className="px-4 py-2 text-xs font-semibold text-muted-foreground border border-hairline hover:border-hairline hover:text-ink transition-colors"
               >
                 Skip — Just Show Answer
               </button>
@@ -184,7 +184,7 @@ function QuestionCard({
                 shared answer. Recording it without saying so would be
                 covert monitoring — and this platform's whole argument is
                 that people should be able to see what is held about them. */}
-            <p className="text-[11px] text-[--ag-muted] flex items-start gap-1.5">
+            <p className="text-[11px] text-muted-foreground flex items-start gap-1.5">
               <Info className="h-3 w-3 mt-0.5 shrink-0" />
               We note whether an answer was typed or pasted, how long it took, and how
               much you revised it. If you choose to share your answers, employers see
@@ -198,17 +198,17 @@ function QuestionCard({
               {/* Your answer — only shown if they typed something */}
               {userAnswer && (
                 <div>
-                  <p className="text-[10px] font-semibold text-[--ag-muted] mb-1.5">Your Answer</p>
-                  <div className="p-3 bg-[--ag-bg] border border-[--ag-border] min-h-[80px]">
-                    <p className="text-xs text-[--ag-text] leading-relaxed font-mono whitespace-pre-wrap">{userAnswer}</p>
+                  <p className="text-[10px] font-semibold text-muted-foreground mb-1.5">Your Answer</p>
+                  <div className="p-3 bg-canvas border border-hairline min-h-[80px]">
+                    <p className="text-xs text-ink leading-relaxed font-mono whitespace-pre-wrap">{userAnswer}</p>
                   </div>
                 </div>
               )}
               {/* Ideal answer */}
               <div>
-                <p className="text-[10px] font-semibold text-[--ag-success] mb-1.5">Ideal Answer</p>
-                <div className="p-3 bg-[--ag-success]/5 border border-[--ag-success]/20 min-h-[80px]">
-                  <p className="text-xs text-[--ag-text] leading-relaxed">{q.answer}</p>
+                <p className="text-[10px] font-semibold text-ink mb-1.5">Ideal Answer</p>
+                <div className="p-3 bg-surface-subtle border border-hairline min-h-[80px]">
+                  <p className="text-xs text-ink leading-relaxed">{q.answer}</p>
                 </div>
               </div>
             </div>
@@ -221,25 +221,25 @@ function QuestionCard({
               const brief = buildAnswerBrief(userAnswer);
               const missing = brief.observations.filter(o => !o.present);
               return (
-                <div className="border border-[--ag-border] bg-[--ag-bg] p-3">
-                  <p className="text-[10px] font-semibold text-[--ag-muted] mb-2">
+                <div className="border border-hairline bg-canvas p-3">
+                  <p className="text-[10px] font-semibold text-muted-foreground mb-2">
                     What's in your answer · {brief.wordCount} words
                   </p>
                   <ul className="grid sm:grid-cols-2 gap-x-4 gap-y-1">
                     {brief.observations.map(o => (
                       <li key={o.label} className="flex items-start gap-1.5 text-[11px]">
                         {o.present
-                          ? <Check className="h-3 w-3 mt-0.5 shrink-0 text-[--ag-success]" />
-                          : <Minus className="h-3 w-3 mt-0.5 shrink-0 text-[--ag-border]" />}
-                        <span className={o.present ? "text-[--ag-text]" : "text-[--ag-muted]"}>
+                          ? <Check className="h-3 w-3 mt-0.5 shrink-0 text-ink" />
+                          : <Minus className="h-3 w-3 mt-0.5 shrink-0 text-light-gray" />}
+                        <span className={o.present ? "text-ink" : "text-muted-foreground"}>
                           {o.label}
-                          {o.detail && <span className="text-[--ag-muted]"> — {o.detail}</span>}
+                          {o.detail && <span className="text-muted-foreground"> — {o.detail}</span>}
                         </span>
                       </li>
                     ))}
                   </ul>
                   {missing.length > 0 && (
-                    <p className="text-[11px] text-[--ag-muted] mt-2 pt-2 border-t border-[--ag-border]">
+                    <p className="text-[11px] text-muted-foreground mt-2 pt-2 border-t border-hairline">
                       Strongest answers usually do all five. Worth trying again with
                       {" "}{missing.slice(0, 2).map(o => o.label.toLowerCase()).join(" and ")}.
                     </p>
@@ -250,18 +250,18 @@ function QuestionCard({
 
             {/* Tips */}
             <div className="flex gap-2">
-              <Lightbulb className="h-4 w-4 text-[--ag-warning] shrink-0 mt-0.5" />
+              <Lightbulb className="h-4 w-4 text-attention shrink-0 mt-0.5" />
               <div>
-                <p className="text-[10px] font-semibold text-[--ag-muted] mb-1">Tips</p>
+                <p className="text-[10px] font-semibold text-muted-foreground mb-1">Tips</p>
                 {q.tips.map((tip, i) => (
-                  <p key={i} className="text-xs text-[--ag-muted]">• {tip}</p>
+                  <p key={i} className="text-xs text-muted-foreground">• {tip}</p>
                 ))}
               </div>
             </div>
 
             {/* Rate yourself */}
-            <div className="pt-3 border-t border-[--ag-border]">
-              <p className="text-[10px] font-semibold text-[--ag-muted] mb-2">
+            <div className="pt-3 border-t border-hairline">
+              <p className="text-[10px] font-semibold text-muted-foreground mb-2">
                 Compare your answer to the ideal — how did you do?
               </p>
               <div className="flex gap-2">
@@ -272,8 +272,8 @@ function QuestionCard({
                     className={cn(
                       "flex-1 py-2 text-[10px] font-semibold  border transition-all",
                       rating === key
-                        ? RATING_BTN[key] + " ring-1 ring-offset-1 ring-offset-[--ag-surface]"
-                        : "bg-[--ag-bg] border-[--ag-border] text-[--ag-muted] hover:border-[--ag-accent]/40",
+                        ? RATING_BTN[key] + " ring-1 ring-offset-1 ring-offset-surface"
+                        : "bg-canvas border-hairline text-muted-foreground hover:border-hairline",
                     )}
                   >
                     {icon} {label}
@@ -430,17 +430,17 @@ const Interviews = () => {
           {/* Header */}
           <div className="flex items-start justify-between">
             <div>
-              <h1 className="text-3xl font-semibold text-[--ag-text] tracking-tight flex items-center gap-3">
-                <Brain className="h-8 w-8 text-[--ag-accent]" />
+              <h1 className="text-3xl font-semibold text-ink tracking-tight flex items-center gap-3">
+                <Brain className="h-8 w-8 text-portal-text" />
                 Mock Interview Practice
               </h1>
-              <p className="text-sm text-[--ag-muted] mt-1">
+              <p className="text-sm text-muted-foreground mt-1">
                 Type your answer · Submit to reveal ideal answer · Compare and rate yourself
               </p>
             </div>
             <button
               onClick={resetAll}
-              className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-[--ag-muted] border border-[--ag-border] hover:border-[--ag-danger]/40 hover:text-[--ag-danger] transition-colors"
+              className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-muted-foreground border border-hairline hover:border-attention-border hover:text-attention transition-colors"
             >
               <RotateCcw className="h-3.5 w-3.5" /> Reset All
             </button>
@@ -452,25 +452,25 @@ const Interviews = () => {
           />
 
           {/* How it works banner */}
-          <div className="bg-[--ag-surface] border border-[--ag-accent]/20 p-4">
-            <div className="flex items-center gap-6 text-xs text-[--ag-muted]">
+          <div className="bg-surface border border-hairline p-4">
+            <div className="flex items-center gap-6 text-xs text-muted-foreground">
               <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-[--ag-accent] text-surface text-[10px] font-semibold flex items-center justify-center shrink-0">1</span>
+                <span className="w-5 h-5 rounded-full bg-ink text-surface text-[10px] font-semibold flex items-center justify-center shrink-0">1</span>
                 Read the question
               </div>
               <ChevronRight className="h-3 w-3 shrink-0" />
               <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-[--ag-accent] text-surface text-[10px] font-semibold flex items-center justify-center shrink-0">2</span>
+                <span className="w-5 h-5 rounded-full bg-ink text-surface text-[10px] font-semibold flex items-center justify-center shrink-0">2</span>
                 Type your answer honestly
               </div>
               <ChevronRight className="h-3 w-3 shrink-0" />
               <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-[--ag-accent] text-surface text-[10px] font-semibold flex items-center justify-center shrink-0">3</span>
+                <span className="w-5 h-5 rounded-full bg-ink text-surface text-[10px] font-semibold flex items-center justify-center shrink-0">3</span>
                 Compare with ideal answer
               </div>
               <ChevronRight className="h-3 w-3 shrink-0" />
               <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-[--ag-accent] text-surface text-[10px] font-semibold flex items-center justify-center shrink-0">4</span>
+                <span className="w-5 h-5 rounded-full bg-ink text-surface text-[10px] font-semibold flex items-center justify-center shrink-0">4</span>
                 Rate yourself to track readiness
               </div>
             </div>
@@ -479,11 +479,11 @@ const Interviews = () => {
           {/* Controls */}
           <div className="flex items-center gap-4 flex-wrap">
             <div className="flex items-center gap-2">
-              <label className="text-xs font-semibold text-[--ag-muted]">Path</label>
+              <label className="text-xs font-semibold text-muted-foreground">Path</label>
               <select
                 value={selectedPath}
                 onChange={e => setSelectedPath(e.target.value as CareerPathKey)}
-                className="bg-[--ag-surface] border border-[--ag-border] text-[--ag-text] text-sm px-3 py-1.5 focus:outline-none focus:border-[--ag-accent] cursor-pointer"
+                className="bg-surface border border-hairline text-ink text-sm px-3 py-1.5 focus:outline-none focus:border-ink cursor-pointer"
               >
                 {Object.entries(CAREER_PATHS).map(([key, path]) => (
                   <option key={key} value={key}>{path.emoji} {path.label}</option>
@@ -499,8 +499,8 @@ const Interviews = () => {
                   className={cn(
                     "px-3 py-1.5 text-xs font-semibold  border transition-all",
                     diffFilter === d
-                      ? "bg-[--ag-accent] text-surface border-[--ag-accent]"
-                      : "bg-[--ag-surface] border-[--ag-border] text-[--ag-muted] hover:border-[--ag-accent]/40",
+                      ? "bg-ink text-surface border-ink"
+                      : "bg-surface border-hairline text-muted-foreground hover:border-hairline",
                   )}
                 >
                   {d}
@@ -510,35 +510,35 @@ const Interviews = () => {
           </div>
 
           {/* Readiness Card */}
-          <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
+          <div className="bg-surface border border-hairline p-5">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-3">
-                <Trophy className="h-5 w-5 text-[--ag-accent]" />
+                <Trophy className="h-5 w-5 text-portal-text" />
                 <div>
-                  <p className="text-xs font-semibold text-[--ag-muted]">Interview Readiness</p>
-                  <p className="text-sm font-semibold text-[--ag-text]">{pathInfo.emoji} {pathInfo.label}</p>
+                  <p className="text-xs font-semibold text-muted-foreground">Interview Readiness</p>
+                  <p className="text-sm font-semibold text-ink">{pathInfo.emoji} {pathInfo.label}</p>
                 </div>
               </div>
               <div className="text-right">
                 <span
                   className={cn(
                     "text-3xl font-mono font-semibold",
-                    readinessPct >= 70 ? "text-[--ag-success]" : readinessPct >= 40 ? "text-[--ag-warning]" : "text-[--ag-accent]",
+                    readinessPct >= 70 ? "text-ink" : readinessPct >= 40 ? "text-attention" : "text-portal-text",
                   )}
                 >
                   {readinessPct}%
                 </span>
-                <p className="text-[10px] text-[--ag-muted] mt-0.5">
+                <p className="text-[10px] text-muted-foreground mt-0.5">
                   {Object.keys(ratings).length}/{total} rated
                 </p>
               </div>
             </div>
 
-            <div className="h-2 bg-[--ag-bg] border border-[--ag-border] overflow-hidden mb-3">
+            <div className="h-2 bg-canvas border border-hairline overflow-hidden mb-3">
               <div
                 className={cn(
                   "h-full transition-all duration-700",
-                  readinessPct >= 70 ? "bg-[--ag-success]" : readinessPct >= 40 ? "bg-[--ag-warning]" : "bg-[--ag-accent]",
+                  readinessPct >= 70 ? "bg-ink" : readinessPct >= 40 ? "bg-attention" : "bg-ink",
                 )}
                 style={{ width: `${readinessPct}%` }}
               />
@@ -548,15 +548,15 @@ const Interviews = () => {
               {RATINGS.map(({ key, label, icon }) => {
                 const count = Object.values(ratings).filter(r => r === key).length;
                 return (
-                  <span key={key} className="text-xs text-[--ag-muted] flex items-center gap-1.5">
+                  <span key={key} className="text-xs text-muted-foreground flex items-center gap-1.5">
                     {icon}
-                    <span className="font-mono font-semibold text-[--ag-text]">{count}</span>
+                    <span className="font-mono font-semibold text-ink">{count}</span>
                     {label}
                   </span>
                 );
               })}
-              <span className="ml-auto text-xs text-[--ag-muted] flex items-center gap-1.5">
-                <span className="font-mono font-semibold text-[--ag-text]">
+              <span className="ml-auto text-xs text-muted-foreground flex items-center gap-1.5">
+                <span className="font-mono font-semibold text-ink">
                   {Object.keys(submittedAnswers).length}
                 </span>
                 answered this session
@@ -566,7 +566,7 @@ const Interviews = () => {
 
           {/* Questions */}
           <div className="space-y-4">
-            <p className="text-xs font-semibold text-[--ag-muted]">
+            <p className="text-xs font-semibold text-muted-foreground">
               {filtered.length} question{filtered.length !== 1 ? "s" : ""}
               {diffFilter !== "All" ? ` · ${diffFilter}` : ""}
             </p>
