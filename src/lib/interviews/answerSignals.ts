@@ -124,7 +124,16 @@ export interface CompositionMetrics {
   pasteCount: number;
   /** Seconds between the first keystroke and submission. */
   composeSeconds: number;
-  /** Separate editing actions, a rough proxy for drafting. */
+  /**
+   * Keystroke-level edit events during composition.
+   *
+   * NOT a count of revisions in any meaningful sense — it increments once
+   * per input event, so an ordinary typed paragraph produces several
+   * hundred. It was briefly surfaced raw, which read as "415 revisions"
+   * and implied frantic rewriting where someone had simply typed. It is
+   * only useful relative to the finished length, which is how
+   * describeComposition now uses it.
+   */
   revisionCount: number;
 }
 
@@ -138,23 +147,38 @@ export interface CompositionSummary {
 /**
  * Describes composition without passing judgement.
  *
- * "Pasted in one action" is a fact. It is NOT evidence of cheating —
- * a candidate may have drafted in another editor, and plenty of honest
+ * "Pasted in one action" is a fact. It is NOT evidence of cheating — a
+ * candidate may have drafted in another editor, and plenty of honest
  * writing is composed elsewhere. The wording stays descriptive so a
  * reviewer draws their own conclusion.
+ *
+ * The keystroke count is interpreted against the finished length rather
+ * than shown raw. Typing a paragraph fires hundreds of input events, so
+ * the number alone says nothing; the ratio distinguishes text that was
+ * composed in the box from text that arrived whole.
  */
-export function describeComposition(m: CompositionMetrics | null): CompositionSummary | null {
+export function describeComposition(
+  m: CompositionMetrics | null,
+  answerLength = 0,
+): CompositionSummary | null {
   if (!m) return null;
 
   const mins = Math.floor(m.composeSeconds / 60);
   const secs = m.composeSeconds % 60;
   const duration = mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
 
-  if (m.pasteCount > 0 && m.revisionCount <= 3) {
-    return { label: `pasted in, little editing · ${duration}`, tone: "notable" };
+  if (m.pasteCount === 0) {
+    return { label: `typed here · ${duration}`, tone: "neutral" };
   }
-  if (m.pasteCount > 0) {
-    return { label: `pasted then edited · ${m.revisionCount} revisions · ${duration}`, tone: "neutral" };
+
+  // How much of the finished text was actually keyed in.
+  const typedShare = answerLength > 0 ? m.revisionCount / answerLength : 0;
+
+  if (typedShare >= 0.5) {
+    return { label: `pasted, then largely rewritten · ${duration}`, tone: "neutral" };
   }
-  return { label: `typed · ${m.revisionCount} revisions · ${duration}`, tone: "neutral" };
+  if (typedShare >= 0.15) {
+    return { label: `pasted, then edited · ${duration}`, tone: "neutral" };
+  }
+  return { label: `pasted with little editing · ${duration}`, tone: "notable" };
 }

@@ -94,7 +94,7 @@ export function CandidateAnswers({ answers }: { answers: CandidateAnswer[] }) {
 
               {isOpen && (() => {
                 const brief = buildAnswerBrief(a.answerText);
-                const composition = describeComposition(a.composition);
+                const composition = describeComposition(a.composition, a.answerText.length);
                 return (
                   <div className="mt-2 space-y-3">
                     <p className="text-xs text-[--ag-muted] leading-relaxed whitespace-pre-wrap border-l-2 border-[--ag-accent]/30 pl-3">

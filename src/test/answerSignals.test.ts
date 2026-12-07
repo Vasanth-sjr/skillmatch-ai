@@ -59,30 +59,45 @@ describe("answer brief", () => {
 
 describe("composition summary", () => {
   it("describes typing as neutral", () => {
-    const s = describeComposition({ pasteCount: 0, composeSeconds: 365, revisionCount: 42 });
+    const s = describeComposition({ pasteCount: 0, composeSeconds: 365, revisionCount: 420 }, 400);
     expect(s?.tone).toBe("neutral");
     expect(s?.label).toContain("typed");
     expect(s?.label).toContain("6m 5s");
   });
 
-  it("flags a single paste with almost no editing as notable", () => {
-    const s = describeComposition({ pasteCount: 1, composeSeconds: 3, revisionCount: 1 });
+  it("never shows the raw keystroke count", () => {
+    // REGRESSION: this was surfaced directly and read as "415 revisions"
+    // for an answer that had simply been typed once. The counter fires
+    // per input event, so the raw number implies frantic rewriting where
+    // there was none.
+    const s = describeComposition({ pasteCount: 0, composeSeconds: 185, revisionCount: 415 }, 400);
+    expect(s?.label).not.toContain("415");
+    expect(s?.label).not.toMatch(/\d+\s*revisions/);
+  });
+
+  it("flags a paste that was barely touched afterwards", () => {
+    const s = describeComposition({ pasteCount: 1, composeSeconds: 3, revisionCount: 2 }, 400);
     expect(s?.tone).toBe("notable");
     expect(s?.label).toContain("pasted");
   });
 
   it("treats paste followed by real editing as unremarkable", () => {
     // Drafting elsewhere then revising is ordinary, honest behaviour.
-    const s = describeComposition({ pasteCount: 1, composeSeconds: 240, revisionCount: 30 });
+    const s = describeComposition({ pasteCount: 1, composeSeconds: 240, revisionCount: 300 }, 400);
     expect(s?.tone).toBe("neutral");
+    expect(s?.label).toMatch(/rewritten|edited/);
   });
 
   it("never accuses — the wording stays descriptive", () => {
-    const s = describeComposition({ pasteCount: 1, composeSeconds: 2, revisionCount: 0 });
+    const s = describeComposition({ pasteCount: 1, composeSeconds: 2, revisionCount: 0 }, 400);
     expect(s?.label.toLowerCase()).not.toMatch(/cheat|fake|suspicious|ai|plagiar/);
   });
 
   it("returns nothing when no metrics were recorded", () => {
     expect(describeComposition(null)).toBeNull();
+  });
+
+  it("does not divide by zero on an empty answer", () => {
+    expect(() => describeComposition({ pasteCount: 1, composeSeconds: 1, revisionCount: 0 }, 0)).not.toThrow();
   });
 });

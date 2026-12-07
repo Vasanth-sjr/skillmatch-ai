@@ -43,14 +43,22 @@ const RECOMMENDATION_META: Record<Recommendation, { label: string; classes: stri
   no_hire:     { label: "No hire",     classes: "bg-[--ag-danger]/10  border-[--ag-danger]/40  text-[--ag-danger]" },
 };
 
-// "Communication" was relabelled: the platform can observe a candidate's
-// WRITTEN reasoning (their interview answers, shown in the form) but has
-// no window onto how they speak. Asking a reviewer to rate communication
-// cold invited a guess; naming what is actually observable does not.
+// Two of these were renamed to match what a reviewer can actually judge.
+//
+// "Communication" became "Written communication": the platform can see a
+// candidate's written reasoning — their interview answers, shown in the
+// form — but has no window onto how they speak.
+//
+// "Experience fit" became "Relevant projects". This platform is aimed at
+// students and early-career candidates, most of whom have no employment
+// history to fit against; rating them on years served would score nearly
+// everyone the same and penalise them for being new. Their projects,
+// internships and coursework are the real signal, and those are on the
+// profile where a reviewer can check them.
 const CRITERIA = [
   { key: "technical_skills", label: "Technical skills" },
   { key: "communication",    label: "Written communication" },
-  { key: "experience_fit",   label: "Experience fit" },
+  { key: "experience_fit",   label: "Relevant projects" },
 ] as const;
 
 function formatDate(iso: string) {
@@ -159,7 +167,7 @@ function ReviewForm({ draft, applicants, answers, answersLoading, saving, onChan
             <div className="space-y-3 max-h-64 overflow-y-auto">
               {answers.slice(0, 3).map(a => {
                 const brief = buildAnswerBrief(a.answerText);
-                const composition = describeComposition(a.composition);
+                const composition = describeComposition(a.composition, a.answerText.length);
                 return (
                   <div key={a.questionId} className="border-l-2 border-[--ag-accent]/30 pl-2.5">
                     <p className="text-[11px] text-[--ag-muted] leading-relaxed whitespace-pre-wrap">
