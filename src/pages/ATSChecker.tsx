@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import { Link } from "react-router-dom";
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { useAuth } from "@/components/AuthProvider";
@@ -546,6 +547,26 @@ export default function ATSChecker() {
                   <button onClick={resetScan} className="flex items-center gap-2 px-3 py-2 text-xs font-bold text-[--ag-muted] border border-[--ag-border] hover:border-[--ag-accent]/40 hover:text-[--ag-text] transition-colors">
                     <RefreshCw className="h-3.5 w-3.5" /> Scan Another Resume
                   </button>
+
+                  {/* The highest-intent moment in the app: they have just
+                      uploaded the resume we would otherwise ask them to
+                      retype. Scoring it and saying nothing about the
+                      profile is what left that work on the floor. */}
+                  <Link
+                    to="/profile"
+                    className="flex items-start gap-2 p-3 mb-4 border border-[--ag-accent]/30 bg-[--ag-accent]/5 hover:border-[--ag-accent]/60 transition-colors"
+                  >
+                    <Upload className="h-4 w-4 text-[--ag-accent] shrink-0 mt-0.5" />
+                    <span className="min-w-0">
+                      <span className="block text-xs font-bold text-[--ag-text]">
+                        Put this resume on your profile →
+                      </span>
+                      <span className="block text-[11px] text-[--ag-muted] mt-0.5">
+                        Import it under “Import from your resume” so employers and your
+                        skill scores can actually use it.
+                      </span>
+                    </span>
+                  </Link>
 
                   <div className="grid lg:grid-cols-[280px_1fr] gap-6">
                     {/* Score panel */}

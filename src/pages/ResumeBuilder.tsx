@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { useAuth } from "@/components/AuthProvider";
@@ -14,7 +14,7 @@ import { CAREER_PATHS, CareerPathKey } from "@/data/careerPaths";
 import {
   User, Link2, GraduationCap, Code2, Languages, FolderOpen,
   Briefcase, Trophy, FileText, Plus, Trash2, ChevronRight, ChevronLeft,
-  Printer, Check,
+  Printer, Check, Upload,
 } from "lucide-react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -1003,6 +1003,15 @@ const ResumeBuilder = () => {
     }));
   };
 
+  // Prefilled contact details do not count: the banner should still show
+  // for someone who has only ever had their name and email auto-filled.
+  const hasSubstantialContent =
+    (data.education ?? []).length > 0 ||
+    (data.projects ?? []).length > 0 ||
+    (data.internships ?? []).length > 0 ||
+    (data.selectedSkills ?? []).length > 0 ||
+    Boolean((data.objective ?? "").trim());
+
   const goNext = () => {
     setStep(s => Math.min(s + 1, STEPS.length));
     topRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -1062,6 +1071,29 @@ const ResumeBuilder = () => {
               )}
             </div>
           </div>
+
+          {/* Someone arriving here with a finished CV should not be typing
+              it in again. The import lives on the profile because that is
+              what AMSCE and employers read, and this builder prefills from
+              the profile — so pointing there is the shorter route, not a
+              detour. Hidden once there is real content, so it stops
+              nagging anyone already underway. */}
+          {!showPreview && !hasSubstantialContent && (
+            <Link
+              to="/profile"
+              className="flex items-start gap-2 p-3 border border-[--ag-accent]/30 bg-[--ag-accent]/5 hover:border-[--ag-accent]/60 transition-colors"
+            >
+              <Upload className="h-4 w-4 text-[--ag-accent] shrink-0 mt-0.5" />
+              <span className="min-w-0">
+                <span className="block text-xs font-bold text-[--ag-text]">
+                  Already have a resume? Import it instead of retyping →
+                </span>
+                <span className="block text-[11px] text-[--ag-muted] mt-0.5">
+                  Upload your PDF on your profile and this builder fills in from it.
+                </span>
+              </span>
+            </Link>
+          )}
 
           {showPreview ? (
             /* ── Preview mode ── */
