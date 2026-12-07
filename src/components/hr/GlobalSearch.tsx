@@ -69,8 +69,8 @@ export function GlobalSearch() {
   const hasResults = Object.values(results).some(list => list.length > 0);
 
   return (
-    <div className="relative max-w-sm flex-1" ref={containerRef}>
-      <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+    <div className="relative w-full min-w-0" ref={containerRef}>
+      <Search aria-hidden="true" className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground pointer-events-none" />
       <input
         ref={inputRef}
         value={query}
@@ -78,28 +78,30 @@ export function GlobalSearch() {
         onFocus={() => { if (query.trim().length >= 2) setIsOpen(true); }}
         onKeyDown={(e) => { if (e.key === "Escape") setIsOpen(false); }}
         placeholder="Search your candidates and jobs…"
+        aria-label="Search your candidates and jobs"
         className={cn(
-          "w-full bg-canvas border border-hairline text-ink text-sm",
-          "pl-9 pr-9 py-2 focus:outline-none focus:border-ink",
-          "placeholder:text-muted-foreground",
+          "w-full h-11 rounded-input border border-hairline bg-canvas",
+          "pl-10 pr-10 text-body-md text-ink placeholder:text-muted-foreground",
+          "transition-colors duration-state-change focus:outline-none focus:border-ink",
+          "focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2",
         )}
       />
 
       {isSearching && (
-        <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />
+        <Loader2 aria-hidden="true" className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />
       )}
 
       {isOpen && query.trim().length >= 2 && (
-        <div className="absolute w-full mt-1 bg-surface border border-hairline shadow-lg overflow-hidden z-50">
+        <div className="absolute w-full mt-2 rounded-card border border-hairline bg-surface shadow-lg overflow-hidden z-50">
           {!isSearching && !hasResults ? (
-            <p className="p-4 text-center text-xs text-muted-foreground">
+            <p className="p-md text-center text-body-sm text-muted-foreground">
               Nothing matching “{query}” in your candidates or jobs.
             </p>
           ) : (
             <div className="max-h-[350px] overflow-y-auto">
               {Object.entries(results).map(([category, items]) => (
                 <div key={category}>
-                  <p className="px-3 py-1.5 text-[10px] font-semibold text-muted-foreground bg-canvas border-b border-hairline">
+                  <p className="px-md py-1.5 text-label-md text-muted-foreground bg-surface-subtle">
                     {category}
                   </p>
                   <ul className="divide-y divide-hairline">
@@ -107,13 +109,13 @@ export function GlobalSearch() {
                       <li key={item.id}>
                         <button
                           onClick={() => openHit(item.href)}
-                          className="w-full text-left px-3 py-2 hover:bg-surface-subtle transition-colors"
+                          className="w-full text-left px-md py-sm transition-colors duration-state-change hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-inset"
                         >
-                          <span className="block text-sm text-ink font-medium truncate">
+                          <span className="block text-title-md text-ink truncate">
                             {item.title}
                           </span>
                           {item.subtitle && (
-                            <span className="block text-[11px] text-muted-foreground truncate">
+                            <span className="block text-body-sm text-muted-foreground truncate">
                               {item.subtitle}
                             </span>
                           )}

@@ -218,13 +218,38 @@ stored value is selectable** (see the status-dropdown bug below).
   on desktop, so the status control stays reachable while reading a long
   profile.
 
-### Phase 5 — Remaining pages ⏳
+### Phase 5 — Remaining pages ✅
 
-Done: career roadmap, skill reviews, mock interviews, consent notice,
-cross-role guard, ATS checker.
+Career roadmap, skill reviews, mock interviews, consent notice,
+cross-role guard, ATS checker, resume builder chrome (the A4 document
+is excluded — see "Deliberately left alone"), profile, employer global
+search.
 
-Remaining: resume builder chrome (the A4 document is excluded, see
-"Deliberately left alone"), profile.
+**How the two largest pages were done.** Resume builder is 1,185 lines
+and profile is 1,634, and both are almost entirely form. Rewriting
+either would have risked dropping a handler silently, so neither was
+rewritten: the builder's nine steps all run through six shared
+primitives, which were the only thing touched, and the profile was
+done as class-string substitutions. Both were then checked by diffing
+every `onClick`/`onChange`/`onSave`/`onDelete` binding against the
+previous commit — identical in both files — and by diffing the list of
+rendered components, which added `Card` and `ProgressBar` and removed
+nothing.
+
+Defects found while restyling them:
+
+- The builder's `Field` rendered a bare `<label>` with no `htmlFor`
+  and its controls had no `id`, so not one label in the nine-step
+  wizard was attached to its input. Clicking a label did nothing and a
+  screen reader read "edit text, blank" the whole way down.
+- The profile-strength bar read
+  `completionScore >= 80 ? "bg-ink" : "bg-ink"`: two branches, one
+  colour, so whatever that condition once distinguished had been
+  deleted out from under it.
+- Nine identical "Edit" buttons down the profile gave a screen reader
+  no way to tell which section each belonged to.
+- The builder's step rail was a nine-row column that pushed the form
+  itself off a phone's first screen.
 
 **ATS checker** — four defects fixed alongside the restyle. The paste
 fallback carried `pointer-events-none` at every breakpoint but only
@@ -264,9 +289,33 @@ numbers and the refusals are unchanged; the words are not.
   "sources corroborating" with no number. It reads "2 of 3 back this
   up".
 
-Still to do: delete provably unused legacy CSS, re-run the §14 ban-list
-greps, wire sidebar sublines only where a real number exists, open the
-PR.
+**6b — defects found on the live build**, reported by the project owner
+from the deployed preview.
+
+- The top-bar avatar sat immediately after the search box, capped at
+  `max-w-xl`, so on a wide screen it floated in the middle of the bar
+  attached to nothing. Removed from the desktop bar at his request:
+  the sidebar is always open there and already carries the name, the
+  company and sign-out. The mobile bar keeps its avatar, because there
+  the sidebar is a drawer.
+- The dashboard counted hires as shortlisted, so the stat read 2 while
+  the pipeline bar directly beneath it — and the same stat on Reports —
+  both read 1.
+- `hiring_outcome_feedback` ships as a migration an operator runs by
+  hand. Until it is run every query fails, and the employer was shown
+  an amber "reload the page to try again" on every visit for a table
+  no reload will create. A missing table is now distinguished from a
+  failed query: the panel hides and the console names the migration.
+- One row in the ranking is one application, not one person, so five
+  rows from two people read as five people.
+- "2D"/"3D" named the rendering technique; "Busiest day: 1" read as a
+  date; and the streak figures measured a habit the employer does not
+  have, since they do not choose when applications arrive.
+
+§14 ban-list greps are clean across `src` for every banned colour
+family, outside the A4 resume document. Remaining: delete provably
+unused legacy CSS, wire sidebar sublines only where a real number
+exists, open the PR.
 
 ---
 
