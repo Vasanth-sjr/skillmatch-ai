@@ -8,6 +8,17 @@ vi.mock("@/integrations/supabase/client", () => ({
 
 import { recordHiringOutcome, buildCalibrationReport } from "@/lib/amsce/outcomeFeedback";
 
+/** A chain whose query rejects with a Supabase-shaped error. */
+function failingTable(error: any) {
+  const chain: any = {
+    select: () => chain,
+    eq: () => chain,
+    not: () => chain,
+    then: (res: any, rej: any) => Promise.resolve({ data: null, error }).then(res, rej),
+  };
+  return chain;
+}
+
 function table(rows: any[], capture?: (payload: any) => void) {
   const chain: any = {
     select: () => chain,
@@ -129,6 +140,34 @@ describe("calibration reporting", () => {
     // are and how many are needed, rather than implying a verdict.
     expect(r.note).toContain("2 decisions");
     expect(r.note).toContain("30");
+  });
+
+  // The table ships as a migration an operator runs by hand. Until they
+  // do, every query fails — and the employer was shown an amber "reload
+  // the page to try again" box on every visit, for a table no reload
+  // will conjure. The two cases have to stay distinguishable.
+  it("reports a missing table as unavailable, not as a failure", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    mockFrom.mockReturnValue(failingTable({
+      code: "PGRST205",
+      message: "Could not find the table 'public.hiring_outcome_feedback' in the schema cache",
+    }));
+
+    const r = await buildCalibrationReport("emp-1");
+    expect(r.unavailable).toBe(true);
+    expect(r.failed).toBe(false);
+    expect(r.note).not.toMatch(/reload/i);
+    warn.mockRestore();
+  });
+
+  it("reports a genuine query failure as a failure", async () => {
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    mockFrom.mockReturnValue(failingTable({ code: "57014", message: "statement timeout" }));
+
+    const r = await buildCalibrationReport("emp-1");
+    expect(r.failed).toBe(true);
+    expect(r.unavailable).toBe(false);
+    err.mockRestore();
   });
 
   it("still computes the comparison for transparency", async () => {

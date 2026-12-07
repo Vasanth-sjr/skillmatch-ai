@@ -52,6 +52,12 @@ export interface CalibrationReport {
    * a finding rather than a fault.
    */
   failed: boolean;
+  /**
+   * True when the feature's table has never been created, as opposed to
+   * a query that failed. Nothing the reader can act on, so the panel
+   * hides rather than reporting it.
+   */
+  unavailable: boolean;
   note: string;
 }
 
@@ -104,6 +110,26 @@ export async function recordHiringOutcome(
 }
 
 /**
+ * Whether an error means the feature was never installed.
+ *
+ * `hiring_outcome_feedback` ships as a migration an operator runs by
+ * hand. Until they do, every query against it fails — and an employer
+ * was being shown an amber "reload the page to try again" box on every
+ * visit for a table that will never appear by reloading. That is a
+ * deployment step, not something the reader did or can fix, so the
+ * panel hides itself and the console carries the message for whoever
+ * is running the deployment.
+ */
+function isMissingTable(error: any): boolean {
+  const code = String(error?.code ?? "");
+  const message = String(error?.message ?? "").toLowerCase();
+  return code === "42P01"                       // Postgres: undefined_table
+    || code === "PGRST205"                      // PostgREST: not in schema cache
+    || message.includes("does not exist")
+    || message.includes("schema cache");
+}
+
+/**
  * Does higher AMSCE confidence correspond to better hiring outcomes?
  *
  * Reports the comparison and, crucially, whether the sample supports
@@ -119,6 +145,14 @@ export async function buildCalibrationReport(employerId: string): Promise<Calibr
     .not("mean_confidence", "is", null);
 
   if (error) {
+    if (isMissingTable(error)) {
+      console.warn(
+        "[calibration] hiring_outcome_feedback is missing. Run " +
+        "supabase/amsce_outcome_feedback_migration.sql to enable the " +
+        "score-calibration panel.",
+      );
+      return { ...emptyReport("Outcome tracking isn't set up for this workspace."), unavailable: true };
+    }
     console.error("Couldn't build calibration report:", error);
     return emptyReport("We couldn't read your hiring record just now. Reload the page to try again.", true);
   }
@@ -142,6 +176,7 @@ export async function buildCalibrationReport(employerId: string): Promise<Calibr
     separation: hired !== null && rejected !== null ? hired - rejected : null,
     interpretable,
     failed: false,
+    unavailable: false,
     // Written for a recruiter, not for the person who built the
     // scorer: it says what was compared and what to do about it.
     note: interpretable
@@ -180,6 +215,8 @@ export interface VerdictReport {
   interpretable: boolean;
   /** True when the query itself failed. See CalibrationReport.failed. */
   failed: boolean;
+  /** True when the table has never been created. */
+  unavailable: boolean;
   note: string;
 }
 
@@ -193,6 +230,13 @@ export async function buildVerdictReport(employerId: string): Promise<VerdictRep
     .eq("employer_id", employerId);
 
   if (error) {
+    if (isMissingTable(error)) {
+      console.warn(
+        "[calibration] candidate_reviews is missing. Run " +
+        "supabase/candidate_reviews_migration.sql to enable review comparison.",
+      );
+      return { ...emptyVerdictReport("Reviews aren't set up for this workspace."), unavailable: true };
+    }
     console.error("Couldn't load reviews for comparison:", error);
     return emptyVerdictReport("We couldn't read your reviews just now. Reload the page to try again.", true);
   }
@@ -251,6 +295,7 @@ export async function buildVerdictReport(employerId: string): Promise<VerdictRep
     ordersCorrectly,
     interpretable,
     failed: false,
+    unavailable: false,
     note: interpretable
       ? "This compares what your reviewers decided against the evidence we gathered separately."
       : `Your team has recorded ${totalReviews} review${totalReviews === 1 ? "" : "s"}. We need at least ${MIN_INTERPRETABLE_REVIEWS} before there's a pattern worth reading.`,
@@ -264,6 +309,7 @@ function emptyVerdictReport(note: string, failed = false): VerdictReport {
     ordersCorrectly: null,
     interpretable: false,
     failed,
+    unavailable: false,
     note,
   };
 }
@@ -276,6 +322,7 @@ function emptyReport(note: string, failed = false): CalibrationReport {
     separation: null,
     interpretable: false,
     failed,
+    unavailable: false,
     note,
   };
 }

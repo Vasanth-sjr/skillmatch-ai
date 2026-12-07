@@ -191,6 +191,12 @@ export default function Reports() {
       .sort((a, b) => (b.breakdown?.total ?? 0) - (a.breakdown?.total ?? 0));
   }, [applications, jobs, selectedJob, statusFilter]);
 
+  // Rows are applications; this is how many different people they are.
+  const distinctCandidates = useMemo(
+    () => new Set(ranked.map(a => a.applicant?.id).filter(Boolean)).size,
+    [ranked],
+  );
+
   if (error) {
     return (
       <DashboardLayout>
@@ -254,7 +260,12 @@ export default function Reports() {
         {/* ── Ranking ──────────────────────────────────────────────── */}
         <Card>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-md mb-md">
-            <h2 className="text-title-lg text-ink">Candidates by fit</h2>
+            {/* One row is one application, not one person: somebody who
+                applied to three of your postings is three rows, scored
+                against three different sets of requirements. The old
+                heading and the old footer both called them candidates,
+                so five rows from two people read as five people. */}
+            <h2 className="text-title-lg text-ink">Applications by fit</h2>
 
             <div className="flex gap-sm flex-wrap">
               <Select
@@ -421,7 +432,10 @@ export default function Reports() {
                 see — counts for more than one they have only listed.
               </p>
               <p className="mt-1 text-body-sm text-muted-foreground">
-                {pluralize(ranked.length, "candidate")} ranked.
+                {pluralize(ranked.length, "application")} ranked
+                {distinctCandidates > 0 && distinctCandidates !== ranked.length
+                  ? `, from ${pluralize(distinctCandidates, "candidate")}.`
+                  : "."}
               </p>
             </>
           )}

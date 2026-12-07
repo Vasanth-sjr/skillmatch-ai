@@ -80,20 +80,37 @@ export function CalibrationPanel({ employerId }: { employerId: string | undefine
 
   if (!report) return null;
 
+  const hasVerdicts = !!verdicts
+    && !verdicts.failed
+    && !verdicts.unavailable
+    && verdicts.totalReviews > 0;
+
+  // Outcome tracking was never installed and there are no reviews
+  // either, so this card has nothing to say. Drawing a panel to
+  // announce that a feature is switched off is worse than not drawing
+  // it: the reader cannot switch it on, and it crowds out the figures
+  // above that they came here for. The console carries the message for
+  // whoever runs the deployment.
+  if (report.unavailable && !hasVerdicts) return null;
+
   const pct = (v: number | null) => v === null ? "—" : `${Math.round(v * 100)}%`;
 
   return (
     <Card className="space-y-md">
       <div>
-        <h2 className="text-title-lg text-ink">Is the fit score matching your decisions?</h2>
+        <h2 className="text-title-lg text-ink">
+          {report.unavailable
+            ? "How the score compares with your team's calls"
+            : "Is the fit score matching your decisions?"}
+        </h2>
         <p className="mt-1 text-body-md text-muted-foreground">
-          We keep the score we gave each candidate alongside what you decided about
-          them. This is where you can check whether the two agree — and stop relying
-          on the score if they don't.
+          {report.unavailable
+            ? "Where your reviewers landed on a candidate, set against the evidence we gathered separately."
+            : "We keep the score we gave each candidate alongside what you decided about them. This is where you can check whether the two agree — and stop relying on the score if they don't."}
         </p>
       </div>
 
-      {report.failed ? (
+      {report.unavailable ? null : report.failed ? (
         <div
           role="status"
           className="rounded-input border border-attention-border bg-attention-bg p-md flex items-start gap-sm"
@@ -128,9 +145,11 @@ export function CalibrationPanel({ employerId }: { employerId: string | undefine
           Hiring outcomes are the stronger signal but most employers will
           have only a handful for months; graded reviews accumulate far
           sooner and give the same question an earlier answer. */}
-      {verdicts && !verdicts.failed && verdicts.totalReviews > 0 && (
-        <div className="pt-md border-t border-hairline space-y-sm">
-          <h3 className="text-title-md text-ink">Your reviewers against the evidence</h3>
+      {hasVerdicts && verdicts && (
+        <div className={cn("space-y-sm", !report.unavailable && "pt-md border-t border-hairline")}>
+          {!report.unavailable && (
+            <h3 className="text-title-md text-ink">Your reviewers against the evidence</h3>
+          )}
 
           {verdicts.interpretable ? (
             <>

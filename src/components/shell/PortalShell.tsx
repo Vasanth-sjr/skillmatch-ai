@@ -120,6 +120,17 @@ function DesktopTopBar({
 }: {
   role: PortalRole; user?: { name: string } | null; search?: ReactNode;
 }) {
+  // The avatar used to sit immediately after the search box, which is
+  // capped at `max-w-xl` — so on a wide screen it floated in the middle
+  // of the bar with empty space either side, attached to nothing.
+  // `ml-auto` pins it to the right edge where a user menu belongs.
+  //
+  // It is also a link now. As a bare `aria-hidden` circle it was pure
+  // decoration duplicating the sidebar's user block; a circle in that
+  // corner is a universally understood way into your own account, and
+  // one that did nothing when clicked was its own small bug.
+  const accountHref = role === "employer" ? "/hr/profile" : "/profile";
+
   return (
     <div className="hidden md:flex items-center gap-md h-topbar mb-md">
       <div className="flex-1 min-w-0 max-w-xl">
@@ -127,12 +138,19 @@ function DesktopTopBar({
       </div>
 
       {user && (
-        <span
-          aria-hidden="true"
-          className="shrink-0 inline-flex items-center justify-center h-10 w-10 rounded-full bg-surface-subtle text-label-md text-ink"
+        <Link
+          to={accountHref}
+          aria-label={`Your account — ${user.name}`}
+          title={user.name}
+          className={cn(
+            "ml-auto shrink-0 inline-flex items-center justify-center h-10 w-10 rounded-full",
+            "bg-surface-subtle text-label-md text-ink",
+            "transition-colors duration-state-change hover:bg-hairline",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2",
+          )}
         >
-          {initials(user.name)}
-        </span>
+          <span aria-hidden="true">{initials(user.name)}</span>
+        </Link>
       )}
     </div>
   );

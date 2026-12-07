@@ -115,6 +115,7 @@ export function ActivityChart({
   events,
   emptyMessage,
   staleMessage,
+  showStreaks = true,
   className,
 }: {
   title: string;
@@ -132,6 +133,15 @@ export function ActivityChart({
    * here once you start applying".
    */
   staleMessage?: string;
+  /**
+   * Whether to show the two streak figures.
+   *
+   * A streak measures a habit, so it belongs on the student's own
+   * activity. On the employer's chart it counts days that applications
+   * happened to arrive — nothing they did, and "current streak 0d"
+   * under a single application reads as a reprimand.
+   */
+  showStreaks?: boolean;
   className?: string;
 }) {
   const [mode, setMode] = useState<"2d" | "3d">("2d");
@@ -164,12 +174,15 @@ export function ActivityChart({
           <p className="mt-0.5 text-body-sm text-muted-foreground">{subtitle}</p>
         </div>
 
+        {/* "2D" and "3D" named the rendering technique, which is not
+            something the reader has any reason to care about. These
+            name what they will see. */}
         <div
           role="group"
           aria-label="Chart style"
           className="shrink-0 inline-flex items-center gap-1 p-1 rounded-full bg-surface-subtle"
         >
-          {(["2d", "3d"] as const).map(m => (
+          {([["2d", "Grid"], ["3d", "Bars"]] as const).map(([m, label]) => (
             <button
               key={m}
               type="button"
@@ -181,20 +194,24 @@ export function ActivityChart({
                 mode === m ? "bg-ink text-surface" : "text-muted-foreground hover:text-ink",
               )}
             >
-              {m.toUpperCase()}
+              {label}
             </button>
           ))}
         </div>
       </div>
 
-      <div className="mt-lg grid grid-cols-2 lg:grid-cols-4 gap-sm">
-        <Callout label="12 weeks total" value={String(grid.total)} />
+      <div className={cn(
+        "mt-lg grid gap-sm",
+        showStreaks ? "grid-cols-2 lg:grid-cols-4" : "grid-cols-2",
+      )}>
+        <Callout label="In the last 12 weeks" value={String(grid.total)} />
+        {/* "Busiest day: 1" read as a date. This is a count. */}
         <Callout
-          label="Busiest day"
+          label="Most in one day"
           value={grid.busiest && grid.busiest.count > 0 ? String(grid.busiest.count) : "—"}
         />
-        <Callout label="Longest streak" value={`${grid.longest}d`} />
-        <Callout label="Current streak" value={`${grid.current}d`} />
+        {showStreaks && <Callout label="Longest streak" value={`${grid.longest}d`} />}
+        {showStreaks && <Callout label="Current streak" value={`${grid.current}d`} />}
       </div>
 
       <div className="mt-lg overflow-x-auto">
@@ -223,7 +240,7 @@ export function ActivityChart({
           part that carries the information. */}
       <p className="sr-only">
         {pluralize(grid.total, "activity", "activities")} in the last 12 weeks.
-        Longest streak {grid.longest} days, current streak {grid.current} days.
+        {showStreaks && ` Longest streak ${grid.longest} days, current streak ${grid.current} days.`}
       </p>
     </section>
   );

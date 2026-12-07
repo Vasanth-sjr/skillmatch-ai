@@ -89,7 +89,12 @@ export default function HRDashboard() {
   ).sort((a, b) => new Date(b.applied_at).getTime() - new Date(a.applied_at).getTime()), [jobs]);
 
   const totalApps = allApps.length;
-  const shortlisted = allApps.filter(a => a.status === "shortlisted" || a.status === "hired").length;
+  // Only candidates actually sitting at "shortlisted".
+  //
+  // This used to count hires as well, so the stat read 2 while the
+  // pipeline bar directly beneath it — and the same stat on Reports —
+  // both read 1. One word cannot mean two things on one screen.
+  const shortlisted = allApps.filter(a => a.status === "shortlisted").length;
   const hired = allApps.filter(a => a.status === "hired").length;
   const unreviewed = allApps.filter(a => a.status === "applied").length;
 
@@ -129,9 +134,13 @@ export default function HRDashboard() {
         <Card>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-lg">
             <StatBlock
-              label="Active jobs"
+              label="Open roles"
               value={loading ? <SkeletonBlock className="h-8 w-12" /> : activeJobs}
-              delta={loading ? undefined : `${pluralize(jobs.length, "posting")} in total`}
+              // Only worth saying when some postings are closed. It read
+              // "6 postings in total" under a 6, which says nothing.
+              delta={loading || jobs.length === activeJobs
+                ? undefined
+                : `${pluralize(jobs.length, "posting")} in total`}
             />
             <StatBlock
               label="Total applicants"
@@ -140,7 +149,7 @@ export default function HRDashboard() {
             <StatBlock
               label="Shortlisted"
               value={loading ? <SkeletonBlock className="h-8 w-12" /> : shortlisted}
-              delta={totalApps > 0 ? `${Math.round((shortlisted / totalApps) * 100)}% of pipeline` : undefined}
+              delta={totalApps > 0 ? `${Math.round((shortlisted / totalApps) * 100)}% of applicants` : undefined}
             />
             <StatBlock
               label="Hired"
@@ -161,9 +170,15 @@ export default function HRDashboard() {
           </LoadingRegion>
         ) : (
           <ActivityChart
-            title="Applicant activity"
+            title="Applications received"
             noun="application"
             events={activity}
+            // No streaks on the employer side. A streak is a measure of
+            // your own habit, which is why it belongs on the student's
+            // chart — an employer does not choose when applications
+            // arrive, so "current streak 0d" reads as a reprimand for
+            // something nobody did.
+            showStreaks={false}
             emptyMessage="Applications appear here as candidates apply to your roles."
             staleMessage="Every application you have received is older than 12 weeks, which is the window this chart covers."
           />
