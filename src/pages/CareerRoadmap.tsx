@@ -5,7 +5,7 @@ import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { useAuth } from "@/components/AuthProvider";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { CAREER_PATHS, CareerPathKey } from "@/data/careerPaths";
+import { CAREER_PATHS, CareerPathKey, SALARY_DISCLAIMER } from "@/data/careerPaths";
 import { CAREER_ROADMAPS } from "@/data/careerRoadmaps";
 import { cn } from "@/lib/utils";
 import { CheckCircle2, Circle, Lock, Zap, TrendingUp, Briefcase, Building2, ChevronRight, RotateCcw } from "lucide-react";
@@ -593,6 +593,7 @@ export default function CareerRoadmap() {
                         <span className="flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 bg-[--ag-accent]/15 border border-[--ag-accent]/30 text-[--ag-accent]">
                           <Briefcase className="h-3 w-3" /> {careerPath.salaryRange}
                         </span>
+                        <span className="text-[10px] text-[--ag-muted] basis-full">{SALARY_DISCLAIMER}</span>
                         <span className="flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 bg-[--ag-surface] border border-[--ag-border] text-[--ag-muted]">
                           ⏱ 6-month roadmap
                         </span>

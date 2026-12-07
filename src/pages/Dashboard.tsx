@@ -4,7 +4,7 @@ import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { useAuth } from "@/components/AuthProvider";
 import { supabase } from "@/integrations/supabase/client";
-import { CAREER_PATHS, CareerPathKey } from "@/data/careerPaths";
+import { CAREER_PATHS, CareerPathKey, SALARY_DISCLAIMER } from "@/data/careerPaths";
 import {
   Briefcase, CheckCircle2, Target, User, ArrowRight,
   MapPin, Building2, ChevronRight, ClipboardCheck, Printer, Map,
@@ -315,6 +315,7 @@ export default function Dashboard() {
                       {goalPath.demandLevel}
                     </span>
                   </div>
+                  <p className="text-[10px] text-[--ag-muted] mt-2 leading-snug">{SALARY_DISCLAIMER}</p>
                 </div>
               )}
             </div>

@@ -1,3 +1,24 @@
+// ── ON salaryRange AND demandLevel ────────────────────────────────────
+//
+// These are INDICATIVE ranges written for orientation. They are not
+// drawn from a salary survey, a job-board dataset or any other measured
+// source, and they should never be presented as if they were.
+//
+// They stay because a student choosing between paths benefits from a
+// rough sense of scale, and removing them entirely would leave that
+// question unanswered. But anywhere a figure is shown, the UI must say
+// it is indicative — see SALARY_DISCLAIMER below. A specific-looking
+// number with no provenance invites exactly one question, and "we made
+// it up" is a bad answer in front of anyone who asks.
+//
+// To make these authoritative, cite a source per path (the India Skills
+// Report and NASSCOM sector reports are the usual references) and record
+// the year, since ranges move.
+
+/** Shown wherever a salary range or demand level appears. */
+export const SALARY_DISCLAIMER =
+  "Indicative ranges for orientation — not drawn from a salary survey.";
+
 export type CareerPathKey =
   | "frontend_dev"
   | "backend_dev"

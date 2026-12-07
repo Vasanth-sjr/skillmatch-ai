@@ -10,18 +10,22 @@
 
 import { useEffect, useState } from "react";
 import { BarChart3, Info, Loader2 } from "lucide-react";
-import { buildCalibrationReport, CalibrationReport } from "@/lib/amsce/outcomeFeedback";
+import {
+  buildCalibrationReport, CalibrationReport,
+  buildVerdictReport, VerdictReport,
+} from "@/lib/amsce/outcomeFeedback";
 import { cn } from "@/lib/utils";
 
 export function CalibrationPanel({ employerId }: { employerId: string | undefined }) {
   const [report, setReport] = useState<CalibrationReport | null>(null);
+  const [verdicts, setVerdicts] = useState<VerdictReport | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!employerId) return;
     setLoading(true);
-    buildCalibrationReport(employerId)
-      .then(setReport)
+    Promise.all([buildCalibrationReport(employerId), buildVerdictReport(employerId)])
+      .then(([c, v]) => { setReport(c); setVerdicts(v); })
       .finally(() => setLoading(false));
   }, [employerId]);
 
@@ -67,6 +71,55 @@ export function CalibrationPanel({ employerId }: { employerId: string | undefine
       )}
 
       <p className="text-[11px] text-[--ag-muted]">{report.note}</p>
+
+      {/* Reviewer verdicts vs the evidence gathered independently.
+          Hiring outcomes are the stronger signal but most employers will
+          have only a handful for months; graded reviews accumulate far
+          sooner and give the same question an earlier answer. */}
+      {verdicts && verdicts.totalReviews > 0 && (
+        <div className="pt-3 border-t border-[--ag-border] space-y-2">
+          <p className="text-[10px] font-extrabold uppercase tracking-wider text-[--ag-muted]">
+            Reviewer verdict vs evidence
+          </p>
+
+          <div className="space-y-1">
+            {verdicts.rows.filter(r => r.reviewCount > 0).map(r => (
+              <div key={r.recommendation} className="flex items-center gap-2">
+                <span className="text-[11px] text-[--ag-text] w-24 shrink-0 capitalize">
+                  {r.recommendation.replace("_", " ")}
+                </span>
+                <span className="text-[10px] text-[--ag-muted] w-14 shrink-0 font-['JetBrains_Mono']">
+                  n={r.reviewCount}
+                </span>
+                <div className="flex-1 h-2 bg-[--ag-border]">
+                  {r.meanConfidence !== null && (
+                    <div
+                      className="h-full bg-[--ag-accent]"
+                      style={{ width: `${Math.round(r.meanConfidence * 100)}%` }}
+                    />
+                  )}
+                </div>
+                <span className="text-[11px] font-['JetBrains_Mono'] text-[--ag-muted] w-10 text-right shrink-0">
+                  {r.meanConfidence === null ? "—" : `${Math.round(r.meanConfidence * 100)}%`}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          {verdicts.interpretable && verdicts.ordersCorrectly !== null && (
+            <p className={cn(
+              "text-xs font-bold",
+              verdicts.ordersCorrectly ? "text-[--ag-success]" : "text-[--ag-warning]",
+            )}>
+              {verdicts.ordersCorrectly
+                ? "Evidence tracks your reviewers' conclusions."
+                : "Evidence does not follow your reviewers' ordering here."}
+            </p>
+          )}
+
+          <p className="text-[11px] text-[--ag-muted]">{verdicts.note}</p>
+        </div>
+      )}
 
       <div className="flex items-start gap-1.5 pt-2 border-t border-[--ag-border]">
         <Info className="h-3 w-3 mt-0.5 shrink-0 text-[--ag-muted]" />

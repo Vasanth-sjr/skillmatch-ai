@@ -138,6 +138,120 @@ export async function buildCalibrationReport(employerId: string): Promise<Calibr
   };
 }
 
+// ── Human verdict vs machine evidence ────────────────────────────────
+//
+// Hiring outcomes are the strongest validation signal, but most
+// employers will have only a handful for a long time — the calibration
+// report above sits at "not interpretable" for months. Recorded reviews
+// arrive far sooner and are GRADED rather than binary, which makes them
+// a usable second check on whether the evidence scores track what people
+// actually concluded.
+//
+// This is still a comparison and not a tuning input. Nothing here feeds
+// back into module weights, for the reasons set out at the top of this
+// file.
+
+export type Recommendation = "strong_hire" | "hire" | "maybe" | "no_hire";
+
+export interface VerdictComparison {
+  recommendation: Recommendation;
+  reviewCount: number;
+  /** Mean AMSCE confidence across the reviewed candidates' skills. */
+  meanConfidence: number | null;
+}
+
+export interface VerdictReport {
+  rows: VerdictComparison[];
+  totalReviews: number;
+  /** True when higher recommendations carry higher mean confidence. */
+  ordersCorrectly: boolean | null;
+  interpretable: boolean;
+  note: string;
+}
+
+const RECOMMENDATION_ORDER: Recommendation[] = ["strong_hire", "hire", "maybe", "no_hire"];
+const MIN_INTERPRETABLE_REVIEWS = 10;
+
+export async function buildVerdictReport(employerId: string): Promise<VerdictReport> {
+  const { data: reviews, error } = await (supabase as any)
+    .from("candidate_reviews")
+    .select("candidate_id, recommendation")
+    .eq("employer_id", employerId);
+
+  if (error) {
+    console.error("Couldn't load reviews for comparison:", error);
+    return emptyVerdictReport("Couldn't load review data.");
+  }
+
+  const candidateIds = Array.from(new Set((reviews ?? []).map((r: any) => r.candidate_id)));
+  if (candidateIds.length === 0) return emptyVerdictReport("No reviews recorded yet.");
+
+  const { data: scores, error: scoreError } = await (supabase as any)
+    .from("skill_confidence_scores")
+    .select("user_id, confidence_score")
+    .in("user_id", candidateIds);
+
+  if (scoreError) console.error("Couldn't load confidence scores:", scoreError);
+
+  // Mean confidence per candidate, then grouped by the verdict they got.
+  const byCandidate: Record<string, number[]> = {};
+  for (const row of scores ?? []) {
+    (byCandidate[row.user_id] ??= []).push(Number(row.confidence_score));
+  }
+  const candidateMean = (id: string): number | null => {
+    const vals = byCandidate[id];
+    if (!vals?.length) return null;
+    return vals.reduce((a, b) => a + b, 0) / vals.length;
+  };
+
+  const rows: VerdictComparison[] = RECOMMENDATION_ORDER.map(rec => {
+    const forRec = (reviews ?? []).filter((r: any) => r.recommendation === rec);
+    const means = forRec
+      .map((r: any) => candidateMean(r.candidate_id))
+      .filter((m: number | null): m is number => m !== null);
+
+    return {
+      recommendation: rec,
+      reviewCount: forRec.length,
+      meanConfidence: means.length
+        ? means.reduce((a: number, b: number) => a + b, 0) / means.length
+        : null,
+    };
+  });
+
+  const measured = rows.filter(r => r.meanConfidence !== null);
+  const totalReviews = (reviews ?? []).length;
+  const interpretable = totalReviews >= MIN_INTERPRETABLE_REVIEWS && measured.length >= 2;
+
+  // Does confidence fall as the verdict worsens? Only meaningful once
+  // at least two verdict groups have scores behind them.
+  let ordersCorrectly: boolean | null = null;
+  if (measured.length >= 2) {
+    ordersCorrectly = measured.every((r, i) =>
+      i === 0 || (measured[i - 1].meanConfidence ?? 0) >= (r.meanConfidence ?? 0));
+  }
+
+  return {
+    rows,
+    totalReviews,
+    ordersCorrectly,
+    interpretable,
+    note: interpretable
+      ? "Compares what your reviewers concluded against the evidence the platform gathered independently."
+      : `Shown for transparency — ${totalReviews} review${totalReviews === 1 ? "" : "s"} is too few to read a pattern into (${MIN_INTERPRETABLE_REVIEWS}+ needed).`,
+  };
+}
+
+function emptyVerdictReport(note: string): VerdictReport {
+  return {
+    rows: RECOMMENDATION_ORDER.map(r => ({ recommendation: r, reviewCount: 0, meanConfidence: null })),
+    totalReviews: 0,
+    ordersCorrectly: null,
+    interpretable: false,
+    note,
+  };
+}
+
 function emptyReport(note: string): CalibrationReport {
   return {
     sampleSize: 0,
