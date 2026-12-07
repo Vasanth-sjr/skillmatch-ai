@@ -1,9 +1,11 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useId, createContext, useContext } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { StudentLayout } from "@/components/dashboard/StudentLayout";
 import { useAuth } from "@/components/AuthProvider";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { PageHeader, Card, ProgressBar } from "@/components/ds/Primitives";
 import {
   BOARDS_10TH, STREAMS_12TH, DEGREES, BRANCHES, UNIVERSITIES,
   TECH_SKILLS_BY_CATEGORY, SPOKEN_LANGUAGES, PROFICIENCY_LEVELS,
@@ -13,7 +15,7 @@ import { CAREER_PATHS, CareerPathKey } from "@/data/careerPaths";
 import {
   User, Link2, GraduationCap, Code2, Languages, FolderOpen,
   Briefcase, Trophy, FileText, Plus, Trash2, ChevronRight, ChevronLeft,
-  Printer, Check, Upload,
+  Printer, Check, Upload, ChevronDown,
 } from "lucide-react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -102,14 +104,55 @@ async function saveDraft(uid: string, d: ResumeData) {
 
 // ─── Tiny UI helpers ──────────────────────────────────────────────────────────
 
+// ── THE WHOLE WIZARD WEARS THESE SIX ─────────────────────────────────
+//
+// Nine steps, a few hundred controls, and every one of them is built
+// from the components below. They are the only thing in this file the
+// restyle touched: no handler, no piece of state and no step changed,
+// which is the point of their existing.
+//
+// They also carry the fix for a defect that ran through all nine steps.
+// `Field` rendered a bare `<label>` with no `htmlFor`, and the controls
+// had no `id`, so not one label in the builder was attached to its
+// input. Clicking a label did nothing and a screen reader announced
+// "edit text, blank" the whole way down. `Field` now mints an id and
+// hands it down; the controls pick it up.
+
+interface FieldBinding {
+  id: string;
+  describedBy?: string;
+}
+
+const FieldContext = createContext<FieldBinding | null>(null);
+
+/** The id and hint minted by the enclosing `Field`, or a fresh one. */
+function useFieldBinding(): FieldBinding {
+  const ctx = useContext(FieldContext);
+  const fallback = useId();
+  return ctx ?? { id: fallback };
+}
+
+const controlClasses =
+  "w-full rounded-input border border-hairline bg-canvas text-body-md text-ink " +
+  "placeholder:text-muted-foreground transition-colors duration-state-change " +
+  "focus:outline-none focus:border-ink focus-visible:ring-2 " +
+  "focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2";
+
 function Field({ label, required, children, hint }: { label: string; required?: boolean; children: React.ReactNode; hint?: string }) {
+  const id = useId();
+  const hintId = `${id}-hint`;
+
   return (
-    <div className="space-y-1">
-      <label className="text-xs font-semibold text-muted-foreground">
-        {label}{required && <span className="text-attention ml-0.5">*</span>}
+    <div className="space-y-1.5 min-w-0">
+      <label htmlFor={id} className="block text-label-md text-ink">
+        {label}
+        {required && <span aria-hidden="true" className="text-attention ml-0.5">*</span>}
+        {required && <span className="sr-only"> (required)</span>}
       </label>
-      {children}
-      {hint && <p className="text-[10px] text-muted-foreground">{hint}</p>}
+      <FieldContext.Provider value={{ id, describedBy: hint ? hintId : undefined }}>
+        {children}
+      </FieldContext.Provider>
+      {hint && <p id={hintId} className="text-body-sm text-muted-foreground">{hint}</p>}
     </div>
   );
 }
@@ -117,29 +160,42 @@ function Field({ label, required, children, hint }: { label: string; required?: 
 function Input({ value, onChange, placeholder, type = "text", className }: {
   value: string; onChange: (v: string) => void; placeholder?: string; type?: string; className?: string;
 }) {
+  const { id, describedBy } = useFieldBinding();
   return (
     <input
+      id={id}
+      aria-describedby={describedBy}
       type={type}
       value={value}
       onChange={e => onChange(e.target.value)}
       placeholder={placeholder}
-      className={cn("w-full bg-canvas border border-hairline text-ink text-sm px-3 py-2 focus:outline-none focus:border-ink placeholder:text-muted-foreground", className)}
+      className={cn(controlClasses, "h-11 px-md", className)}
     />
   );
 }
 
+/** A native select wearing the design system, chevron and all. */
 function Select({ value, onChange, options, placeholder }: {
   value: string; onChange: (v: string) => void; options: string[]; placeholder?: string;
 }) {
+  const { id, describedBy } = useFieldBinding();
   return (
-    <select
-      value={value}
-      onChange={e => onChange(e.target.value)}
-      className="w-full bg-canvas border border-hairline text-ink text-sm px-3 py-2 focus:outline-none focus:border-ink cursor-pointer"
-    >
-      {placeholder && <option value="">{placeholder}</option>}
-      {options.map(o => <option key={o} value={o}>{o}</option>)}
-    </select>
+    <div className="relative min-w-0">
+      <select
+        id={id}
+        aria-describedby={describedBy}
+        value={value}
+        onChange={e => onChange(e.target.value)}
+        className={cn(controlClasses, "h-11 pl-md pr-10 appearance-none cursor-pointer")}
+      >
+        {placeholder && <option value="">{placeholder}</option>}
+        {options.map(o => <option key={o} value={o}>{o}</option>)}
+      </select>
+      <ChevronDown
+        aria-hidden="true"
+        className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"
+      />
+    </div>
   );
 }
 
@@ -148,6 +204,7 @@ function SelectOrCustom({ value, onChange, options, placeholder }: {
 }) {
   const isCustom = value && !options.includes(value);
   const [showCustom, setShowCustom] = useState(isCustom);
+  const { id, describedBy } = useFieldBinding();
 
   const handleSelect = (v: string) => {
     if (v === "__custom__") { setShowCustom(true); onChange(""); }
@@ -155,18 +212,33 @@ function SelectOrCustom({ value, onChange, options, placeholder }: {
   };
 
   return (
-    <div className="space-y-2">
-      <select
-        value={showCustom ? "__custom__" : value}
-        onChange={e => handleSelect(e.target.value)}
-        className="w-full bg-canvas border border-hairline text-ink text-sm px-3 py-2 focus:outline-none focus:border-ink cursor-pointer"
-      >
-        {placeholder && <option value="">{placeholder}</option>}
-        {options.map(o => <option key={o} value={o}>{o}</option>)}
-        <option value="__custom__">✏️ Type custom…</option>
-      </select>
+    <div className="space-y-sm min-w-0">
+      <div className="relative min-w-0">
+        <select
+          id={id}
+          aria-describedby={describedBy}
+          value={showCustom ? "__custom__" : value}
+          onChange={e => handleSelect(e.target.value)}
+          className={cn(controlClasses, "h-11 pl-md pr-10 appearance-none cursor-pointer")}
+        >
+          {placeholder && <option value="">{placeholder}</option>}
+          {options.map(o => <option key={o} value={o}>{o}</option>)}
+          {/* Was "✏️ Type custom…". The design system carries no
+              decorative emoji, and a pencil inside a dropdown is not a
+              control anyone can click. */}
+          <option value="__custom__">Type something else…</option>
+        </select>
+        <ChevronDown
+          aria-hidden="true"
+          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"
+        />
+      </div>
       {showCustom && (
-        <Input value={value} onChange={onChange} placeholder="Type your custom value" />
+        // Outside the binding, so the free-text box mints its own id
+        // rather than colliding with the select's.
+        <FieldContext.Provider value={null}>
+          <Input value={value} onChange={onChange} placeholder="Type your own" />
+        </FieldContext.Provider>
       )}
     </div>
   );
@@ -175,13 +247,16 @@ function SelectOrCustom({ value, onChange, options, placeholder }: {
 function Textarea({ value, onChange, placeholder, rows = 3 }: {
   value: string; onChange: (v: string) => void; placeholder?: string; rows?: number;
 }) {
+  const { id, describedBy } = useFieldBinding();
   return (
     <textarea
+      id={id}
+      aria-describedby={describedBy}
       value={value}
       onChange={e => onChange(e.target.value)}
       placeholder={placeholder}
       rows={rows}
-      className="w-full bg-canvas border border-hairline text-ink text-sm px-3 py-2 focus:outline-none focus:border-ink resize-none placeholder:text-muted-foreground"
+      className={cn(controlClasses, "px-md py-sm resize-y")}
     />
   );
 }
@@ -191,12 +266,22 @@ function ScoreRow({ scoreType, score, onTypeChange, onScoreChange }: {
   onTypeChange: (t: "%" | "CGPA") => void; onScoreChange: (v: string) => void;
 }) {
   return (
-    <div className="flex gap-2">
-      <div className="flex border border-hairline overflow-hidden shrink-0">
+    <div className="flex gap-sm min-w-0">
+      <div
+        role="group"
+        aria-label="Score format"
+        className="flex shrink-0 items-center gap-1 p-1 rounded-full bg-surface-subtle"
+      >
         {(["%", "CGPA"] as const).map(t => (
-          <button key={t} type="button" onClick={() => onTypeChange(t)}
-            className={cn("px-3 py-2 text-xs font-semibold transition-colors",
-              scoreType === t ? "bg-ink text-surface" : "bg-canvas text-muted-foreground hover:bg-surface"
+          <button
+            key={t}
+            type="button"
+            onClick={() => onTypeChange(t)}
+            aria-pressed={scoreType === t}
+            className={cn(
+              "px-3 h-9 rounded-full text-label-md transition-colors duration-state-change",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)]",
+              scoreType === t ? "bg-ink text-surface" : "text-muted-foreground hover:text-ink",
             )}
           >{t}</button>
         ))}
@@ -225,7 +310,7 @@ const STEPS = [
 function Step1({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknown) => void }) {
   return (
     <div className="space-y-4">
-      <h2 className="text-lg font-semibold text-ink">Personal Information</h2>
+      <h2 className="text-title-lg text-ink">Personal Information</h2>
       <div className="grid md:grid-cols-2 gap-4">
         <Field label="Full Name" required>
           <Input value={d.fullName} onChange={v => set("fullName", v)} placeholder="e.g. Priya Sharma" />
@@ -250,7 +335,7 @@ function Step1({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
 function Step2({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknown) => void }) {
   return (
     <div className="space-y-4">
-      <h2 className="text-lg font-semibold text-ink">Links & Profiles</h2>
+      <h2 className="text-title-lg text-ink">Links & Profiles</h2>
       <div className="space-y-4">
         <Field label="LinkedIn Profile URL">
           <Input value={d.linkedin} onChange={v => set("linkedin", v)} placeholder="https://linkedin.com/in/your-name" />
@@ -277,7 +362,7 @@ function Step3({ d, set, profile }: { d: ResumeData; set: (k: keyof ResumeData, 
 
   return (
     <div className="space-y-4">
-      <h2 className="text-lg font-semibold text-ink">Career Objective</h2>
+      <h2 className="text-title-lg text-ink">Career Objective</h2>
       <Field label="Career Goal / Target Role" required>
         <Select
           value={d.careerGoal}
@@ -292,7 +377,7 @@ function Step3({ d, set, profile }: { d: ResumeData; set: (k: keyof ResumeData, 
             <button
               type="button"
               onClick={suggest}
-              className="text-[10px] font-semibold text-portal-text hover:underline"
+              className="text-label-md text-ink underline underline-offset-4 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2"
             >
               ✨ Auto-fill from career goal
             </button>
@@ -316,11 +401,11 @@ function Step4({ d, setEdu }: {
 }) {
   return (
     <div className="space-y-6">
-      <h2 className="text-lg font-semibold text-ink">Education</h2>
+      <h2 className="text-title-lg text-ink">Education</h2>
 
       {/* 10th */}
-      <div className="border border-hairline p-4 space-y-3">
-        <p className="text-xs font-semibold text-portal-text">10th / SSC / Matriculation</p>
+      <div className="rounded-input border border-hairline p-md space-y-md">
+        <p className="text-label-md text-portal-text">10th / SSC / Matriculation</p>
         <div className="grid md:grid-cols-2 gap-3">
           <Field label="School Name" required>
             <Input value={d.edu10.school} onChange={v => setEdu("edu10", "school", v)} placeholder="St. Xavier's High School" />
@@ -343,8 +428,8 @@ function Step4({ d, setEdu }: {
       </div>
 
       {/* 12th */}
-      <div className="border border-hairline p-4 space-y-3">
-        <p className="text-xs font-semibold text-portal-text">12th / HSC / Intermediate / Diploma</p>
+      <div className="rounded-input border border-hairline p-md space-y-md">
+        <p className="text-label-md text-portal-text">12th / HSC / Intermediate / Diploma</p>
         <div className="grid md:grid-cols-2 gap-3">
           <Field label="School / College Name" required>
             <Input value={d.edu12.school} onChange={v => setEdu("edu12", "school", v)} placeholder="Delhi Public School" />
@@ -370,8 +455,8 @@ function Step4({ d, setEdu }: {
       </div>
 
       {/* Degree */}
-      <div className="border border-hairline p-4 space-y-3">
-        <p className="text-xs font-semibold text-portal-text">Undergraduate Degree</p>
+      <div className="rounded-input border border-hairline p-md space-y-md">
+        <p className="text-label-md text-portal-text">Undergraduate Degree</p>
         <div className="grid md:grid-cols-2 gap-3">
           <Field label="College Name" required>
             <Input value={d.eduDeg.college} onChange={v => setEdu("eduDeg", "college", v)} placeholder="PSG College of Technology" />
@@ -414,13 +499,13 @@ function Step5({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-ink">Technical Skills</h2>
-        <span className="text-xs text-muted-foreground font-mono">{d.selectedSkills.length} selected</span>
+        <h2 className="text-title-lg text-ink">Technical Skills</h2>
+        <span className="font-mono text-mono-score tabular-nums text-muted-foreground">{d.selectedSkills.length} selected</span>
       </div>
 
       {Object.entries(TECH_SKILLS_BY_CATEGORY).map(([cat, skills]) => (
         <div key={cat} className="space-y-2">
-          <p className="text-[10px] font-semibold text-muted-foreground">{cat}</p>
+          <p className="text-label-md text-muted-foreground">{cat}</p>
           <div className="flex flex-wrap gap-2">
             {skills.map(skill => {
               const on = d.selectedSkills.includes(skill);
@@ -429,11 +514,14 @@ function Step5({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
                   key={skill}
                   type="button"
                   onClick={() => toggle(skill)}
+                  aria-pressed={on}
                   className={cn(
-                    "px-3 py-1.5 text-xs font-semibold border transition-all flex items-center gap-1.5",
+                    "inline-flex items-center gap-1.5 px-3 h-9 rounded-full text-label-md",
+                    "transition-colors duration-state-change ease-state-change",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2",
                     on
-                      ? "bg-ink text-surface border-ink"
-                      : "bg-canvas border-hairline text-muted-foreground hover:border-hairline hover:text-ink",
+                      ? "bg-ink text-surface"
+                      : "bg-surface border border-hairline text-ink hover:bg-surface-subtle",
                   )}
                 >
                   {on && <Check className="h-3 w-3" />} {skill}
@@ -445,7 +533,7 @@ function Step5({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
       ))}
 
       <div className="space-y-2 pt-2 border-t border-hairline">
-        <p className="text-[10px] font-semibold text-muted-foreground">Additional / Custom Skills</p>
+        <p className="text-label-md text-muted-foreground">Additional / Custom Skills</p>
         <Textarea
           value={d.customSkills}
           onChange={v => set("customSkills", v)}
@@ -467,8 +555,8 @@ function Step6({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
 
   return (
     <div className="space-y-4">
-      <h2 className="text-lg font-semibold text-ink">Languages</h2>
-      <p className="text-xs text-muted-foreground">Languages you can communicate in (spoken / written).</p>
+      <h2 className="text-title-lg text-ink">Languages</h2>
+      <p className="text-body-sm text-muted-foreground">Languages you can communicate in (spoken / written).</p>
 
       <div className="space-y-3">
         {d.languages.map((lang, i) => (
@@ -489,7 +577,7 @@ function Step6({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
       </div>
 
       <button type="button" onClick={add}
-        className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-portal-text border border-hairline hover:bg-portal-tint transition-colors"
+        className="inline-flex items-center gap-2 h-10 px-4 rounded-full border border-hairline bg-surface text-label-md text-ink transition-colors duration-state-change hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2"
       >
         <Plus className="h-3.5 w-3.5" /> Add Language
       </button>
@@ -506,12 +594,12 @@ function Step7({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
 
   return (
     <div className="space-y-5">
-      <h2 className="text-lg font-semibold text-ink">Projects</h2>
+      <h2 className="text-title-lg text-ink">Projects</h2>
 
       {d.projects.map((proj, i) => (
-        <div key={i} className="border border-hairline p-4 space-y-3">
+        <div key={i} className="rounded-input border border-hairline p-md space-y-md">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold text-portal-text">Project {i + 1}</p>
+            <p className="text-label-md text-portal-text">Project {i + 1}</p>
             <button type="button" onClick={() => remove(i)} disabled={d.projects.length <= 1}
               className="text-attention hover:bg-attention-bg p-1 disabled:opacity-30 transition-colors"
             >
@@ -544,7 +632,7 @@ function Step7({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
       ))}
 
       <button type="button" onClick={add}
-        className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-portal-text border border-hairline hover:bg-portal-tint transition-colors"
+        className="inline-flex items-center gap-2 h-10 px-4 rounded-full border border-hairline bg-surface text-label-md text-ink transition-colors duration-state-change hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2"
       >
         <Plus className="h-3.5 w-3.5" /> Add Project
       </button>
@@ -563,20 +651,20 @@ function Step8({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
 
   return (
     <div className="space-y-5">
-      <h2 className="text-lg font-semibold text-ink">Internships & Work Experience</h2>
-      <p className="text-xs text-muted-foreground">Include internships, part-time work, freelance projects, and full-time jobs.</p>
+      <h2 className="text-title-lg text-ink">Internships & Work Experience</h2>
+      <p className="text-body-sm text-muted-foreground">Include internships, part-time work, freelance projects, and full-time jobs.</p>
 
       {d.internships.length === 0 && (
         <div className="py-8 text-center border border-dashed border-hairline text-muted-foreground">
           <Briefcase className="h-6 w-6 mx-auto mb-2 opacity-40" />
-          <p className="text-sm">No internships added yet.</p>
+          <p className="text-body-md">No internships added yet.</p>
         </div>
       )}
 
       {d.internships.map((intern, i) => (
-        <div key={i} className="border border-hairline p-4 space-y-3">
+        <div key={i} className="rounded-input border border-hairline p-md space-y-md">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold text-portal-text">Experience {i + 1}</p>
+            <p className="text-label-md text-portal-text">Experience {i + 1}</p>
             <button type="button" onClick={() => remove(i)} className="text-attention p-1 hover:bg-attention-bg transition-colors">
               <Trash2 className="h-4 w-4" />
             </button>
@@ -611,7 +699,7 @@ function Step8({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
               onChange={e => update(i, "current", e.target.checked)}
               className="accent-portal-text"
             />
-            <label htmlFor={`current-${i}`} className="text-xs text-muted-foreground cursor-pointer">Currently working here</label>
+            <label htmlFor={`current-${i}`} className="text-body-md text-ink cursor-pointer">Currently working here</label>
           </div>
           <Field label="Key Responsibilities / Achievements" hint="Use bullet-style lines — what you built, metrics, impact">
             <Textarea value={intern.description} onChange={v => update(i, "description", v)} placeholder="• Built REST APIs using FastAPI, reduced response time by 30%&#10;• Collaborated with 4-member agile team using Jira" rows={4} />
@@ -620,7 +708,7 @@ function Step8({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
       ))}
 
       <button type="button" onClick={add}
-        className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-portal-text border border-hairline hover:bg-portal-tint transition-colors"
+        className="inline-flex items-center gap-2 h-10 px-4 rounded-full border border-hairline bg-surface text-label-md text-ink transition-colors duration-state-change hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2"
       >
         <Plus className="h-3.5 w-3.5" /> Add Experience
       </button>
@@ -643,22 +731,22 @@ function Step9({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
 
   return (
     <div className="space-y-6">
-      <h2 className="text-lg font-semibold text-ink">Achievements & Certifications</h2>
+      <h2 className="text-title-lg text-ink">Achievements & Certifications</h2>
 
       {/* Achievements */}
       <div className="space-y-4">
-        <p className="text-xs font-semibold text-portal-text">Achievements / Awards / Positions of Responsibility</p>
+        <p className="text-label-md text-portal-text">Achievements / Awards / Positions of Responsibility</p>
 
         {d.achievements.length === 0 && (
           <div className="py-6 text-center border border-dashed border-hairline text-muted-foreground">
-            <p className="text-sm">No achievements added yet.</p>
+            <p className="text-body-md">No achievements added yet.</p>
           </div>
         )}
 
         {d.achievements.map((a, i) => (
-          <div key={i} className="border border-hairline p-4 space-y-3">
+          <div key={i} className="rounded-input border border-hairline p-md space-y-md">
             <div className="flex justify-between">
-              <p className="text-[10px] font-semibold text-muted-foreground">Achievement {i + 1}</p>
+              <p className="text-label-md text-muted-foreground">Achievement {i + 1}</p>
               <button type="button" onClick={() => removeA(i)} className="text-attention p-1 hover:bg-attention-bg transition-colors">
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
@@ -684,7 +772,7 @@ function Step9({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
         ))}
 
         <button type="button" onClick={addA}
-          className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-portal-text border border-hairline hover:bg-portal-tint transition-colors"
+          className="inline-flex items-center gap-2 h-10 px-4 rounded-full border border-hairline bg-surface text-label-md text-ink transition-colors duration-state-change hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2"
         >
           <Plus className="h-3.5 w-3.5" /> Add Achievement
         </button>
@@ -692,18 +780,18 @@ function Step9({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
 
       {/* Certifications */}
       <div className="space-y-4 pt-4 border-t border-hairline">
-        <p className="text-xs font-semibold text-portal-text">Certifications</p>
+        <p className="text-label-md text-portal-text">Certifications</p>
 
         {d.certifications.length === 0 && (
           <div className="py-6 text-center border border-dashed border-hairline text-muted-foreground">
-            <p className="text-sm">No certifications added yet.</p>
+            <p className="text-body-md">No certifications added yet.</p>
           </div>
         )}
 
         {d.certifications.map((c, i) => (
-          <div key={i} className="border border-hairline p-4 space-y-3">
+          <div key={i} className="rounded-input border border-hairline p-md space-y-md">
             <div className="flex justify-between">
-              <p className="text-[10px] font-semibold text-muted-foreground">Certification {i + 1}</p>
+              <p className="text-label-md text-muted-foreground">Certification {i + 1}</p>
               <button type="button" onClick={() => removeC(i)} className="text-attention p-1 hover:bg-attention-bg transition-colors">
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
@@ -726,7 +814,7 @@ function Step9({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
         ))}
 
         <button type="button" onClick={addC}
-          className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-portal-text border border-hairline hover:bg-portal-tint transition-colors"
+          className="inline-flex items-center gap-2 h-10 px-4 rounded-full border border-hairline bg-surface text-label-md text-ink transition-colors duration-state-change hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2"
         >
           <Plus className="h-3.5 w-3.5" /> Add Certification
         </button>
@@ -1026,47 +1114,43 @@ const ResumeBuilder = () => {
 
   return (
     <StudentLayout>
-        <div className="space-y-6" ref={topRef}>
+        <div className="pb-2xl" ref={topRef}>
 
-          {/* Header */}
-          <div className="flex items-start justify-between">
-            <div>
-              <h1 className="text-3xl font-semibold text-ink tracking-tight flex items-center gap-3">
-                <FileText className="h-8 w-8 text-portal-text" />
-                Resume Builder
-              </h1>
-              <p className="text-sm text-muted-foreground mt-1 flex items-center gap-2">
-                Build a professional resume step by step
-                <span className="text-light-gray">·</span>
-                <span className={cn(
-                  "text-xs font-mono",
-                  saveState === "error" ? "text-attention" :
-                  saveState === "saved" ? "text-ink" : "text-muted-foreground",
-                )}>
-                  {saveState === "saving" ? "saving…"
-                    : saveState === "saved" ? "saved to your account"
-                    : saveState === "error" ? "not saved — check your connection"
-                    : "saved to your account"}
-                </span>
-              </p>
-            </div>
-            <div className="flex gap-2">
-              <button
-                onClick={() => setShowPreview(p => !p)}
-                className="flex items-center gap-2 px-4 py-2 text-xs font-semibold border border-hairline text-muted-foreground hover:border-hairline hover:text-ink transition-colors"
-              >
-                {showPreview ? "← Back to Editor" : "Preview Resume"}
-              </button>
-              {showPreview && (
-                <button
-                  onClick={handlePrint}
-                  className="flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-ink text-surface hover:brightness-110 transition-all"
-                >
-                  <Printer className="h-3.5 w-3.5" /> Print / Save PDF
-                </button>
-              )}
-            </div>
-          </div>
+          <PageHeader
+            title="Resume builder"
+            subtitle="Nine short steps. Everything you type is kept on your account as you go."
+            actions={
+              <>
+                <Button variant="outline" size="sm" onClick={() => setShowPreview(p => !p)}>
+                  {showPreview
+                    ? <><ChevronLeft aria-hidden="true" /> Back to editing</>
+                    : <><FileText aria-hidden="true" /> Preview</>}
+                </Button>
+                {showPreview && (
+                  <Button size="sm" onClick={handlePrint}>
+                    <Printer aria-hidden="true" /> Print or save as PDF
+                  </Button>
+                )}
+              </>
+            }
+          />
+
+          {/* The save state is announced rather than just coloured: the
+              only version of this that matters is the failure, and a
+              word that changes from grey to amber is not something
+              anyone is watching for. */}
+          <p
+            role="status"
+            aria-live="polite"
+            className={cn(
+              "-mt-md mb-lg text-body-sm",
+              saveState === "error" ? "text-attention" : "text-muted-foreground",
+            )}
+          >
+            {saveState === "saving" ? "Saving…"
+              : saveState === "error" ? "Not saved — check your connection."
+              : "Saved to your account."}
+          </p>
 
           {/* Someone arriving here with a finished CV should not be typing
               it in again. The import lives on the profile because that is
@@ -1077,15 +1161,19 @@ const ResumeBuilder = () => {
           {!showPreview && !hasSubstantialContent && (
             <Link
               to="/profile"
-              className="flex items-start gap-2 p-3 border border-hairline bg-surface-subtle hover:border-hairline transition-colors"
+              className={cn(
+                "flex items-start gap-sm rounded-card border border-hairline bg-surface-subtle p-md mb-md",
+                "transition-colors duration-state-change hover:border-ink",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2",
+              )}
             >
-              <Upload className="h-4 w-4 text-portal-text shrink-0 mt-0.5" />
+              <Upload aria-hidden="true" className="h-4 w-4 text-portal-text shrink-0 mt-0.5" />
               <span className="min-w-0">
-                <span className="block text-xs font-semibold text-ink">
-                  Already have a resume? Import it instead of retyping →
+                <span className="block text-title-md text-ink">
+                  Already have a resume? Import it instead of retyping
                 </span>
-                <span className="block text-[11px] text-muted-foreground mt-0.5">
-                  Upload your PDF on your profile and this builder fills in from it.
+                <span className="block mt-1 text-body-sm text-muted-foreground">
+                  Upload your PDF on your profile and this builder fills itself in from it.
                 </span>
               </span>
             </Link>
@@ -1099,42 +1187,65 @@ const ResumeBuilder = () => {
             </div>
           ) : (
             /* ── Editor mode ── */
-            <div className="grid lg:grid-cols-[220px_1fr] gap-6">
+            <div className="grid lg:grid-cols-[240px_1fr] gap-md items-start">
 
-              {/* Step nav */}
-              <div className="no-print space-y-1">
-                {STEPS.map(({ id, label, icon: Icon }) => (
-                  <button
-                    key={id}
-                    onClick={() => { setStep(id); topRef.current?.scrollIntoView({ behavior: "smooth" }); }}
-                    className={cn(
-                      "w-full flex items-center gap-3 px-3 py-2.5 text-sm font-semibold transition-all border-l-2",
-                      step === id
-                        ? "text-portal-text border-ink bg-surface"
-                        : "text-muted-foreground border-transparent hover:text-ink hover:border-hairline",
-                    )}
-                  >
-                    <Icon className="h-4 w-4 shrink-0" />
-                    <span className="text-xs">{label}</span>
-                    {step > id && <Check className="h-3 w-3 ml-auto text-ink" />}
-                  </button>
-                ))}
-              </div>
+              {/* Step nav. A horizontal strip on a phone, where a
+                  nine-row column would push the form itself off the
+                  first screen entirely. */}
+              <nav
+                aria-label="Resume sections"
+                className={cn(
+                  "no-print min-w-0",
+                  "flex lg:flex-col gap-sm lg:gap-1",
+                  "overflow-x-auto lg:overflow-visible pb-1 lg:pb-0",
+                  "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+                )}
+              >
+                {STEPS.map(({ id, label, icon: Icon }) => {
+                  const done = step > id;
+                  const current = step === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-current={current ? "step" : undefined}
+                      onClick={() => { setStep(id); topRef.current?.scrollIntoView({ behavior: "smooth" }); }}
+                      className={cn(
+                        "shrink-0 lg:w-full flex items-center gap-2 px-3 h-10 rounded-full",
+                        "text-label-md whitespace-nowrap",
+                        "transition-colors duration-state-change ease-state-change",
+                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2",
+                        current
+                          ? "bg-ink text-surface"
+                          : "bg-surface border border-hairline text-ink hover:bg-surface-subtle",
+                      )}
+                    >
+                      <Icon aria-hidden="true" className="h-4 w-4 shrink-0" />
+                      <span className="truncate">{label}</span>
+                      {done && (
+                        <>
+                          <Check aria-hidden="true" className="h-3.5 w-3.5 ml-auto shrink-0" />
+                          <span className="sr-only">(filled in)</span>
+                        </>
+                      )}
+                    </button>
+                  );
+                })}
+              </nav>
 
               {/* Step content */}
-              <div className="bg-surface border border-hairline p-6">
-                {/* Progress bar */}
-                <div className="mb-6">
-                  <div className="flex justify-between text-[10px] text-muted-foreground mb-1.5">
-                    <span className="font-semibold">Step {step} of {STEPS.length}</span>
-                    <span>{Math.round((step / STEPS.length) * 100)}% complete</span>
+              <Card className="min-w-0">
+                <div className="mb-lg">
+                  <div className="flex justify-between gap-sm text-body-sm text-muted-foreground mb-1.5">
+                    <span className="text-ink">Step {step} of {STEPS.length}</span>
+                    <span className="font-mono tabular-nums">
+                      {Math.round((step / STEPS.length) * 100)}%
+                    </span>
                   </div>
-                  <div className="h-1.5 bg-canvas border border-hairline overflow-hidden">
-                    <div
-                      className="h-full bg-ink transition-all duration-500"
-                      style={{ width: `${(step / STEPS.length) * 100}%` }}
-                    />
-                  </div>
+                  <ProgressBar
+                    value={(step / STEPS.length) * 100}
+                    label={`Step ${step} of ${STEPS.length}`}
+                  />
                 </div>
 
                 {/* Step content */}
@@ -1149,32 +1260,22 @@ const ResumeBuilder = () => {
                 {step === 9 && <Step9 d={data} set={set} />}
 
                 {/* Nav buttons */}
-                <div className="flex justify-between mt-8 pt-6 border-t border-hairline">
-                  <button
-                    onClick={goPrev}
-                    disabled={step === 1}
-                    className="flex items-center gap-2 px-4 py-2 text-xs font-semibold border border-hairline text-muted-foreground hover:text-ink transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-                  >
-                    <ChevronLeft className="h-4 w-4" /> Previous
-                  </button>
+                <div className="flex flex-wrap justify-between gap-sm mt-xl pt-lg border-t border-hairline">
+                  <Button variant="outline" onClick={goPrev} disabled={step === 1}>
+                    <ChevronLeft aria-hidden="true" /> Back
+                  </Button>
 
                   {step < STEPS.length ? (
-                    <button
-                      onClick={goNext}
-                      className="flex items-center gap-2 px-6 py-2 text-xs font-semibold bg-ink text-surface hover:brightness-110 transition-all"
-                    >
-                      Next <ChevronRight className="h-4 w-4" />
-                    </button>
+                    <Button onClick={goNext}>
+                      Next <ChevronRight aria-hidden="true" />
+                    </Button>
                   ) : (
-                    <button
-                      onClick={() => setShowPreview(true)}
-                      className="flex items-center gap-2 px-6 py-2 text-xs font-semibold bg-ink text-white hover:brightness-110 transition-all"
-                    >
-                      <FileText className="h-4 w-4" /> Preview Resume
-                    </button>
+                    <Button onClick={() => setShowPreview(true)}>
+                      <FileText aria-hidden="true" /> Preview resume
+                    </Button>
                   )}
                 </div>
-              </div>
+              </Card>
             </div>
           )}
         </div>
