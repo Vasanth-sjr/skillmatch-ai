@@ -186,9 +186,9 @@ export default function JobSeekerOnboarding() {
                     <p className="text-xs text-muted-foreground mt-1 leading-snug">{path.tagline}</p>
                     <div className="mt-2 flex items-center gap-1">
                       <span className={`text-xs font-semibold px-1.5 py-0.5 ${
-                        path.demandLevel === "Explosive" ? "bg-green-100 text-green-700" :
-                        path.demandLevel === "Very High" ? "bg-blue-100 text-blue-700" :
-                        "bg-gray-100 text-gray-600"
+                        path.demandLevel === "Explosive" ? "bg-ink text-surface" :
+                        path.demandLevel === "Very High" ? "bg-portal-tint text-ink" :
+                        "bg-surface-subtle text-muted-foreground"
                       }`}>
                         {path.demandLevel}
                       </span>

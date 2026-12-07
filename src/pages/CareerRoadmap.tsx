@@ -7,6 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { CAREER_PATHS, CareerPathKey, SALARY_DISCLAIMER } from "@/data/careerPaths";
 import { CAREER_ROADMAPS } from "@/data/careerRoadmaps";
 import { cn } from "@/lib/utils";
+import { Tag, ProgressBar } from "@/components/ds/Primitives";
 import { CheckCircle2, Circle, Lock, Zap, TrendingUp, Briefcase, Building2, ChevronRight, RotateCcw } from "lucide-react";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -34,25 +35,32 @@ function isLearnedSkill(
   });
 }
 
-function getLevelLabel(pct: number): { title: string; sub: string; color: string } {
-  if (pct < 15) return { title: "Novice", sub: "Just getting started", color: "#6B7280" };
-  if (pct < 35) return { title: "Explorer", sub: "Building your base", color: "#F59E0B" };
-  if (pct < 55) return { title: "Learner", sub: "Good momentum", color: "#3B82F6" };
-  if (pct < 72) return { title: "Practitioner", sub: "Halfway there", color: "#8B5CF6" };
-  if (pct < 88) return { title: "Advanced", sub: "Almost job-ready", color: "#10B981" };
-  return { title: "Expert", sub: "You're job-ready!", color: "#0E7490" };
+// Six levels, named. They used to be six colours as well — gray, amber,
+// blue, violet, emerald, cyan — none of which are in the palette, and
+// none of which told the student anything the title did not.
+function getLevelLabel(pct: number): { title: string; sub: string } {
+  if (pct < 15) return { title: "Novice", sub: "Just getting started" };
+  if (pct < 35) return { title: "Explorer", sub: "Building your base" };
+  if (pct < 55) return { title: "Learner", sub: "Good momentum" };
+  if (pct < 72) return { title: "Practitioner", sub: "Halfway there" };
+  if (pct < 88) return { title: "Advanced", sub: "Almost there" };
+  return { title: "Expert", sub: "Job-ready on this path" };
 }
 
+// Difficulty is an ordered scale, so it reads as one: a tonal climb from
+// surface through the portal tint to ink. The old styles were dark-theme
+// panels (`bg-emerald-950/60`) that render as near-black on white, in
+// three colours that do not appear anywhere else in the product.
 const DIFFICULTY_STYLES = {
-  Beginner:     { bg: "bg-emerald-950/60", border: "border-emerald-500/40", badge: "bg-emerald-500/20 text-emerald-400 border-emerald-500/40", icon: "🌱" },
-  Intermediate: { bg: "bg-amber-950/60",   border: "border-amber-500/40",   badge: "bg-amber-500/20 text-amber-400 border-amber-500/40",   icon: "⚡" },
-  Advanced:     { bg: "bg-purple-950/60",  border: "border-purple-500/40",  badge: "bg-purple-500/20 text-purple-400 border-purple-500/40", icon: "🔥" },
+  Beginner:     { bg: "bg-surface",       border: "border-hairline", badge: "bg-surface-subtle text-muted-foreground", icon: "🌱" },
+  Intermediate: { bg: "bg-surface",       border: "border-hairline", badge: "bg-portal-tint text-ink",                 icon: "⚡" },
+  Advanced:     { bg: "bg-surface",       border: "border-hairline", badge: "bg-ink text-surface",                     icon: "🔥" },
 };
 
 const JOB_LEVEL_STYLES = {
-  Entry:  { accent: "#10B981", label: "Entry Level",  ring: "border-emerald-500/50" },
-  Mid:    { accent: "#0E7490", label: "Mid Level",    ring: "border-hairline" },
-  Senior: { accent: "#8B5CF6", label: "Senior Level", ring: "border-purple-500/50" },
+  Entry:  { label: "Entry level",  ring: "border-hairline" },
+  Mid:    { label: "Mid level",    ring: "border-hairline" },
+  Senior: { label: "Senior level", ring: "border-ink" },
 };
 
 // ─── SVG Readiness Ring ───────────────────────────────────────────────────────
@@ -71,33 +79,30 @@ function ReadinessRing({ pct, level }: { pct: number; level: ReturnType<typeof g
             <feMerge><feMergeNode in="coloredBlur" /><feMergeNode in="SourceGraphic" /></feMerge>
           </filter>
         </defs>
-        {/* Track */}
-        <circle cx="76" cy="76" r={R} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="9" />
-        {/* Progress arc */}
+        {/* The track was rgba(255,255,255,0.06) — invisible against a
+            white page, so the ring had no context for its arc. */}
+        <circle cx="76" cy="76" r={R} fill="none" stroke="#E6E6E6" strokeWidth="9" />
+        {/* Progress arc, in the portal's accent. */}
         <circle
           cx="76" cy="76" r={R}
           fill="none"
-          stroke={level.color}
+          stroke="var(--portal-accent)"
           strokeWidth="9"
           strokeDasharray={`${dash} ${C}`}
           strokeLinecap="round"
           transform="rotate(-90 76 76)"
-          filter="url(#glow)"
           style={{ transition: "stroke-dasharray 1.2s cubic-bezier(0.4,0,0.2,1)" }}
         />
-        {/* Center text */}
-        <text x="76" y="70" textAnchor="middle" fill={level.color} fontSize="26" fontWeight="800" fontFamily="JetBrains Mono, monospace">
+        <text x="76" y="72" textAnchor="middle" fill="#000000" fontSize="26" fontWeight="600" fontFamily="JetBrains Mono, monospace">
           {pct}
         </text>
-        <text x="76" y="84" textAnchor="middle" fill={level.color} fontSize="9" fontFamily="JetBrains Mono, monospace" opacity="0.8">
-          % READY
+        <text x="76" y="88" textAnchor="middle" fill="#646464" fontSize="9" fontFamily="JetBrains Mono, monospace">
+          % ready
         </text>
       </svg>
       <div className="mt-1 text-center">
-        <p className="font-semibold text-sm" style={{ color: level.color }}>
-          {level.title}
-        </p>
-        <p className="text-xs text-muted-foreground">{level.sub}</p>
+        <p className="text-title-md text-ink">{level.title}</p>
+        <p className="text-body-sm text-muted-foreground">{level.sub}</p>
       </div>
     </div>
   );
@@ -123,35 +128,31 @@ function PhaseTracker({ phases, completions, activePhase }: {
               <div
                 className={cn(
                   "w-10 h-10 rounded-full flex items-center justify-center border-2 transition-all relative",
-                  done && "border-emerald-500 bg-emerald-500/20",
-                  active && !done && "border-ink bg-surface-subtle",
+                  done && "border-ink bg-ink",
+                  active && !done && "border-ink bg-portal-tint",
                   locked && "border-hairline bg-surface"
                 )}
-                style={active && !done ? { boxShadow: "0 0 16px rgba(14,116,144,0.5)" } : undefined}
               >
-                {active && !done && (
-                  <span className="absolute inset-0 rounded-full border-2 border-ink animate-ping opacity-40" />
-                )}
                 {done ? (
-                  <CheckCircle2 className="h-5 w-5 text-emerald-400" />
+                  <CheckCircle2 aria-hidden="true" className="h-5 w-5 text-surface" />
                 ) : locked ? (
-                  <Lock className="h-4 w-4 text-muted-foreground" />
+                  <Lock aria-hidden="true" className="h-4 w-4 text-muted-foreground" />
                 ) : (
-                  <span className="text-sm font-mono font-semibold text-portal-text">
+                  <span className="font-mono text-mono-score tabular-nums text-ink">
                     {i + 1}
                   </span>
                 )}
               </div>
               <div className="text-center">
                 <p className={cn(
-                  "text-[10px] font-semibold ",
-                  done && "text-emerald-400",
-                  active && !done && "text-portal-text",
+                  "text-label-md",
+                  done && "text-ink",
+                  active && !done && "text-ink",
                   locked && "text-muted-foreground"
                 )}>
-                  {done ? "Done" : active ? "← Here" : "Locked"}
+                  {done ? "Done" : active ? "You are here" : "Ahead"}
                 </p>
-                <p className="text-[10px] text-muted-foreground mt-0.5 max-w-[80px] text-center leading-tight hidden sm:block">
+                <p className="mt-0.5 max-w-[80px] text-center leading-tight text-body-sm text-muted-foreground hidden sm:block">
                   {phase.period}
                 </p>
               </div>
@@ -161,12 +162,7 @@ function PhaseTracker({ phases, completions, activePhase }: {
             {i < phases.length - 1 && (
               <div className="relative w-16 sm:w-24 h-0.5 mx-1 -mt-8">
                 <div className="absolute inset-0 bg-surface-subtle" />
-                {completions[i] >= 70 && (
-                  <div
-                    className="absolute inset-0 bg-emerald-500"
-                    style={{ boxShadow: "0 0 8px rgba(16,185,129,0.6)" }}
-                  />
-                )}
+                {completions[i] >= 70 && <div className="absolute inset-0 bg-ink" />}
               </div>
             )}
           </div>
@@ -189,73 +185,54 @@ function PhaseCard({
   skills: Array<{ name: string; learned: boolean; fromProfile: boolean }>;
   onToggle: (skill: string) => void;
 }) {
-  const borderColor = isLocked
-    ? "border-hairline"
-    : completion >= 70
-    ? "border-emerald-500/30"
-    : isActive
-    ? "border-hairline"
-    : "border-hairline";
-
-  const glowStyle = isActive
-    ? { boxShadow: "0 0 30px rgba(14,116,144,0.12), inset 0 1px 0 rgba(14,116,144,0.08)" }
-    : completion >= 70
-    ? { boxShadow: "0 0 20px rgba(16,185,129,0.08)" }
-    : undefined;
-
+  // Emphasis by weight, not by glow. The old card carried two different
+  // coloured box-shadows, both tuned for a dark background.
   return (
     <div
-      className={cn("relative bg-surface border p-5 transition-all", borderColor)}
-      style={glowStyle}
+      className={cn(
+        "relative overflow-hidden bg-surface rounded-card border p-lg transition-colors duration-state-change",
+        isActive ? "border-ink" : "border-hairline",
+      )}
     >
-      {/* Phase number accent */}
+      {/* Phase accent rail */}
       <div className={cn(
         "absolute top-0 left-0 w-1 h-full",
-        isLocked ? "bg-surface-subtle" : completion >= 70 ? "bg-emerald-500" : "bg-ink"
+        isLocked ? "bg-surface-subtle" : completion >= 70 ? "bg-ink" : "bg-portal",
       )} />
 
-      <div className="pl-3">
-        {/* Header */}
-        <div className="flex items-start justify-between mb-3">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className={cn(
-                "text-xs font-semibold  font-mono",
-                isLocked ? "text-muted-foreground" : completion >= 70 ? "text-emerald-400" : "text-portal-text"
-              )}>
+      <div className="pl-md">
+        <div className="flex items-start justify-between gap-md mb-sm flex-wrap">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 mb-1 flex-wrap">
+              <span className="font-mono text-mono-score tabular-nums text-muted-foreground">
                 Phase {index + 1}
               </span>
-              <span className="text-xs text-muted-foreground">·</span>
-              <span className="text-xs text-muted-foreground">{phase.period}</span>
+              <span className="text-body-sm text-muted-foreground">·</span>
+              <span className="text-body-sm text-muted-foreground">{phase.period}</span>
               {isActive && (
-                <span className="text-[10px] font-semibold px-1.5 py-0.5 bg-surface-subtle text-portal-text border border-hairline">
-                  YOU ARE HERE
+                <span className="px-2.5 py-0.5 rounded-full bg-ink text-label-md text-surface">
+                  You are here
                 </span>
               )}
             </div>
-            <h3 className={cn(
-              "font-semibold text-base",
-              isLocked ? "text-muted-foreground" : "text-ink"
-            )}>
+            <h3 className={cn("text-title-lg", isLocked ? "text-muted-foreground" : "text-ink")}>
               {phase.title}
             </h3>
-            <p className="text-xs text-muted-foreground mt-0.5">{phase.focus}</p>
+            <p className="mt-0.5 text-body-sm text-muted-foreground">{phase.focus}</p>
           </div>
 
-          {/* Phase completion bar */}
-          <div className="text-right shrink-0">
+          <div className="shrink-0 text-right">
             <p className={cn(
-              "text-lg font-mono font-semibold",
-              isLocked ? "text-muted-foreground" : completion >= 70 ? "text-emerald-400" : "text-portal-text"
+              "font-mono text-mono-score tabular-nums",
+              isLocked ? "text-muted-foreground" : "text-ink",
             )}>
               {Math.round(completion)}%
             </p>
-            <div className="w-16 h-1 bg-surface-subtle mt-1">
-              <div
-                className={cn("h-full transition-all duration-700", completion >= 70 ? "bg-emerald-500" : "bg-ink")}
-                style={{ width: `${completion}%` }}
-              />
-            </div>
+            <ProgressBar
+              className="w-16 mt-1"
+              label={`Phase ${index + 1} is ${Math.round(completion)}% complete`}
+              value={completion}
+            />
           </div>
         </div>
 
@@ -266,40 +243,35 @@ function PhaseCard({
               key={name}
               onClick={() => !fromProfile && onToggle(name)}
               title={fromProfile ? "From your profile" : learned ? "Click to unmark" : "Click to mark as learned"}
+              aria-pressed={learned || fromProfile}
               className={cn(
-                "flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium border transition-all",
+                "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-label-md transition-colors duration-state-change",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)]",
                 fromProfile
-                  ? "bg-emerald-950/60 border-emerald-500/50 text-emerald-300 cursor-default"
+                  ? "bg-ink text-surface cursor-default"
                   : learned
-                  ? "bg-surface-subtle border-hairline text-portal-text cursor-pointer hover:bg-surface-subtle"
+                  ? "bg-portal-tint text-ink cursor-pointer"
                   : isLocked
-                  ? "bg-transparent border-hairline text-muted-foreground cursor-not-allowed"
-                  : "bg-transparent border-hairline text-muted-foreground cursor-pointer hover:border-hairline hover:text-ink"
+                  ? "border border-hairline text-muted-foreground cursor-not-allowed"
+                  : "border border-hairline text-muted-foreground cursor-pointer hover:text-ink"
               )}
-              style={learned && !fromProfile ? { boxShadow: "0 0 8px rgba(14,116,144,0.25)" } : undefined}
             >
-              {(learned || fromProfile) && (
-                <CheckCircle2 className={cn("h-3 w-3 shrink-0", fromProfile ? "text-emerald-400" : "text-portal-text")} />
-              )}
-              {!learned && !fromProfile && <Circle className="h-3 w-3 shrink-0 opacity-40" />}
+              {(learned || fromProfile) && <CheckCircle2 aria-hidden="true" className="h-3 w-3 shrink-0" />}
+              {!learned && !fromProfile && <Circle aria-hidden="true" className="h-3 w-3 shrink-0 opacity-40" />}
               {name}
-              {fromProfile && <span className="text-[9px] opacity-60 ml-0.5">profile</span>}
+              {fromProfile && <span className="opacity-70">· profile</span>}
             </button>
           ))}
         </div>
 
         {/* Milestone */}
         <div className={cn(
-          "flex items-start gap-2 px-3 py-2 border text-xs",
-          isLocked
-            ? "border-hairline bg-canvas"
-            : completion >= 70
-            ? "border-emerald-500/20 bg-emerald-950/30"
-            : "border-hairline bg-portal-tint"
+          "flex items-start gap-2 rounded-input px-3 py-2 text-body-sm",
+          isLocked ? "bg-surface-subtle" : completion >= 70 ? "bg-ink text-surface" : "bg-portal-tint",
         )}>
-          <span className="shrink-0 mt-0.5">🎯</span>
-          <p className={cn(isLocked ? "text-muted-foreground" : "text-ink")}>
-            <span className="font-semibold">Milestone: </span>
+          <span aria-hidden="true" className="shrink-0 mt-0.5">🎯</span>
+          <p className={cn(isLocked && "text-muted-foreground", !isLocked && completion < 70 && "text-ink")}>
+            <span className="text-label-md">Milestone: </span>
             {phase.milestone}
           </p>
         </div>
@@ -343,34 +315,32 @@ function ProjectCard({ project }: { project: {
 function JobLevelCard({ level }: { level: { level: "Entry" | "Mid" | "Senior"; titles: string[]; salary: string; experience: string; keySkills: string[] } }) {
   const s = JOB_LEVEL_STYLES[level.level];
   return (
-    <div className={cn("bg-surface border p-5 flex-1 min-w-0 space-y-3", s.ring)}>
+    <div className={cn("bg-surface rounded-card border p-lg flex-1 min-w-0 space-y-sm", s.ring)}>
       <div>
-        <span className="text-[10px] font-semibold" style={{ color: s.accent }}>{s.label}</span>
-        <p className="font-semibold text-ink text-sm mt-1 leading-tight">
+        <span className="text-label-md text-muted-foreground">{s.label}</span>
+        <p className="mt-1 text-title-lg text-ink leading-tight">
           {level.titles[0]}
         </p>
         {level.titles[1] && (
-          <p className="text-xs text-muted-foreground mt-0.5">also: {level.titles.slice(1).join(", ")}</p>
+          <p className="mt-0.5 text-body-sm text-muted-foreground">
+            also: {level.titles.slice(1).join(", ")}
+          </p>
         )}
       </div>
 
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-start justify-between gap-sm">
         <div>
-          <p className="text-[10px] text-muted-foreground font-semibold">Salary</p>
-          <p className="font-mono font-semibold text-sm" style={{ color: s.accent }}>{level.salary}</p>
+          <p className="text-label-md text-muted-foreground">Typical pay</p>
+          <p className="font-mono text-mono-score text-ink">{level.salary}</p>
         </div>
         <div className="text-right">
-          <p className="text-[10px] text-muted-foreground font-semibold">Experience</p>
-          <p className="text-xs text-ink font-semibold">{level.experience}</p>
+          <p className="text-label-md text-muted-foreground">Experience</p>
+          <p className="text-body-md text-ink">{level.experience}</p>
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-1.5 pt-2 border-t border-hairline">
-        {level.keySkills.map((sk) => (
-          <span key={sk} className="text-[10px] px-2 py-0.5 bg-canvas border border-hairline text-muted-foreground">
-            {sk}
-          </span>
-        ))}
+      <div className="flex flex-wrap gap-1.5 pt-sm border-t border-hairline">
+        {level.keySkills.map((sk) => <Tag key={sk}>{sk}</Tag>)}
       </div>
     </div>
   );
@@ -628,11 +598,11 @@ export default function CareerRoadmap() {
                 {/* ── PHASE TIMELINE ───────────────────────────────────────── */}
                 <section>
                   <div className="flex items-center gap-3 mb-5">
-                    <h2 className="font-semibold text-lg text-ink">
-                      Skill Roadmap
+                    <h2 className="text-section-title text-ink">
+                      Skill roadmap
                     </h2>
-                    <div className="flex-1 h-px bg-surface-subtle" />
-                    <span className="text-xs text-muted-foreground font-mono">
+                    <div className="flex-1 h-px bg-hairline" />
+                    <span className="shrink-0 font-mono text-mono-score tabular-nums text-muted-foreground">
                       {phaseData.reduce((a, p) => a + p.skills.filter((s) => s.learned).length, 0)} / {allSkills.length} skills
                     </span>
                   </div>
@@ -640,15 +610,15 @@ export default function CareerRoadmap() {
                   {/* Skill legend */}
                   <div className="flex flex-wrap items-center gap-4 mb-4 text-xs text-muted-foreground">
                     <span className="flex items-center gap-1.5">
-                      <span className="w-3 h-3 bg-emerald-500/20 border border-emerald-500/50 inline-block" />
+                      <span aria-hidden="true" className="w-3 h-3 rounded-full bg-ink inline-block" />
                       From your profile
                     </span>
                     <span className="flex items-center gap-1.5">
-                      <span className="w-3 h-3 bg-surface-subtle border border-hairline inline-block" />
-                      Manually marked
+                      <span aria-hidden="true" className="w-3 h-3 rounded-full bg-portal-tint inline-block" />
+                      You marked it
                     </span>
                     <span className="flex items-center gap-1.5">
-                      <span className="w-3 h-3 bg-transparent border border-hairline inline-block" />
+                      <span aria-hidden="true" className="w-3 h-3 rounded-full border border-hairline inline-block" />
                       Still to learn
                     </span>
                   </div>
