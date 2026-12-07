@@ -11,6 +11,11 @@ whole `signUp` with "Error sending confirmation email". That made it
 impossible to create accounts for teammates or students, while appearing
 to work for whoever set it up, because their own address *is* verified.
 
+A failed send aborts the entire signup: Supabase rolls the user back
+rather than leaving an unconfirmed account behind, so no partial records
+accumulate. Verified by inspecting Authentication -> Users after two
+failed attempts — neither address was present.
+
 **What turning it off changes.** One column: `email_confirmed_at` is set
 at signup instead of after a click. Nothing else. Identity is still the
 `auth.users` UUID, `profiles.id` still references it as both primary and
