@@ -59,22 +59,22 @@ const Login = () => {
                             <SkillMatchLogo size="lg" iconOnly />
                         </div>
                     </div>
-                    <h2 className="text-5xl font-['Syne'] font-extrabold tracking-tight">SkillMatch AI</h2>
+                    <h2 className="text-5xl font-semibold tracking-tight">SkillMatch AI</h2>
                     <p className="text-lg text-[--ag-muted] max-w-md leading-relaxed">
                         Smart, skill-based recruitment powered by AI. Connect the right talent to the right jobs.
                     </p>
                     <div className="flex items-center justify-center gap-8 pt-8">
                         <div className="text-center">
-                            <p className="text-4xl font-['JetBrains_Mono'] font-extrabold text-[--ag-accent]">3,500+</p>
-                            <p className="text-xs font-bold uppercase tracking-wider text-[--ag-muted] mt-1">Candidates Matched</p>
+                            <p className="text-4xl font-mono font-semibold text-[--ag-accent]">3,500+</p>
+                            <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted] mt-1">Candidates Matched</p>
                         </div>
                         <div className="text-center">
-                            <p className="text-4xl font-['JetBrains_Mono'] font-extrabold text-[--ag-accent]">95%</p>
-                            <p className="text-xs font-bold uppercase tracking-wider text-[--ag-muted] mt-1">Hiring Accuracy</p>
+                            <p className="text-4xl font-mono font-semibold text-[--ag-accent]">95%</p>
+                            <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted] mt-1">Hiring Accuracy</p>
                         </div>
                         <div className="text-center">
-                            <p className="text-4xl font-['JetBrains_Mono'] font-extrabold text-[--ag-accent]">150+</p>
-                            <p className="text-xs font-bold uppercase tracking-wider text-[--ag-muted] mt-1">Companies</p>
+                            <p className="text-4xl font-mono font-semibold text-[--ag-accent]">150+</p>
+                            <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted] mt-1">Companies</p>
                         </div>
                     </div>
                 </div>
@@ -88,7 +88,7 @@ const Login = () => {
                     </div>
 
                     <div className="space-y-2">
-                        <h1 className="text-4xl font-['Syne'] font-extrabold text-[--ag-text] tracking-tight">Back to your analysis</h1>
+                        <h1 className="text-4xl font-semibold text-[--ag-text] tracking-tight">Back to your analysis</h1>
                         <p className="text-[--ag-muted]">Sign in to your SkillMatch AI account</p>
                     </div>
 
@@ -131,7 +131,7 @@ const Login = () => {
                         <Button
                             type="submit"
                             variant="hero"
-                            className="w-full h-11 gap-2 rounded-none bg-[--ag-accent] text-[#07080F] font-bold uppercase tracking-widest hover:brightness-110"
+                            className="w-full h-11 gap-2 rounded-none bg-[--ag-accent] text-[#07080F] font-semibold uppercase tracking-widest hover:brightness-110"
                             disabled={loading}
                         >
                             {loading ? "Signing in..." : "Sign In"}

@@ -85,7 +85,7 @@ export function ResumeImportPanel({
     <div className="bg-[--ag-surface] border border-[--ag-border]">
       <button onClick={() => setOpen(o => !o)} className="w-full flex items-center gap-2 p-4 text-left">
         <FileText className="h-4 w-4 text-[--ag-accent]" />
-        <span className="font-['Syne'] font-bold text-[--ag-text] text-sm uppercase tracking-wide flex-1">
+        <span className="font-semibold text-[--ag-text] text-sm uppercase tracking-wide flex-1">
           Import from your resume
         </span>
         <ChevronDown className={cn("h-4 w-4 text-[--ag-muted] transition-transform", open && "rotate-180")} />
@@ -182,7 +182,7 @@ export function ResumeImportPanel({
                     reset();
                   }}
                   disabled={applying || countSelected(plan) === 0}
-                  className="rounded-none bg-[--ag-accent] text-white font-bold uppercase tracking-widest text-xs"
+                  className="rounded-none bg-[--ag-accent] text-white font-semibold uppercase tracking-widest text-xs"
                 >
                   {applying
                     ? <><Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" /> Importing…</>

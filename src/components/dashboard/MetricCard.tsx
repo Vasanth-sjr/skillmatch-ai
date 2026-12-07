@@ -46,10 +46,10 @@ export function MetricCard({
     >
       <div className="flex items-start justify-between">
         <div className="space-y-1.5">
-          <p className="text-xs font-bold uppercase tracking-wider text-[--ag-muted]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">
             {title}
           </p>
-          <p className="text-3xl font-['JetBrains_Mono'] font-extrabold text-[--ag-accent] tracking-tight">{value}</p>
+          <p className="text-3xl font-mono font-semibold text-[--ag-accent] tracking-tight">{value}</p>
           <p className="text-xs text-[--ag-muted]">{note}</p>
         </div>
         <div className={cn("p-3 rounded-none bg-[--ag-accent-dim] text-[--ag-accent]")}>

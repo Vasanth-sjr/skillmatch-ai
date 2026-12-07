@@ -33,7 +33,7 @@ const Landing = () => {
           AI-Powered Skill Matching Platform
         </div>
 
-        <h1 className="font-['Syne'] font-extrabold text-5xl md:text-6xl text-[--ag-text] leading-tight max-w-3xl mb-4">
+        <h1 className="font-semibold text-5xl md:text-6xl text-[--ag-text] leading-tight max-w-3xl mb-4">
           Match Skills.<br />
           <span className="text-[--ag-accent]">Accelerate Careers.</span>
         </h1>
@@ -56,7 +56,7 @@ const Landing = () => {
               </div>
               <ArrowRight className="h-5 w-5 text-[--ag-muted] group-hover:text-[--ag-accent] group-hover:translate-x-1 transition-all" />
             </div>
-            <h2 className="font-['Syne'] font-bold text-xl text-[--ag-text] mb-2">
+            <h2 className="font-semibold text-xl text-[--ag-text] mb-2">
               I'm a Job Seeker
             </h2>
             <p className="text-sm text-[--ag-muted] leading-relaxed">
@@ -79,7 +79,7 @@ const Landing = () => {
               </div>
               <ArrowRight className="h-5 w-5 text-[--ag-muted] group-hover:text-[--ag-accent] group-hover:translate-x-1 transition-all" />
             </div>
-            <h2 className="font-['Syne'] font-bold text-xl text-[--ag-text] mb-2">
+            <h2 className="font-semibold text-xl text-[--ag-text] mb-2">
               I'm Hiring
             </h2>
             <p className="text-sm text-[--ag-muted] leading-relaxed">

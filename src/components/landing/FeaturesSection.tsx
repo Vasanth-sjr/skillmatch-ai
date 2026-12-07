@@ -68,10 +68,10 @@ export function FeaturesSection() {
     <section id="features" className="py-24 bg-[--ag-bg]">
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
-          <span className="inline-flex items-center gap-2 rounded-none bg-[--ag-surface] text-[--ag-muted] px-4 py-2 text-sm font-bold border border-[--ag-border] mb-4">
+          <span className="inline-flex items-center gap-2 rounded-none bg-[--ag-surface] text-[--ag-muted] px-4 py-2 text-sm font-semibold border border-[--ag-border] mb-4">
             WHAT SKILLMATCH SURFACES
           </span>
-          <h2 className="text-4xl md:text-5xl font-['Syne'] font-extrabold text-[--ag-text] tracking-tight mb-4">
+          <h2 className="text-4xl md:text-5xl font-semibold text-[--ag-text] tracking-tight mb-4">
             What SkillMatch surfaces
           </h2>
           <p className="text-lg text-[--ag-muted] max-w-2xl mx-auto">
@@ -94,14 +94,14 @@ export function FeaturesSection() {
               <div className={cn("p-3 inline-flex mb-4 bg-[--ag-accent-dim] text-[--ag-accent]")}>
                 <feature.icon className={cn("h-6 w-6", feature.isHero && "h-8 w-8")} />
               </div>
-              <h3 className={cn("font-bold text-[--ag-text] mb-2", feature.isHero ? "text-2xl font-['Syne']" : "text-lg")}>
+              <h3 className={cn("font-semibold text-[--ag-text] mb-2", feature.isHero ? "text-2xl " : "text-lg")}>
                 {feature.title}
               </h3>
               <p className={cn("text-[--ag-muted]", feature.isHero ? "text-base" : "text-sm")}>
                 {feature.description}
               </p>
               {feature.tech && (
-                <span className="inline-block mt-3 px-2 py-0.5 rounded-none text-[10px] font-bold uppercase tracking-wider bg-[--ag-bg] border border-[--ag-border] text-[--ag-muted]">
+                <span className="inline-block mt-3 px-2 py-0.5 rounded-none text-[10px] font-semibold uppercase tracking-wider bg-[--ag-bg] border border-[--ag-border] text-[--ag-muted]">
                   {feature.tech}
                 </span>
               )}

@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
-import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
+import { StudentLayout } from "@/components/dashboard/StudentLayout";
 import { useAuth } from "@/components/AuthProvider";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
@@ -106,7 +105,7 @@ async function saveDraft(uid: string, d: ResumeData) {
 function Field({ label, required, children, hint }: { label: string; required?: boolean; children: React.ReactNode; hint?: string }) {
   return (
     <div className="space-y-1">
-      <label className="text-xs font-bold uppercase tracking-wider text-[--ag-muted]">
+      <label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">
         {label}{required && <span className="text-[--ag-danger] ml-0.5">*</span>}
       </label>
       {children}
@@ -196,7 +195,7 @@ function ScoreRow({ scoreType, score, onTypeChange, onScoreChange }: {
       <div className="flex border border-[--ag-border] overflow-hidden shrink-0">
         {(["%", "CGPA"] as const).map(t => (
           <button key={t} type="button" onClick={() => onTypeChange(t)}
-            className={cn("px-3 py-2 text-xs font-bold transition-colors",
+            className={cn("px-3 py-2 text-xs font-semibold transition-colors",
               scoreType === t ? "bg-[--ag-accent] text-[#07080F]" : "bg-[--ag-bg] text-[--ag-muted] hover:bg-[--ag-surface]"
             )}
           >{t}</button>
@@ -226,7 +225,7 @@ const STEPS = [
 function Step1({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknown) => void }) {
   return (
     <div className="space-y-4">
-      <h2 className="text-lg font-['Syne'] font-extrabold text-[--ag-text]">Personal Information</h2>
+      <h2 className="text-lg font-semibold text-[--ag-text]">Personal Information</h2>
       <div className="grid md:grid-cols-2 gap-4">
         <Field label="Full Name" required>
           <Input value={d.fullName} onChange={v => set("fullName", v)} placeholder="e.g. Priya Sharma" />
@@ -251,7 +250,7 @@ function Step1({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
 function Step2({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknown) => void }) {
   return (
     <div className="space-y-4">
-      <h2 className="text-lg font-['Syne'] font-extrabold text-[--ag-text]">Links & Profiles</h2>
+      <h2 className="text-lg font-semibold text-[--ag-text]">Links & Profiles</h2>
       <div className="space-y-4">
         <Field label="LinkedIn Profile URL">
           <Input value={d.linkedin} onChange={v => set("linkedin", v)} placeholder="https://linkedin.com/in/your-name" />
@@ -278,7 +277,7 @@ function Step3({ d, set, profile }: { d: ResumeData; set: (k: keyof ResumeData, 
 
   return (
     <div className="space-y-4">
-      <h2 className="text-lg font-['Syne'] font-extrabold text-[--ag-text]">Career Objective</h2>
+      <h2 className="text-lg font-semibold text-[--ag-text]">Career Objective</h2>
       <Field label="Career Goal / Target Role" required>
         <Select
           value={d.careerGoal}
@@ -293,7 +292,7 @@ function Step3({ d, set, profile }: { d: ResumeData; set: (k: keyof ResumeData, 
             <button
               type="button"
               onClick={suggest}
-              className="text-[10px] font-bold uppercase tracking-wider text-[--ag-accent] hover:underline"
+              className="text-[10px] font-semibold uppercase tracking-wider text-[--ag-accent] hover:underline"
             >
               ✨ Auto-fill from career goal
             </button>
@@ -317,11 +316,11 @@ function Step4({ d, setEdu }: {
 }) {
   return (
     <div className="space-y-6">
-      <h2 className="text-lg font-['Syne'] font-extrabold text-[--ag-text]">Education</h2>
+      <h2 className="text-lg font-semibold text-[--ag-text]">Education</h2>
 
       {/* 10th */}
       <div className="rounded-none border border-[--ag-border] p-4 space-y-3">
-        <p className="text-xs font-extrabold uppercase tracking-wider text-[--ag-accent]">10th / SSC / Matriculation</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-accent]">10th / SSC / Matriculation</p>
         <div className="grid md:grid-cols-2 gap-3">
           <Field label="School Name" required>
             <Input value={d.edu10.school} onChange={v => setEdu("edu10", "school", v)} placeholder="St. Xavier's High School" />
@@ -345,7 +344,7 @@ function Step4({ d, setEdu }: {
 
       {/* 12th */}
       <div className="rounded-none border border-[--ag-border] p-4 space-y-3">
-        <p className="text-xs font-extrabold uppercase tracking-wider text-[--ag-accent]">12th / HSC / Intermediate / Diploma</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-accent]">12th / HSC / Intermediate / Diploma</p>
         <div className="grid md:grid-cols-2 gap-3">
           <Field label="School / College Name" required>
             <Input value={d.edu12.school} onChange={v => setEdu("edu12", "school", v)} placeholder="Delhi Public School" />
@@ -372,7 +371,7 @@ function Step4({ d, setEdu }: {
 
       {/* Degree */}
       <div className="rounded-none border border-[--ag-border] p-4 space-y-3">
-        <p className="text-xs font-extrabold uppercase tracking-wider text-[--ag-accent]">Undergraduate Degree</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-accent]">Undergraduate Degree</p>
         <div className="grid md:grid-cols-2 gap-3">
           <Field label="College Name" required>
             <Input value={d.eduDeg.college} onChange={v => setEdu("eduDeg", "college", v)} placeholder="PSG College of Technology" />
@@ -415,13 +414,13 @@ function Step5({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-['Syne'] font-extrabold text-[--ag-text]">Technical Skills</h2>
-        <span className="text-xs text-[--ag-muted] font-['JetBrains_Mono']">{d.selectedSkills.length} selected</span>
+        <h2 className="text-lg font-semibold text-[--ag-text]">Technical Skills</h2>
+        <span className="text-xs text-[--ag-muted] font-mono">{d.selectedSkills.length} selected</span>
       </div>
 
       {Object.entries(TECH_SKILLS_BY_CATEGORY).map(([cat, skills]) => (
         <div key={cat} className="space-y-2">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-[--ag-muted]">{cat}</p>
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-[--ag-muted]">{cat}</p>
           <div className="flex flex-wrap gap-2">
             {skills.map(skill => {
               const on = d.selectedSkills.includes(skill);
@@ -431,7 +430,7 @@ function Step5({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
                   type="button"
                   onClick={() => toggle(skill)}
                   className={cn(
-                    "px-3 py-1.5 text-xs font-bold border transition-all flex items-center gap-1.5",
+                    "px-3 py-1.5 text-xs font-semibold border transition-all flex items-center gap-1.5",
                     on
                       ? "bg-[--ag-accent] text-[#07080F] border-[--ag-accent]"
                       : "bg-[--ag-bg] border-[--ag-border] text-[--ag-muted] hover:border-[--ag-accent]/40 hover:text-[--ag-text]",
@@ -446,7 +445,7 @@ function Step5({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
       ))}
 
       <div className="space-y-2 pt-2 border-t border-[--ag-border]">
-        <p className="text-[10px] font-bold uppercase tracking-wider text-[--ag-muted]">Additional / Custom Skills</p>
+        <p className="text-[10px] font-semibold uppercase tracking-wider text-[--ag-muted]">Additional / Custom Skills</p>
         <Textarea
           value={d.customSkills}
           onChange={v => set("customSkills", v)}
@@ -468,7 +467,7 @@ function Step6({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
 
   return (
     <div className="space-y-4">
-      <h2 className="text-lg font-['Syne'] font-extrabold text-[--ag-text]">Languages</h2>
+      <h2 className="text-lg font-semibold text-[--ag-text]">Languages</h2>
       <p className="text-xs text-[--ag-muted]">Languages you can communicate in (spoken / written).</p>
 
       <div className="space-y-3">
@@ -490,7 +489,7 @@ function Step6({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
       </div>
 
       <button type="button" onClick={add}
-        className="flex items-center gap-2 px-3 py-2 text-xs font-bold uppercase tracking-wider text-[--ag-accent] border border-[--ag-accent]/30 hover:bg-[--ag-accent-dim] transition-colors"
+        className="flex items-center gap-2 px-3 py-2 text-xs font-semibold uppercase tracking-wider text-[--ag-accent] border border-[--ag-accent]/30 hover:bg-[--ag-accent-dim] transition-colors"
       >
         <Plus className="h-3.5 w-3.5" /> Add Language
       </button>
@@ -507,12 +506,12 @@ function Step7({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
 
   return (
     <div className="space-y-5">
-      <h2 className="text-lg font-['Syne'] font-extrabold text-[--ag-text]">Projects</h2>
+      <h2 className="text-lg font-semibold text-[--ag-text]">Projects</h2>
 
       {d.projects.map((proj, i) => (
         <div key={i} className="rounded-none border border-[--ag-border] p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-[--ag-accent]">Project {i + 1}</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-accent]">Project {i + 1}</p>
             <button type="button" onClick={() => remove(i)} disabled={d.projects.length <= 1}
               className="text-[--ag-danger] hover:bg-[--ag-danger]/10 p-1 disabled:opacity-30 transition-colors"
             >
@@ -545,7 +544,7 @@ function Step7({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
       ))}
 
       <button type="button" onClick={add}
-        className="flex items-center gap-2 px-3 py-2 text-xs font-bold uppercase tracking-wider text-[--ag-accent] border border-[--ag-accent]/30 hover:bg-[--ag-accent-dim] transition-colors"
+        className="flex items-center gap-2 px-3 py-2 text-xs font-semibold uppercase tracking-wider text-[--ag-accent] border border-[--ag-accent]/30 hover:bg-[--ag-accent-dim] transition-colors"
       >
         <Plus className="h-3.5 w-3.5" /> Add Project
       </button>
@@ -564,7 +563,7 @@ function Step8({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
 
   return (
     <div className="space-y-5">
-      <h2 className="text-lg font-['Syne'] font-extrabold text-[--ag-text]">Internships & Work Experience</h2>
+      <h2 className="text-lg font-semibold text-[--ag-text]">Internships & Work Experience</h2>
       <p className="text-xs text-[--ag-muted]">Include internships, part-time work, freelance projects, and full-time jobs.</p>
 
       {d.internships.length === 0 && (
@@ -577,7 +576,7 @@ function Step8({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
       {d.internships.map((intern, i) => (
         <div key={i} className="rounded-none border border-[--ag-border] p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-[--ag-accent]">Experience {i + 1}</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-accent]">Experience {i + 1}</p>
             <button type="button" onClick={() => remove(i)} className="text-[--ag-danger] p-1 hover:bg-[--ag-danger]/10 transition-colors">
               <Trash2 className="h-4 w-4" />
             </button>
@@ -621,7 +620,7 @@ function Step8({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
       ))}
 
       <button type="button" onClick={add}
-        className="flex items-center gap-2 px-3 py-2 text-xs font-bold uppercase tracking-wider text-[--ag-accent] border border-[--ag-accent]/30 hover:bg-[--ag-accent-dim] transition-colors"
+        className="flex items-center gap-2 px-3 py-2 text-xs font-semibold uppercase tracking-wider text-[--ag-accent] border border-[--ag-accent]/30 hover:bg-[--ag-accent-dim] transition-colors"
       >
         <Plus className="h-3.5 w-3.5" /> Add Experience
       </button>
@@ -644,11 +643,11 @@ function Step9({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
 
   return (
     <div className="space-y-6">
-      <h2 className="text-lg font-['Syne'] font-extrabold text-[--ag-text]">Achievements & Certifications</h2>
+      <h2 className="text-lg font-semibold text-[--ag-text]">Achievements & Certifications</h2>
 
       {/* Achievements */}
       <div className="space-y-4">
-        <p className="text-xs font-extrabold uppercase tracking-wider text-[--ag-accent]">Achievements / Awards / Positions of Responsibility</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-accent]">Achievements / Awards / Positions of Responsibility</p>
 
         {d.achievements.length === 0 && (
           <div className="py-6 text-center border border-dashed border-[--ag-border] text-[--ag-muted]">
@@ -659,7 +658,7 @@ function Step9({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
         {d.achievements.map((a, i) => (
           <div key={i} className="rounded-none border border-[--ag-border] p-4 space-y-3">
             <div className="flex justify-between">
-              <p className="text-[10px] font-bold text-[--ag-muted] uppercase tracking-wider">Achievement {i + 1}</p>
+              <p className="text-[10px] font-semibold text-[--ag-muted] uppercase tracking-wider">Achievement {i + 1}</p>
               <button type="button" onClick={() => removeA(i)} className="text-[--ag-danger] p-1 hover:bg-[--ag-danger]/10 transition-colors">
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
@@ -685,7 +684,7 @@ function Step9({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
         ))}
 
         <button type="button" onClick={addA}
-          className="flex items-center gap-2 px-3 py-2 text-xs font-bold uppercase tracking-wider text-[--ag-accent] border border-[--ag-accent]/30 hover:bg-[--ag-accent-dim] transition-colors"
+          className="flex items-center gap-2 px-3 py-2 text-xs font-semibold uppercase tracking-wider text-[--ag-accent] border border-[--ag-accent]/30 hover:bg-[--ag-accent-dim] transition-colors"
         >
           <Plus className="h-3.5 w-3.5" /> Add Achievement
         </button>
@@ -693,7 +692,7 @@ function Step9({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
 
       {/* Certifications */}
       <div className="space-y-4 pt-4 border-t border-[--ag-border]">
-        <p className="text-xs font-extrabold uppercase tracking-wider text-[--ag-accent]">Certifications</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-accent]">Certifications</p>
 
         {d.certifications.length === 0 && (
           <div className="py-6 text-center border border-dashed border-[--ag-border] text-[--ag-muted]">
@@ -704,7 +703,7 @@ function Step9({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
         {d.certifications.map((c, i) => (
           <div key={i} className="rounded-none border border-[--ag-border] p-4 space-y-3">
             <div className="flex justify-between">
-              <p className="text-[10px] font-bold text-[--ag-muted] uppercase tracking-wider">Certification {i + 1}</p>
+              <p className="text-[10px] font-semibold text-[--ag-muted] uppercase tracking-wider">Certification {i + 1}</p>
               <button type="button" onClick={() => removeC(i)} className="text-[--ag-danger] p-1 hover:bg-[--ag-danger]/10 transition-colors">
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
@@ -727,7 +726,7 @@ function Step9({ d, set }: { d: ResumeData; set: (k: keyof ResumeData, v: unknow
         ))}
 
         <button type="button" onClick={addC}
-          className="flex items-center gap-2 px-3 py-2 text-xs font-bold uppercase tracking-wider text-[--ag-accent] border border-[--ag-accent]/30 hover:bg-[--ag-accent-dim] transition-colors"
+          className="flex items-center gap-2 px-3 py-2 text-xs font-semibold uppercase tracking-wider text-[--ag-accent] border border-[--ag-accent]/30 hover:bg-[--ag-accent-dim] transition-colors"
         >
           <Plus className="h-3.5 w-3.5" /> Add Certification
         </button>
@@ -750,7 +749,7 @@ function ResumePreview({ d }: { d: ResumeData }) {
       <div className="border-b-2 border-gray-900 pb-3 mb-4">
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1">
-            <h1 className="text-2xl font-extrabold tracking-tight text-gray-900">{d.fullName || "Your Name"}</h1>
+            <h1 className="text-2xl font-semibold tracking-tight text-gray-900">{d.fullName || "Your Name"}</h1>
             {d.careerGoal && <p className="text-sm font-semibold text-gray-600 mt-0.5">{d.careerGoal}</p>}
             <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-2 text-xs text-gray-600">
               {d.email   && <span>{d.email}</span>}
@@ -772,23 +771,23 @@ function ResumePreview({ d }: { d: ResumeData }) {
       {/* Objective */}
       {d.objective && (
         <section className="mb-4">
-          <h2 className="text-xs font-extrabold uppercase tracking-widest text-gray-700 border-b border-gray-300 pb-0.5 mb-2">Career Objective</h2>
+          <h2 className="text-xs font-semibold uppercase tracking-widest text-gray-700 border-b border-gray-300 pb-0.5 mb-2">Career Objective</h2>
           <p className="text-xs text-gray-700 leading-relaxed">{d.objective}</p>
         </section>
       )}
 
       {/* Education */}
       <section className="mb-4">
-        <h2 className="text-xs font-extrabold uppercase tracking-widest text-gray-700 border-b border-gray-300 pb-0.5 mb-2">Education</h2>
+        <h2 className="text-xs font-semibold uppercase tracking-widest text-gray-700 border-b border-gray-300 pb-0.5 mb-2">Education</h2>
         {d.eduDeg.college && (
           <div className="mb-2">
             <div className="flex justify-between items-start">
               <div>
-                <p className="font-bold text-gray-900">{d.eduDeg.degree}{d.eduDeg.branch ? ` — ${d.eduDeg.branch}` : ""}</p>
+                <p className="font-semibold text-gray-900">{d.eduDeg.degree}{d.eduDeg.branch ? ` — ${d.eduDeg.branch}` : ""}</p>
                 <p className="text-xs text-gray-600">{d.eduDeg.college}{d.eduDeg.university ? `, ${d.eduDeg.university}` : ""}</p>
               </div>
               <div className="text-right shrink-0 ml-4">
-                {d.eduDeg.score && <p className="font-bold text-xs">{d.eduDeg.score} {d.eduDeg.scoreType}</p>}
+                {d.eduDeg.score && <p className="font-semibold text-xs">{d.eduDeg.score} {d.eduDeg.scoreType}</p>}
                 {d.eduDeg.startYear && <p className="text-xs text-gray-500">{d.eduDeg.startYear} – {d.eduDeg.endYear || "Present"}</p>}
               </div>
             </div>
@@ -798,11 +797,11 @@ function ResumePreview({ d }: { d: ResumeData }) {
           <div className="mb-2">
             <div className="flex justify-between items-start">
               <div>
-                <p className="font-bold text-gray-900">{d.edu12.stream || "12th / HSC"}</p>
+                <p className="font-semibold text-gray-900">{d.edu12.stream || "12th / HSC"}</p>
                 <p className="text-xs text-gray-600">{d.edu12.school}{d.edu12.board ? `, ${d.edu12.board}` : ""}</p>
               </div>
               <div className="text-right shrink-0 ml-4">
-                {d.edu12.score && <p className="font-bold text-xs">{d.edu12.score} {d.edu12.scoreType}</p>}
+                {d.edu12.score && <p className="font-semibold text-xs">{d.edu12.score} {d.edu12.scoreType}</p>}
                 {d.edu12.year  && <p className="text-xs text-gray-500">{d.edu12.year}</p>}
               </div>
             </div>
@@ -812,11 +811,11 @@ function ResumePreview({ d }: { d: ResumeData }) {
           <div>
             <div className="flex justify-between items-start">
               <div>
-                <p className="font-bold text-gray-900">10th / SSC</p>
+                <p className="font-semibold text-gray-900">10th / SSC</p>
                 <p className="text-xs text-gray-600">{d.edu10.school}{d.edu10.board ? `, ${d.edu10.board}` : ""}</p>
               </div>
               <div className="text-right shrink-0 ml-4">
-                {d.edu10.score && <p className="font-bold text-xs">{d.edu10.score} {d.edu10.scoreType}</p>}
+                {d.edu10.score && <p className="font-semibold text-xs">{d.edu10.score} {d.edu10.scoreType}</p>}
                 {d.edu10.year  && <p className="text-xs text-gray-500">{d.edu10.year}</p>}
               </div>
             </div>
@@ -827,7 +826,7 @@ function ResumePreview({ d }: { d: ResumeData }) {
       {/* Skills */}
       {allSkills.length > 0 && (
         <section className="mb-4">
-          <h2 className="text-xs font-extrabold uppercase tracking-widest text-gray-700 border-b border-gray-300 pb-0.5 mb-2">Technical Skills</h2>
+          <h2 className="text-xs font-semibold uppercase tracking-widest text-gray-700 border-b border-gray-300 pb-0.5 mb-2">Technical Skills</h2>
           <p className="text-xs text-gray-700">{allSkills.join(" · ")}</p>
         </section>
       )}
@@ -835,11 +834,11 @@ function ResumePreview({ d }: { d: ResumeData }) {
       {/* Projects */}
       {d.projects.some(p => p.name) && (
         <section className="mb-4">
-          <h2 className="text-xs font-extrabold uppercase tracking-widest text-gray-700 border-b border-gray-300 pb-0.5 mb-2">Projects</h2>
+          <h2 className="text-xs font-semibold uppercase tracking-widest text-gray-700 border-b border-gray-300 pb-0.5 mb-2">Projects</h2>
           {d.projects.filter(p => p.name).map((proj, i) => (
             <div key={i} className="mb-3">
               <div className="flex justify-between items-start">
-                <p className="font-bold text-gray-900">{proj.name}
+                <p className="font-semibold text-gray-900">{proj.name}
                   {proj.github && <a href={proj.github} className="ml-2 text-blue-600 font-normal text-[10px]">GitHub ↗</a>}
                   {proj.live && <a href={proj.live} className="ml-2 text-blue-600 font-normal text-[10px]">Live ↗</a>}
                 </p>
@@ -855,12 +854,12 @@ function ResumePreview({ d }: { d: ResumeData }) {
       {/* Internships */}
       {d.internships.some(i => i.company) && (
         <section className="mb-4">
-          <h2 className="text-xs font-extrabold uppercase tracking-widest text-gray-700 border-b border-gray-300 pb-0.5 mb-2">Work Experience & Internships</h2>
+          <h2 className="text-xs font-semibold uppercase tracking-widest text-gray-700 border-b border-gray-300 pb-0.5 mb-2">Work Experience & Internships</h2>
           {d.internships.filter(i => i.company).map((intern, i) => (
             <div key={i} className="mb-3">
               <div className="flex justify-between items-start">
                 <div>
-                  <p className="font-bold text-gray-900">{intern.role}</p>
+                  <p className="font-semibold text-gray-900">{intern.role}</p>
                   <p className="text-xs text-gray-600">{intern.company}</p>
                 </div>
                 <p className="text-xs text-gray-500 shrink-0 ml-4">
@@ -883,11 +882,11 @@ function ResumePreview({ d }: { d: ResumeData }) {
       {/* Achievements */}
       {d.achievements.some(a => a.title) && (
         <section className="mb-4">
-          <h2 className="text-xs font-extrabold uppercase tracking-widest text-gray-700 border-b border-gray-300 pb-0.5 mb-2">Achievements & Awards</h2>
+          <h2 className="text-xs font-semibold uppercase tracking-widest text-gray-700 border-b border-gray-300 pb-0.5 mb-2">Achievements & Awards</h2>
           {d.achievements.filter(a => a.title).map((a, i) => (
             <div key={i} className="flex justify-between mb-1.5">
               <div>
-                <span className="font-bold text-gray-900 text-xs">{a.title}</span>
+                <span className="font-semibold text-gray-900 text-xs">{a.title}</span>
                 {a.issuer && <span className="text-gray-500 text-xs"> — {a.issuer}</span>}
                 {a.description && <span className="text-gray-600 text-[10px] block">{a.description}</span>}
               </div>
@@ -900,11 +899,11 @@ function ResumePreview({ d }: { d: ResumeData }) {
       {/* Certifications */}
       {d.certifications.some(c => c.name) && (
         <section className="mb-4">
-          <h2 className="text-xs font-extrabold uppercase tracking-widest text-gray-700 border-b border-gray-300 pb-0.5 mb-2">Certifications</h2>
+          <h2 className="text-xs font-semibold uppercase tracking-widest text-gray-700 border-b border-gray-300 pb-0.5 mb-2">Certifications</h2>
           {d.certifications.filter(c => c.name).map((c, i) => (
             <div key={i} className="flex justify-between mb-1.5">
               <div>
-                <span className="font-bold text-gray-900 text-xs">{c.name}</span>
+                <span className="font-semibold text-gray-900 text-xs">{c.name}</span>
                 {c.issuer && <span className="text-gray-500 text-xs"> — {c.issuer}</span>}
                 {c.credentialUrl && <a href={c.credentialUrl} className="text-blue-600 text-[10px] block">View Credential ↗</a>}
               </div>
@@ -917,7 +916,7 @@ function ResumePreview({ d }: { d: ResumeData }) {
       {/* Languages */}
       {d.languages.some(l => l.language) && (
         <section>
-          <h2 className="text-xs font-extrabold uppercase tracking-widest text-gray-700 border-b border-gray-300 pb-0.5 mb-2">Languages</h2>
+          <h2 className="text-xs font-semibold uppercase tracking-widest text-gray-700 border-b border-gray-300 pb-0.5 mb-2">Languages</h2>
           <p className="text-xs text-gray-700">
             {d.languages.filter(l => l.language).map(l => `${l.language} (${l.proficiency})`).join(" · ")}
           </p>
@@ -1026,16 +1025,13 @@ const ResumeBuilder = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[--ag-bg]">
-      <DashboardSidebar />
-      <div className="pl-64 min-h-screen transition-all duration-300">
-        <DashboardHeader />
-        <main className="p-6 space-y-6" ref={topRef}>
+    <StudentLayout>
+        <div className="space-y-6" ref={topRef}>
 
           {/* Header */}
           <div className="flex items-start justify-between">
             <div>
-              <h1 className="text-3xl font-['Syne'] font-extrabold text-[--ag-text] tracking-tight flex items-center gap-3">
+              <h1 className="text-3xl font-semibold text-[--ag-text] tracking-tight flex items-center gap-3">
                 <FileText className="h-8 w-8 text-[--ag-accent]" />
                 Resume Builder
               </h1>
@@ -1043,7 +1039,7 @@ const ResumeBuilder = () => {
                 Build a professional resume step by step
                 <span className="text-[--ag-border]">·</span>
                 <span className={cn(
-                  "text-xs font-['JetBrains_Mono']",
+                  "text-xs font-mono",
                   saveState === "error" ? "text-[--ag-danger]" :
                   saveState === "saved" ? "text-[--ag-success]" : "text-[--ag-muted]",
                 )}>
@@ -1057,14 +1053,14 @@ const ResumeBuilder = () => {
             <div className="flex gap-2">
               <button
                 onClick={() => setShowPreview(p => !p)}
-                className="flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-wider border border-[--ag-border] text-[--ag-muted] hover:border-[--ag-accent]/40 hover:text-[--ag-text] transition-colors"
+                className="flex items-center gap-2 px-4 py-2 text-xs font-semibold uppercase tracking-wider border border-[--ag-border] text-[--ag-muted] hover:border-[--ag-accent]/40 hover:text-[--ag-text] transition-colors"
               >
                 {showPreview ? "← Back to Editor" : "Preview Resume"}
               </button>
               {showPreview && (
                 <button
                   onClick={handlePrint}
-                  className="flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-wider bg-[--ag-accent] text-[#07080F] hover:brightness-110 transition-all"
+                  className="flex items-center gap-2 px-4 py-2 text-xs font-semibold uppercase tracking-wider bg-[--ag-accent] text-[#07080F] hover:brightness-110 transition-all"
                 >
                   <Printer className="h-3.5 w-3.5" /> Print / Save PDF
                 </button>
@@ -1085,7 +1081,7 @@ const ResumeBuilder = () => {
             >
               <Upload className="h-4 w-4 text-[--ag-accent] shrink-0 mt-0.5" />
               <span className="min-w-0">
-                <span className="block text-xs font-bold text-[--ag-text]">
+                <span className="block text-xs font-semibold text-[--ag-text]">
                   Already have a resume? Import it instead of retyping →
                 </span>
                 <span className="block text-[11px] text-[--ag-muted] mt-0.5">
@@ -1112,7 +1108,7 @@ const ResumeBuilder = () => {
                     key={id}
                     onClick={() => { setStep(id); topRef.current?.scrollIntoView({ behavior: "smooth" }); }}
                     className={cn(
-                      "w-full flex items-center gap-3 px-3 py-2.5 text-sm font-bold transition-all border-l-2",
+                      "w-full flex items-center gap-3 px-3 py-2.5 text-sm font-semibold transition-all border-l-2",
                       step === id
                         ? "text-[--ag-accent] border-[--ag-accent] bg-[--ag-surface]"
                         : "text-[--ag-muted] border-transparent hover:text-[--ag-text] hover:border-[--ag-border]",
@@ -1130,7 +1126,7 @@ const ResumeBuilder = () => {
                 {/* Progress bar */}
                 <div className="mb-6">
                   <div className="flex justify-between text-[10px] text-[--ag-muted] mb-1.5">
-                    <span className="font-bold uppercase tracking-wider">Step {step} of {STEPS.length}</span>
+                    <span className="font-semibold uppercase tracking-wider">Step {step} of {STEPS.length}</span>
                     <span>{Math.round((step / STEPS.length) * 100)}% complete</span>
                   </div>
                   <div className="h-1.5 bg-[--ag-bg] border border-[--ag-border] overflow-hidden">
@@ -1157,7 +1153,7 @@ const ResumeBuilder = () => {
                   <button
                     onClick={goPrev}
                     disabled={step === 1}
-                    className="flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-wider border border-[--ag-border] text-[--ag-muted] hover:text-[--ag-text] transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                    className="flex items-center gap-2 px-4 py-2 text-xs font-semibold uppercase tracking-wider border border-[--ag-border] text-[--ag-muted] hover:text-[--ag-text] transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                   >
                     <ChevronLeft className="h-4 w-4" /> Previous
                   </button>
@@ -1165,14 +1161,14 @@ const ResumeBuilder = () => {
                   {step < STEPS.length ? (
                     <button
                       onClick={goNext}
-                      className="flex items-center gap-2 px-6 py-2 text-xs font-bold uppercase tracking-wider bg-[--ag-accent] text-[#07080F] hover:brightness-110 transition-all"
+                      className="flex items-center gap-2 px-6 py-2 text-xs font-semibold uppercase tracking-wider bg-[--ag-accent] text-[#07080F] hover:brightness-110 transition-all"
                     >
                       Next <ChevronRight className="h-4 w-4" />
                     </button>
                   ) : (
                     <button
                       onClick={() => setShowPreview(true)}
-                      className="flex items-center gap-2 px-6 py-2 text-xs font-bold uppercase tracking-wider bg-[--ag-success] text-white hover:brightness-110 transition-all"
+                      className="flex items-center gap-2 px-6 py-2 text-xs font-semibold uppercase tracking-wider bg-[--ag-success] text-white hover:brightness-110 transition-all"
                     >
                       <FileText className="h-4 w-4" /> Preview Resume
                     </button>
@@ -1181,9 +1177,8 @@ const ResumeBuilder = () => {
               </div>
             </div>
           )}
-        </main>
-      </div>
-    </div>
+        </div>
+  </StudentLayout>
   );
 };
 

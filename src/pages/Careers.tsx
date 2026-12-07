@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
-import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
+import { StudentLayout } from "@/components/dashboard/StudentLayout";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/components/AuthProvider";
 import { useToast } from "@/hooks/use-toast";
@@ -161,10 +160,10 @@ export default function Careers() {
                 <Building2 className="h-4 w-4 text-[--ag-accent]" />
               </div>
               <div>
-                <h3 className="font-['Syne'] font-bold text-[--ag-text] group-hover:text-[--ag-accent] transition-colors">
+                <h3 className="font-semibold text-[--ag-text] group-hover:text-[--ag-accent] transition-colors">
                   {job.title}
                 </h3>
-                <p className="text-xs text-[--ag-muted] font-['JetBrains_Mono']">{companyName}</p>
+                <p className="text-xs text-[--ag-muted] font-mono">{companyName}</p>
               </div>
             </div>
 
@@ -173,12 +172,12 @@ export default function Careers() {
               <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{job.job_type}</span>
               {job.work_mode && <span className="font-medium">{job.work_mode}</span>}
               {job.experience_level && <span className="font-medium">{job.experience_level}</span>}
-              {job.salary_range && <span className="font-['JetBrains_Mono'] text-[--ag-text] font-bold">{job.salary_range}</span>}
+              {job.salary_range && <span className="font-mono text-[--ag-text] font-semibold">{job.salary_range}</span>}
               <span className="text-[--ag-border]">{relativeDate(job.created_at)}</span>
             </div>
 
             {domain && (
-              <span className="text-xs font-bold text-[--ag-accent] mr-2">{domain.emoji} {domain.label}</span>
+              <span className="text-xs font-semibold text-[--ag-accent] mr-2">{domain.emoji} {domain.label}</span>
             )}
 
             {job.required_skills?.length > 0 && (
@@ -187,7 +186,7 @@ export default function Careers() {
                   const matches = userSkills.some(us => us.toLowerCase() === s.toLowerCase());
                   return (
                     <span key={s}
-                      className={cn("text-xs px-2 py-0.5 font-bold uppercase tracking-wider border",
+                      className={cn("text-xs px-2 py-0.5 font-semibold uppercase tracking-wider border",
                         matches ? "border-[--ag-success]/40 bg-[--ag-success]/10 text-[--ag-success]" : "border-[--ag-border] bg-[--ag-bg] text-[--ag-muted]"
                       )}>
                       {s}
@@ -204,17 +203,17 @@ export default function Careers() {
 
           <div className="flex flex-col items-end gap-3 shrink-0">
             {pct > 0 && (
-              <span className={cn("px-2.5 py-1 border text-xs font-['JetBrains_Mono'] font-extrabold", matchColor(pct))}>
+              <span className={cn("px-2.5 py-1 border text-xs font-mono font-semibold", matchColor(pct))}>
                 {pct}% match
               </span>
             )}
             {hasApplied ? (
-              <div className="flex items-center gap-1.5 text-[--ag-success] text-xs font-bold">
+              <div className="flex items-center gap-1.5 text-[--ag-success] text-xs font-semibold">
                 <CheckCircle className="h-4 w-4" /> Applied
               </div>
             ) : (
               <Button size="sm" onClick={() => openApplyModal(job)}
-                className="rounded-none bg-[--ag-accent] text-white font-bold uppercase tracking-wider text-xs hover:brightness-110">
+                className="rounded-none bg-[--ag-accent] text-white font-semibold uppercase tracking-wider text-xs hover:brightness-110">
                 Apply
               </Button>
             )}
@@ -225,7 +224,7 @@ export default function Careers() {
   };
 
   return (
-    <div className="min-h-screen bg-[--ag-bg]">
+    <>
 
       {/* Apply modal */}
       {applyTarget && (
@@ -235,8 +234,8 @@ export default function Careers() {
             {/* Modal header */}
             <div className="flex items-start justify-between p-5 border-b border-[--ag-border]">
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-[--ag-muted] mb-1">Applying to</p>
-                <h2 className="font-['Syne'] font-bold text-[--ag-text] text-lg">{applyTarget.job.title}</h2>
+                <p className="text-xs font-semibold uppercase tracking-widest text-[--ag-muted] mb-1">Applying to</p>
+                <h2 className="font-semibold text-[--ag-text] text-lg">{applyTarget.job.title}</h2>
                 <p className="text-sm text-[--ag-muted]">{applyTarget.companyName}</p>
               </div>
               <button onClick={() => setApplyTarget(null)} className="text-[--ag-muted] hover:text-[--ag-text] transition-colors p-1">
@@ -248,12 +247,12 @@ export default function Careers() {
               {/* Match score */}
               {applyTarget.matchPct > 0 && (
                 <div className="flex items-center gap-3 p-3 bg-[--ag-bg] border border-[--ag-border]">
-                  <span className={cn("text-sm font-['JetBrains_Mono'] font-extrabold px-2 py-0.5 border", matchColor(applyTarget.matchPct))}>
+                  <span className={cn("text-sm font-mono font-semibold px-2 py-0.5 border", matchColor(applyTarget.matchPct))}>
                     {applyTarget.matchPct}% match
                   </span>
                   {matchedUserSkills.length > 0 && (
                     <p className="text-xs text-[--ag-muted]">
-                      You have: <span className="font-bold text-[--ag-text]">{matchedUserSkills.join(", ")}</span>
+                      You have: <span className="font-semibold text-[--ag-text]">{matchedUserSkills.join(", ")}</span>
                     </p>
                   )}
                 </div>
@@ -261,7 +260,7 @@ export default function Careers() {
 
               {/* Cover note */}
               <div className="space-y-2">
-                <label className="text-xs font-bold uppercase tracking-wider text-[--ag-muted]">
+                <label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">
                   Cover Note <span className="normal-case font-normal text-[--ag-muted]/60">(optional)</span>
                 </label>
                 <textarea
@@ -272,7 +271,7 @@ export default function Careers() {
                   maxLength={500}
                   className="w-full rounded-none border border-[--ag-border] bg-[--ag-bg] px-3 py-2 text-sm text-[--ag-text] focus:outline-none focus:border-[--ag-accent] resize-none"
                 />
-                <p className="text-xs text-[--ag-muted] text-right font-['JetBrains_Mono']">{coverNote.length}/500</p>
+                <p className="text-xs text-[--ag-muted] text-right font-mono">{coverNote.length}/500</p>
               </div>
 
               {/* Profile summary reminder */}
@@ -284,11 +283,11 @@ export default function Careers() {
             {/* Actions */}
             <div className="flex gap-3 p-5 pt-0">
               <Button onClick={submitApply} disabled={applying}
-                className="flex-1 rounded-none bg-[--ag-accent] text-white font-bold uppercase tracking-widest text-xs hover:brightness-110 disabled:opacity-60 flex items-center justify-center gap-2">
+                className="flex-1 rounded-none bg-[--ag-accent] text-white font-semibold uppercase tracking-widest text-xs hover:brightness-110 disabled:opacity-60 flex items-center justify-center gap-2">
                 {applying ? "Sending…" : <><Send className="h-3.5 w-3.5" /> Send Application</>}
               </Button>
               <Button variant="outline" onClick={() => setApplyTarget(null)}
-                className="rounded-none border-[--ag-border] text-[--ag-muted] hover:text-[--ag-text] text-xs font-bold uppercase tracking-widest">
+                className="rounded-none border-[--ag-border] text-[--ag-muted] hover:text-[--ag-text] text-xs font-semibold uppercase tracking-widest">
                 Cancel
               </Button>
             </div>
@@ -296,19 +295,17 @@ export default function Careers() {
         </div>
       )}
 
-      <DashboardSidebar />
-      <div className="pl-64 min-h-screen">
-        <DashboardHeader />
-        <main className="p-6 space-y-6">
+      <StudentLayout>
+        <div className="space-y-6">
           {/* Header */}
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div>
-              <h1 className="text-3xl font-['Syne'] font-extrabold text-[--ag-text] tracking-tight">
+              <h1 className="text-3xl font-semibold text-[--ag-text] tracking-tight">
                 Career Opportunities
               </h1>
               <p className="text-[--ag-muted] mt-1 text-sm">
                 {goalPath
-                  ? <>Showing jobs matched to your path: <span className="font-bold text-[--ag-text]">{goalPath.emoji} {goalPath.label}</span></>
+                  ? <>Showing jobs matched to your path: <span className="font-semibold text-[--ag-text]">{goalPath.emoji} {goalPath.label}</span></>
                   : "Browse all open positions"}
               </p>
             </div>
@@ -334,7 +331,7 @@ export default function Careers() {
           ) : filtered.length === 0 ? (
             <div className="text-center py-20 border border-dashed border-[--ag-border]">
               <Briefcase className="h-10 w-10 text-[--ag-border] mx-auto mb-3" />
-              <p className="font-bold text-[--ag-muted]">No jobs posted yet</p>
+              <p className="font-semibold text-[--ag-muted]">No jobs posted yet</p>
               <p className="text-xs text-[--ag-muted] mt-1">Check back soon — employers are posting new roles.</p>
             </div>
           ) : (
@@ -343,7 +340,7 @@ export default function Careers() {
               {matched.length > 0 && (
                 <div className="space-y-3">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold uppercase tracking-widest text-[--ag-accent]">
+                    <span className="text-xs font-semibold uppercase tracking-widest text-[--ag-accent]">
                       Matched for you
                     </span>
                     <div className="h-px flex-1 bg-[--ag-accent]/20" />
@@ -357,7 +354,7 @@ export default function Careers() {
               {others.length > 0 && (
                 <div className="space-y-3">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold uppercase tracking-widest text-[--ag-muted]">
+                    <span className="text-xs font-semibold uppercase tracking-widest text-[--ag-muted]">
                       {matched.length > 0 ? "Other opportunities" : "All opportunities"}
                     </span>
                     <div className="h-px flex-1 bg-[--ag-border]" />
@@ -368,8 +365,8 @@ export default function Careers() {
               )}
             </div>
           )}
-        </main>
-      </div>
-    </div>
+        </div>
+      </StudentLayout>
+    </>
   );
 }

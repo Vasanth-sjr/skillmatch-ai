@@ -34,7 +34,7 @@ export function VerificationPrompts({
     <div className="space-y-4">
       {conflicts.length > 0 && (
         <div className="rounded-none bg-[--ag-surface] border border-[--ag-warning]/40 p-4">
-          <p className="text-xs font-extrabold uppercase tracking-wider text-[--ag-warning] mb-1 flex items-center gap-2">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-warning] mb-1 flex items-center gap-2">
             <AlertTriangle className="h-3.5 w-3.5" /> Sources Disagree
           </p>
           <p className="text-[11px] text-[--ag-muted] mb-3">
@@ -51,7 +51,7 @@ export function VerificationPrompts({
 
       {thin.length > 0 && (
         <div className="rounded-none bg-[--ag-surface] border border-[--ag-danger]/30 p-4">
-          <p className="text-xs font-extrabold uppercase tracking-wider text-[--ag-danger] mb-1 flex items-center gap-2">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-danger] mb-1 flex items-center gap-2">
             <ShieldAlert className="h-3.5 w-3.5" /> Strengthen These Claims
           </p>
           <p className="text-[11px] text-[--ag-muted] mb-3">
@@ -85,8 +85,8 @@ function TriggerRow({
       borderColor: tone === "warning" ? "var(--ag-warning)" : "var(--ag-danger)",
     }}>
       <div className="flex items-baseline justify-between gap-2">
-        <p className="text-xs font-bold text-[--ag-text]">{trigger.skill}</p>
-        <span className="text-[10px] font-['JetBrains_Mono'] text-[--ag-muted] shrink-0">
+        <p className="text-xs font-semibold text-[--ag-text]">{trigger.skill}</p>
+        <span className="text-[10px] font-mono text-[--ag-muted] shrink-0">
           rated {trigger.selfRating}
         </span>
       </div>
@@ -104,13 +104,13 @@ function TriggerRow({
           <Link
             to={best.href}
             onClick={() => onAct(trigger.skill, best.module)}
-            className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-[--ag-accent] hover:underline"
+            className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[--ag-accent] hover:underline"
           >
             {best.label} <ArrowRight className="h-3 w-3" />
           </Link>
           <p className="text-[11px] text-[--ag-muted]">{best.detail}</p>
           <p className={cn(
-            "text-[10px] font-['JetBrains_Mono'] mt-0.5",
+            "text-[10px] font-mono mt-0.5",
             best.projectedGain >= 0.15 ? "text-[--ag-success]" : "text-[--ag-muted]",
           )}>
             projected +{Math.round(best.projectedGain * 100)}% confidence

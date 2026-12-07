@@ -87,10 +87,10 @@ export default function EmployerOnboarding() {
                 <SkillMatchLogo size="md" />
                 <div className="space-y-8">
                     <div>
-                        <p className="text-xs font-bold uppercase tracking-widest text-[--ag-accent] mb-3">
+                        <p className="text-xs font-semibold uppercase tracking-widest text-[--ag-accent] mb-3">
                             HR Portal Setup
                         </p>
-                        <h2 className="text-4xl font-['Syne'] font-extrabold text-[--ag-text] leading-tight">
+                        <h2 className="text-4xl font-semibold text-[--ag-text] leading-tight">
                             Set up your hiring profile.
                         </h2>
                         <p className="mt-3 text-[--ag-muted] leading-relaxed">
@@ -101,7 +101,7 @@ export default function EmployerOnboarding() {
                     <div className="space-y-3">
                         {STEP_TITLES.map((title, i) => (
                             <div key={i} className={`flex items-center gap-3 transition-all ${i === step ? "opacity-100" : i < step ? "opacity-60" : "opacity-30"}`}>
-                                <div className={`h-7 w-7 flex items-center justify-center border-2 text-xs font-bold transition-all ${i < step ? "border-[--ag-accent] bg-[--ag-accent] text-white" : i === step ? "border-[--ag-accent] text-[--ag-accent]" : "border-[--ag-border] text-[--ag-muted]"}`}>
+                                <div className={`h-7 w-7 flex items-center justify-center border-2 text-xs font-semibold transition-all ${i < step ? "border-[--ag-accent] bg-[--ag-accent] text-white" : i === step ? "border-[--ag-accent] text-[--ag-accent]" : "border-[--ag-border] text-[--ag-muted]"}`}>
                                     {i < step ? <CheckCircle className="h-4 w-4" /> : i + 1}
                                 </div>
                                 <span className={`text-sm font-semibold ${i === step ? "text-[--ag-text]" : "text-[--ag-muted]"}`}>
@@ -124,10 +124,10 @@ export default function EmployerOnboarding() {
                     </div>
 
                     <div>
-                        <p className="text-xs font-bold uppercase tracking-widest text-[--ag-accent] mb-1">
+                        <p className="text-xs font-semibold uppercase tracking-widest text-[--ag-accent] mb-1">
                             Step {step + 1} of {STEP_TITLES.length}
                         </p>
-                        <h1 className="text-3xl font-['Syne'] font-extrabold text-[--ag-text]">
+                        <h1 className="text-3xl font-semibold text-[--ag-text]">
                             {STEP_TITLES[step]}
                         </h1>
                     </div>
@@ -246,7 +246,7 @@ export default function EmployerOnboarding() {
                             <Button
                                 onClick={() => setStep(s => s + 1)}
                                 disabled={!canProceed()}
-                                className="gap-2 rounded-none bg-[--ag-accent] text-white font-bold uppercase tracking-widest hover:brightness-110 disabled:opacity-40"
+                                className="gap-2 rounded-none bg-[--ag-accent] text-white font-semibold uppercase tracking-widest hover:brightness-110 disabled:opacity-40"
                             >
                                 Continue <ArrowRight className="h-4 w-4" />
                             </Button>
@@ -254,7 +254,7 @@ export default function EmployerOnboarding() {
                             <Button
                                 onClick={handleFinish}
                                 disabled={saving || !canProceed()}
-                                className="gap-2 rounded-none bg-[--ag-accent] text-white font-bold uppercase tracking-widest hover:brightness-110 disabled:opacity-40"
+                                className="gap-2 rounded-none bg-[--ag-accent] text-white font-semibold uppercase tracking-widest hover:brightness-110 disabled:opacity-40"
                             >
                                 {saving ? "Saving..." : "Complete Setup"} <CheckCircle className="h-4 w-4" />
                             </Button>

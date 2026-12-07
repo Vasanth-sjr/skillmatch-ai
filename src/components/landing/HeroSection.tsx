@@ -21,7 +21,7 @@ export function HeroSection() {
               COMPETENCY GAP ANALYSIS
             </div>
 
-            <h1 className="text-5xl md:text-7xl font-['Syne'] font-extrabold text-[--ag-text] leading-[1.05] tracking-tight">
+            <h1 className="text-5xl md:text-7xl font-semibold text-[--ag-text] leading-[1.05] tracking-tight">
               Smart, Skill-Based{" "}
               <span className="text-[--ag-accent]">Recruitment</span>{" "}
               with AI
@@ -34,7 +34,7 @@ export function HeroSection() {
 
             <div className="flex flex-wrap gap-4">
               <Link to="/dashboard">
-                <Button variant="hero" size="xl" className="gap-2 rounded-none bg-[--ag-accent] text-[#07080F] font-bold uppercase tracking-widest hover:brightness-110">
+                <Button variant="hero" size="xl" className="gap-2 rounded-none bg-[--ag-accent] text-[#07080F] font-semibold uppercase tracking-widest hover:brightness-110">
                   Analyze my profile
                   <ArrowRight className="h-5 w-5" />
                 </Button>
@@ -49,7 +49,7 @@ export function HeroSection() {
               {["Transformers", "Vector DB", "RAG", "LLMs", "vLLM", "ONNX Runtime"].map((tech) => (
                 <span
                   key={tech}
-                  className="px-2.5 py-1 rounded-none text-xs font-bold bg-[--ag-accent-dim] text-[--ag-accent] border border-[--ag-accent]/20"
+                  className="px-2.5 py-1 rounded-none text-xs font-semibold bg-[--ag-accent-dim] text-[--ag-accent] border border-[--ag-accent]/20"
                 >
                   {tech}
                 </span>
@@ -62,14 +62,14 @@ export function HeroSection() {
                 {["JD", "ES", "ML", "SJ"].map((initials) => (
                   <div
                     key={initials}
-                    className="h-10 w-10 rounded-none bg-[--ag-accent] text-[#07080F] flex items-center justify-center text-xs font-bold border-2 border-[--ag-bg]"
+                    className="h-10 w-10 rounded-none bg-[--ag-accent] text-[#07080F] flex items-center justify-center text-xs font-semibold border-2 border-[--ag-bg]"
                   >
                     {initials}
                   </div>
                 ))}
               </div>
               <div>
-                <p className="text-sm font-bold text-[--ag-text]">3,500+ candidates matched</p>
+                <p className="text-sm font-semibold text-[--ag-text]">3,500+ candidates matched</p>
                 <p className="text-xs text-[--ag-muted]">Join thousands of users</p>
               </div>
             </div>
@@ -94,9 +94,9 @@ export function HeroSection() {
                 }}
               >
                 <div className="flex items-center gap-3">
-                  <span className="text-2xl font-['JetBrains_Mono'] font-extrabold text-[--ag-accent]">{card.value}</span>
+                  <span className="text-2xl font-mono font-semibold text-[--ag-accent]">{card.value}</span>
                   <div>
-                    <p className="text-sm font-bold text-[--ag-text]">{card.label}</p>
+                    <p className="text-sm font-semibold text-[--ag-text]">{card.label}</p>
                     <p className="text-xs text-[--ag-muted]">{card.sub}</p>
                   </div>
                 </div>

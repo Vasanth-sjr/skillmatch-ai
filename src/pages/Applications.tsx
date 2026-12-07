@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
-import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
+import { StudentLayout } from "@/components/dashboard/StudentLayout";
 import { useAuth } from "@/components/AuthProvider";
 import { supabase } from "@/integrations/supabase/client";
 import { Briefcase, Building2, MapPin, ChevronRight, Filter } from "lucide-react";
@@ -78,16 +77,13 @@ export default function Applications() {
   }
 
   return (
-    <div className="min-h-screen bg-[--ag-bg]">
-      <DashboardSidebar />
-      <div className="pl-64 min-h-screen">
-        <DashboardHeader />
-        <main className="p-6 max-w-4xl mx-auto space-y-6 pb-12">
+    <StudentLayout>
+        <div className="max-w-4xl mx-auto space-y-6 pb-12">
 
           {/* Header */}
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-[--ag-muted] mb-1">Job Seeker</p>
-            <h1 className="text-3xl font-['Syne'] font-extrabold text-[--ag-text] tracking-tight">My Applications</h1>
+            <p className="text-xs font-semibold uppercase tracking-widest text-[--ag-muted] mb-1">Job Seeker</p>
+            <h1 className="text-3xl font-semibold text-[--ag-text] tracking-tight">My Applications</h1>
           </div>
 
           {/* Status filter tabs */}
@@ -98,7 +94,7 @@ export default function Applications() {
                 key={s}
                 onClick={() => setFilter(s)}
                 className={cn(
-                  "px-3 py-1.5 text-xs font-bold uppercase tracking-wide border transition-all",
+                  "px-3 py-1.5 text-xs font-semibold uppercase tracking-wide border transition-all",
                   filter === s
                     ? "bg-[--ag-accent] text-white border-[--ag-accent]"
                     : "bg-[--ag-surface] text-[--ag-muted] border-[--ag-border] hover:border-[--ag-accent]/40 hover:text-[--ag-text]"
@@ -120,14 +116,14 @@ export default function Applications() {
               <Briefcase className="h-10 w-10 text-[--ag-border] mx-auto mb-4" />
               {filter === "all" ? (
                 <>
-                  <p className="font-bold text-[--ag-muted] mb-3">You haven't applied to any jobs yet</p>
+                  <p className="font-semibold text-[--ag-muted] mb-3">You haven't applied to any jobs yet</p>
                   <button onClick={() => navigate("/careers")}
-                    className="text-sm font-bold text-white bg-[--ag-accent] px-5 py-2.5 hover:brightness-110 transition-all">
+                    className="text-sm font-semibold text-white bg-[--ag-accent] px-5 py-2.5 hover:brightness-110 transition-all">
                     Browse Open Jobs
                   </button>
                 </>
               ) : (
-                <p className="font-bold text-[--ag-muted]">No {filter} applications</p>
+                <p className="font-semibold text-[--ag-muted]">No {filter} applications</p>
               )}
             </div>
           ) : (
@@ -143,9 +139,9 @@ export default function Applications() {
                     )}>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap mb-1">
-                        <h3 className="font-['Syne'] font-bold text-[--ag-text]">{app.job?.title ?? "Unknown Position"}</h3>
+                        <h3 className="font-semibold text-[--ag-text]">{app.job?.title ?? "Unknown Position"}</h3>
                         {!isActive && (
-                          <span className="text-xs font-bold text-[--ag-muted] border border-[--ag-border] px-1.5 py-0.5">Closed</span>
+                          <span className="text-xs font-semibold text-[--ag-muted] border border-[--ag-border] px-1.5 py-0.5">Closed</span>
                         )}
                       </div>
                       <div className="flex items-center gap-3 text-xs text-[--ag-muted] flex-wrap">
@@ -164,7 +160,7 @@ export default function Applications() {
                           <span>{app.job.work_mode}</span>
                         )}
                         {app.job?.salary_range && (
-                          <span className="font-['JetBrains_Mono'] text-[--ag-text]">{app.job.salary_range}</span>
+                          <span className="font-mono text-[--ag-text]">{app.job.salary_range}</span>
                         )}
                       </div>
                       {app.cover_note && (
@@ -172,10 +168,10 @@ export default function Applications() {
                       )}
                     </div>
                     <div className="flex flex-col items-end gap-2 shrink-0">
-                      <span className={cn("text-xs font-bold px-2.5 py-1 border capitalize", STATUS_STYLES[app.status] ?? STATUS_STYLES.applied)}>
+                      <span className={cn("text-xs font-semibold px-2.5 py-1 border capitalize", STATUS_STYLES[app.status] ?? STATUS_STYLES.applied)}>
                         {app.status}
                       </span>
-                      <span className="text-xs font-['JetBrains_Mono'] text-[--ag-muted]">{relativeDate(app.applied_at)}</span>
+                      <span className="text-xs font-mono text-[--ag-muted]">{relativeDate(app.applied_at)}</span>
                     </div>
                   </div>
                 );
@@ -184,12 +180,11 @@ export default function Applications() {
           )}
 
           {!loading && applications.length > 0 && (
-            <p className="text-center text-xs text-[--ag-muted] font-['JetBrains_Mono']">
+            <p className="text-center text-xs text-[--ag-muted] font-mono">
               {filtered.length} of {applications.length} applications
             </p>
           )}
-        </main>
-      </div>
-    </div>
+        </div>
+  </StudentLayout>
   );
 }

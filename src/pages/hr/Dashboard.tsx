@@ -59,10 +59,10 @@ function StatCard({ label, value, icon: Icon, accent, sub }: {
   return (
     <div className={cn("bg-[--ag-surface] border p-5", accent ? "border-[--ag-accent]/40" : "border-[--ag-border]")}>
       <div className="flex items-center justify-between mb-3">
-        <p className="text-xs font-bold uppercase tracking-widest text-[--ag-muted]">{label}</p>
+        <p className="text-xs font-semibold uppercase tracking-widest text-[--ag-muted]">{label}</p>
         <Icon className={cn("h-4 w-4", accent ? "text-[--ag-accent]" : "text-[--ag-muted]")} />
       </div>
-      <p className={cn("text-3xl font-['JetBrains_Mono'] font-extrabold", accent ? "text-[--ag-accent]" : "text-[--ag-text]")}>
+      <p className={cn("text-3xl font-mono font-semibold", accent ? "text-[--ag-accent]" : "text-[--ag-text]")}>
         {value}
       </p>
       {sub && <p className="text-xs text-[--ag-muted] mt-1">{sub}</p>}
@@ -134,19 +134,19 @@ export default function HRDashboard() {
           <div className="absolute top-0 right-0 w-48 h-48 bg-[--ag-accent]/5 rounded-full -translate-y-24 translate-x-24" />
           <div className="relative flex items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-[--ag-muted] mb-1">HR Dashboard</p>
-              <h1 className="text-3xl font-['Syne'] font-extrabold text-[--ag-text] tracking-tight">
+              <p className="text-xs font-semibold uppercase tracking-widest text-[--ag-muted] mb-1">HR Dashboard</p>
+              <h1 className="text-3xl font-semibold text-[--ag-text] tracking-tight">
                 Welcome, {displayName}
               </h1>
               {profile?.company_name && (
                 <div className="inline-flex items-center gap-2 mt-2 px-3 py-1 bg-[--ag-accent-dim] border border-[--ag-accent]/30">
                   <Building2 className="h-3.5 w-3.5 text-[--ag-accent]" />
-                  <span className="text-xs font-bold text-[--ag-accent]">{profile.company_name}</span>
+                  <span className="text-xs font-semibold text-[--ag-accent]">{profile.company_name}</span>
                 </div>
               )}
             </div>
             <button onClick={() => navigate("/hr/jobs")}
-              className="flex items-center gap-2 bg-[--ag-accent] text-white px-4 py-2.5 text-sm font-bold hover:brightness-110 transition-all shrink-0">
+              className="flex items-center gap-2 bg-[--ag-accent] text-white px-4 py-2.5 text-sm font-semibold hover:brightness-110 transition-all shrink-0">
               <Plus className="h-4 w-4" /> Post Job
             </button>
           </div>
@@ -164,7 +164,7 @@ export default function HRDashboard() {
         <div className="grid lg:grid-cols-3 gap-6">
           {/* Hiring pipeline */}
           <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
-            <h2 className="font-['Syne'] font-bold text-[--ag-text] text-sm uppercase tracking-wide mb-5">
+            <h2 className="font-semibold text-[--ag-text] text-sm uppercase tracking-wide mb-5">
               Hiring Pipeline
             </h2>
             {loading ? (
@@ -183,8 +183,8 @@ export default function HRDashboard() {
                   return (
                     <div key={stage}>
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-xs font-bold text-[--ag-text] capitalize">{stage}</span>
-                        <span className="text-xs font-['JetBrains_Mono'] font-bold text-[--ag-muted]">{count}</span>
+                        <span className="text-xs font-semibold text-[--ag-text] capitalize">{stage}</span>
+                        <span className="text-xs font-mono font-semibold text-[--ag-muted]">{count}</span>
                       </div>
                       <div className="h-2 bg-[--ag-bg] border border-[--ag-border]">
                         <div
@@ -202,7 +202,7 @@ export default function HRDashboard() {
                 <div className="pt-3 border-t border-[--ag-border]">
                   <div className="flex items-center justify-between">
                     <span className="text-xs text-[--ag-muted]">Conversion rate</span>
-                    <span className="text-xs font-['JetBrains_Mono'] font-bold text-[--ag-accent]">
+                    <span className="text-xs font-mono font-semibold text-[--ag-accent]">
                       {totalApps > 0 ? Math.round((hired / totalApps) * 100) : 0}%
                     </span>
                   </div>
@@ -214,7 +214,7 @@ export default function HRDashboard() {
           {/* Recent applicants */}
           <div className="lg:col-span-2 bg-[--ag-surface] border border-[--ag-border] p-5">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-['Syne'] font-bold text-[--ag-text] text-sm uppercase tracking-wide">
+              <h2 className="font-semibold text-[--ag-text] text-sm uppercase tracking-wide">
                 Recent Applicants
               </h2>
               <button onClick={() => navigate("/hr/candidates")}
@@ -230,7 +230,7 @@ export default function HRDashboard() {
             ) : allApps.length === 0 ? (
               <div className="text-center py-12 border border-dashed border-[--ag-border]">
                 <Users className="h-8 w-8 text-[--ag-border] mx-auto mb-3" />
-                <p className="text-sm font-bold text-[--ag-muted]">No applicants yet</p>
+                <p className="text-sm font-semibold text-[--ag-muted]">No applicants yet</p>
                 <button onClick={() => navigate("/hr/jobs")}
                   className="mt-3 text-xs text-[--ag-accent] hover:underline">
                   Post a job to start receiving applications →
@@ -245,11 +245,11 @@ export default function HRDashboard() {
                       onClick={() => navigate("/hr/candidates")}
                       className="flex items-center justify-between gap-3 p-3 bg-[--ag-bg] border border-[--ag-border] hover:border-[--ag-accent]/30 transition-colors cursor-pointer">
                       <div className="flex items-center gap-3 flex-1 min-w-0">
-                        <div className="h-8 w-8 bg-[--ag-accent-dim] flex items-center justify-center shrink-0 font-bold text-[--ag-accent] text-sm">
+                        <div className="h-8 w-8 bg-[--ag-accent-dim] flex items-center justify-center shrink-0 font-semibold text-[--ag-accent] text-sm">
                           {app.applicant_name ? app.applicant_name.charAt(0).toUpperCase() : "?"}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="font-bold text-[--ag-text] text-sm truncate">{app.applicant_name ?? "Unknown"}</p>
+                          <p className="font-semibold text-[--ag-text] text-sm truncate">{app.applicant_name ?? "Unknown"}</p>
                           <p className="text-xs text-[--ag-muted] truncate">
                             {app.job_title}
                             {goalPath && <span className="ml-2">{goalPath.emoji} {goalPath.label}</span>}
@@ -257,10 +257,10 @@ export default function HRDashboard() {
                         </div>
                       </div>
                       <div className="flex items-center gap-3 shrink-0">
-                        <span className={cn("text-xs font-bold px-2 py-0.5 border capitalize", STATUS_STYLES[app.status] ?? STATUS_STYLES.applied)}>
+                        <span className={cn("text-xs font-semibold px-2 py-0.5 border capitalize", STATUS_STYLES[app.status] ?? STATUS_STYLES.applied)}>
                           {app.status}
                         </span>
-                        <span className="text-xs text-[--ag-muted] font-['JetBrains_Mono']">{relativeDate(app.applied_at)}</span>
+                        <span className="text-xs text-[--ag-muted] font-mono">{relativeDate(app.applied_at)}</span>
                         <ChevronRight className="h-3.5 w-3.5 text-[--ag-muted]" />
                       </div>
                     </div>
@@ -275,7 +275,7 @@ export default function HRDashboard() {
         {!loading && jobs.filter(j => j.is_active).length > 0 && (
           <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-['Syne'] font-bold text-[--ag-text] text-sm uppercase tracking-wide">
+              <h2 className="font-semibold text-[--ag-text] text-sm uppercase tracking-wide">
                 Active Postings
               </h2>
               <button onClick={() => navigate("/hr/jobs")}
@@ -290,8 +290,8 @@ export default function HRDashboard() {
                   <div key={job.id}
                     onClick={() => navigate(`/hr/candidates?job=${job.id}`)}
                     className="p-4 bg-[--ag-bg] border border-[--ag-border] hover:border-[--ag-accent]/40 transition-colors cursor-pointer">
-                    <p className="font-bold text-[--ag-text] text-sm truncate mb-1">{job.title}</p>
-                    <p className="text-xs text-[--ag-muted] font-['JetBrains_Mono']">
+                    <p className="font-semibold text-[--ag-text] text-sm truncate mb-1">{job.title}</p>
+                    <p className="text-xs text-[--ag-muted] font-mono">
                       {appCount} applicant{appCount !== 1 ? "s" : ""}
                     </p>
                   </div>

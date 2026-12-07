@@ -15,8 +15,8 @@ export function StatsSection() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             {stats.map((stat) => (
               <div key={stat.label} className="text-center">
-                <p className="text-4xl md:text-5xl font-['JetBrains_Mono'] font-extrabold text-[--ag-accent] tracking-tight">{stat.value}</p>
-                <p className="text-xs font-bold uppercase tracking-wider text-[--ag-muted] mt-2">{stat.label}</p>
+                <p className="text-4xl md:text-5xl font-mono font-semibold text-[--ag-accent] tracking-tight">{stat.value}</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted] mt-2">{stat.label}</p>
               </div>
             ))}
           </div>

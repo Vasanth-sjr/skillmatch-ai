@@ -21,7 +21,7 @@ export default function Settings() {
       <div className="space-y-6 max-w-3xl">
 
         <div>
-          <h1 className="text-2xl font-['Syne'] font-extrabold text-[--ag-text] flex items-center gap-2">
+          <h1 className="text-2xl font-semibold text-[--ag-text] flex items-center gap-2">
             <SettingsIcon className="h-6 w-6 text-[--ag-accent]" /> Settings
           </h1>
           <p className="text-sm text-[--ag-muted] mt-0.5">Your account and organisation details</p>
@@ -29,13 +29,13 @@ export default function Settings() {
 
         {/* Account */}
         <section className="bg-[--ag-surface] border border-[--ag-border] p-5 space-y-3">
-          <h2 className="font-['Syne'] font-bold text-[--ag-text] text-sm uppercase tracking-wide flex items-center gap-2">
+          <h2 className="font-semibold text-[--ag-text] text-sm uppercase tracking-wide flex items-center gap-2">
             <User className="h-4 w-4 text-[--ag-accent]" /> Account
           </h2>
           <dl className="space-y-2">
             <div className="flex justify-between gap-4 text-sm">
               <dt className="text-[--ag-muted]">Email</dt>
-              <dd className="text-[--ag-text] font-['JetBrains_Mono'] truncate">{profile?.email ?? user?.email ?? "—"}</dd>
+              <dd className="text-[--ag-text] font-mono truncate">{profile?.email ?? user?.email ?? "—"}</dd>
             </div>
             <div className="flex justify-between gap-4 text-sm">
               <dt className="text-[--ag-muted]">Name</dt>
@@ -50,7 +50,7 @@ export default function Settings() {
 
         {/* Organisation */}
         <section className="bg-[--ag-surface] border border-[--ag-border] p-5 space-y-3">
-          <h2 className="font-['Syne'] font-bold text-[--ag-text] text-sm uppercase tracking-wide flex items-center gap-2">
+          <h2 className="font-semibold text-[--ag-text] text-sm uppercase tracking-wide flex items-center gap-2">
             <Building2 className="h-4 w-4 text-[--ag-accent]" /> Organisation
           </h2>
           <dl className="space-y-2">
@@ -69,7 +69,7 @@ export default function Settings() {
           </dl>
           <Link
             to="/hr/profile"
-            className="inline-flex items-center gap-1 text-xs font-bold text-[--ag-accent] hover:underline pt-1"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[--ag-accent] hover:underline pt-1"
           >
             Edit company details <ChevronRight className="h-3 w-3" />
           </Link>
@@ -87,7 +87,7 @@ export default function Settings() {
           <button
             onClick={async () => { setSigningOut(true); await signOut(); }}
             disabled={signingOut}
-            className="inline-flex items-center gap-2 px-3 py-2 text-xs font-bold uppercase tracking-widest border border-[--ag-border] text-[--ag-muted] hover:border-[--ag-danger]/40 hover:text-[--ag-danger] transition-colors disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold uppercase tracking-widest border border-[--ag-border] text-[--ag-muted] hover:border-[--ag-danger]/40 hover:text-[--ag-danger] transition-colors disabled:opacity-50"
           >
             <LogOut className="h-3.5 w-3.5" /> {signingOut ? "Signing out…" : "Sign out"}
           </button>

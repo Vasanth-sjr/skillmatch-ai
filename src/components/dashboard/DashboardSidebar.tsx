@@ -88,7 +88,7 @@ export function DashboardSidebar() {
               className={cn(
                 "flex items-center gap-3 px-3 py-2.5 rounded-none text-sm transition-all duration-200 relative",
                 isActive
-                  ? "text-[--ag-accent] border-l-2 border-[--ag-accent] pl-3 bg-[--ag-bg] font-bold"
+                  ? "text-[--ag-accent] border-l-2 border-[--ag-accent] pl-3 bg-[--ag-bg] font-semibold"
                   : "text-[--ag-muted] hover:text-[--ag-text] font-medium border-l-2 border-transparent",
                 collapsed && "justify-center px-2"
               )}
@@ -108,7 +108,7 @@ export function DashboardSidebar() {
           <div className="rounded-none bg-[--ag-bg] p-4 mb-3 border-t-2 border-[--ag-accent]">
             <div className="flex items-center gap-2 mb-2">
               <Sparkles className="h-4 w-4 text-[--ag-accent]" />
-              <span className="text-sm font-bold text-[--ag-text]">AI Assistant</span>
+              <span className="text-sm font-semibold text-[--ag-text]">AI Assistant</span>
             </div>
             <p className="text-xs text-[--ag-muted]">
               Get personalized learning recommendations powered by AI.

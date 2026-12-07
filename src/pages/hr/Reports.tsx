@@ -51,10 +51,10 @@ function StatCard({ label, value, icon: Icon, accent }: {
   return (
     <div className={cn("bg-[--ag-surface] border p-5 space-y-3", accent ? "border-[--ag-accent]/40" : "border-[--ag-border]")}>
       <div className="flex items-center justify-between">
-        <p className="text-xs font-bold uppercase tracking-widest text-[--ag-muted]">{label}</p>
+        <p className="text-xs font-semibold uppercase tracking-widest text-[--ag-muted]">{label}</p>
         <Icon className={cn("h-4 w-4", accent ? "text-[--ag-accent]" : "text-[--ag-muted]")} />
       </div>
-      <p className={cn("text-3xl font-['JetBrains_Mono'] font-extrabold", accent ? "text-[--ag-accent]" : "text-[--ag-text]")}>
+      <p className={cn("text-3xl font-mono font-semibold", accent ? "text-[--ag-accent]" : "text-[--ag-text]")}>
         {value}
       </p>
     </div>
@@ -72,7 +72,7 @@ function ScoreBar({ score }: { score: number }) {
         />
       </div>
       <span
-        className="font-['JetBrains_Mono'] font-extrabold text-sm w-8 text-right shrink-0"
+        className="font-mono font-semibold text-sm w-8 text-right shrink-0"
         style={{ color }}
       >
         {score}
@@ -89,7 +89,7 @@ function RankBadge({ rank }: { rank: number }) {
     "bg-[--ag-bg] border-[--ag-border] text-[--ag-muted]";
 
   return (
-    <div className={cn("w-8 h-8 flex items-center justify-center font-['JetBrains_Mono'] font-extrabold text-sm border shrink-0", styles)}>
+    <div className={cn("w-8 h-8 flex items-center justify-center font-mono font-semibold text-sm border shrink-0", styles)}>
       {rank <= 3 ? ["🥇", "🥈", "🥉"][rank - 1] : `#${rank}`}
     </div>
   );
@@ -202,7 +202,7 @@ export default function Reports() {
 
         {/* Header */}
         <div>
-          <h1 className="text-2xl font-['Syne'] font-extrabold text-[--ag-text] flex items-center gap-2">
+          <h1 className="text-2xl font-semibold text-[--ag-text] flex items-center gap-2">
             <BarChart3 className="h-6 w-6 text-[--ag-accent]" /> Reports & Rankings
           </h1>
           <p className="text-[--ag-muted] text-sm mt-0.5">
@@ -223,20 +223,20 @@ export default function Reports() {
         {/* Pipeline bar chart */}
         {!loading && (
           <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
-            <h2 className="font-['Syne'] font-bold text-[--ag-text] text-sm uppercase tracking-wide mb-4 flex items-center gap-2">
+            <h2 className="font-semibold text-[--ag-text] text-sm uppercase tracking-wide mb-4 flex items-center gap-2">
               <TrendingUp className="h-4 w-4 text-[--ag-accent]" /> Hiring Pipeline
             </h2>
             <div className="flex items-end gap-4 h-28">
               {(Object.entries(pipeline) as [string, number][]).map(([stage, count]) => (
                 <div key={stage} className="flex flex-col items-center gap-2 flex-1">
-                  <span className="text-sm font-['JetBrains_Mono'] font-bold text-[--ag-accent]">{count}</span>
+                  <span className="text-sm font-mono font-semibold text-[--ag-accent]">{count}</span>
                   <div className="w-full bg-[--ag-bg] border border-[--ag-border] relative" style={{ height: "60px" }}>
                     <div
                       className="absolute bottom-0 left-0 right-0 bg-[--ag-accent] transition-all duration-700"
                       style={{ height: `${(count / maxPipeline) * 100}%` }}
                     />
                   </div>
-                  <span className="text-[10px] text-[--ag-muted] font-bold uppercase tracking-wider capitalize">{stage}</span>
+                  <span className="text-[10px] text-[--ag-muted] font-semibold uppercase tracking-wider capitalize">{stage}</span>
                 </div>
               ))}
             </div>
@@ -246,7 +246,7 @@ export default function Reports() {
         {/* Candidate Ranking Leaderboard */}
         <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-            <h2 className="font-['Syne'] font-bold text-[--ag-text] text-sm uppercase tracking-wide flex items-center gap-2">
+            <h2 className="font-semibold text-[--ag-text] text-sm uppercase tracking-wide flex items-center gap-2">
               <Trophy className="h-4 w-4 text-amber-400" /> Candidate Fit Score Ranking
             </h2>
 
@@ -283,7 +283,7 @@ export default function Reports() {
           </div>
 
           {/* Score legend */}
-          <div className="flex flex-wrap gap-x-4 gap-y-1 mb-4 text-[10px] text-[--ag-muted] font-bold">
+          <div className="flex flex-wrap gap-x-4 gap-y-1 mb-4 text-[10px] text-[--ag-muted] font-semibold">
             {[["80–100", "#10B981", "Excellent"], ["65–79", "#0E7490", "Strong"], ["50–64", "#3B82F6", "Good"], ["35–49", "#F59E0B", "Fair"], ["0–34", "#EF4444", "Weak"]].map(([range, color, label]) => (
               <span key={label} className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 inline-block rounded-full" style={{ backgroundColor: color as string }} />
@@ -299,13 +299,13 @@ export default function Reports() {
           ) : ranked.length === 0 ? (
             <div className="text-center py-16 border border-dashed border-[--ag-border]">
               <Target className="h-10 w-10 text-[--ag-border] mx-auto mb-3" />
-              <p className="font-bold text-[--ag-muted]">No candidates to rank</p>
+              <p className="font-semibold text-[--ag-muted]">No candidates to rank</p>
               <p className="text-xs text-[--ag-muted] mt-1">Post a job or adjust filters to see rankings.</p>
             </div>
           ) : (
             <>
               {/* Table header */}
-              <div className="hidden sm:grid grid-cols-[32px_1fr_120px_160px_80px_32px] gap-3 px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-[--ag-muted] border-b border-[--ag-border] mb-1">
+              <div className="hidden sm:grid grid-cols-[32px_1fr_120px_160px_80px_32px] gap-3 px-3 py-2 text-[10px] font-semibold uppercase tracking-widest text-[--ag-muted] border-b border-[--ag-border] mb-1">
                 <span>#</span>
                 <span>Candidate</span>
                 <span>Applied For</span>
@@ -334,11 +334,11 @@ export default function Reports() {
                       {/* Candidate */}
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <div className="h-7 w-7 bg-[--ag-accent-dim] flex items-center justify-center shrink-0 text-[--ag-accent] font-bold text-xs">
+                          <div className="h-7 w-7 bg-[--ag-accent-dim] flex items-center justify-center shrink-0 text-[--ag-accent] font-semibold text-xs">
                             {p?.full_name?.charAt(0).toUpperCase() ?? "?"}
                           </div>
                           <div className="min-w-0">
-                            <p className="font-bold text-[--ag-text] text-sm truncate">{p?.full_name ?? "Unknown"}</p>
+                            <p className="font-semibold text-[--ag-text] text-sm truncate">{p?.full_name ?? "Unknown"}</p>
                             {goalPath && (
                               <p className="text-[10px] text-[--ag-muted] truncate">{goalPath.emoji} {goalPath.label}</p>
                             )}
@@ -346,7 +346,7 @@ export default function Reports() {
                         </div>
                         {/* Status badge on mobile */}
                         <div className="sm:hidden mt-1">
-                          <span className="text-[10px] font-bold capitalize text-[--ag-muted]">{app.status}</span>
+                          <span className="text-[10px] font-semibold capitalize text-[--ag-muted]">{app.status}</span>
                         </div>
                       </div>
 
@@ -354,7 +354,7 @@ export default function Reports() {
                       <div className="min-w-0 hidden sm:block">
                         <p className="text-xs text-[--ag-muted] truncate">{app.job?.title ?? "—"}</p>
                         <span className={cn(
-                          "text-[10px] font-bold capitalize",
+                          "text-[10px] font-semibold capitalize",
                           app.status === "shortlisted" ? "text-emerald-400" :
                           app.status === "hired" ? "text-purple-400" :
                           app.status === "rejected" ? "text-red-400" : "text-[--ag-muted]"
@@ -373,7 +373,7 @@ export default function Reports() {
                       </div>
 
                       {/* Breakdown mini */}
-                      <div className="hidden sm:block text-[10px] text-[--ag-muted] space-y-0.5 font-['JetBrains_Mono']">
+                      <div className="hidden sm:block text-[10px] text-[--ag-muted] space-y-0.5 font-mono">
                         {app.breakdown && (
                           <>
                             <div>Sk {app.breakdown.skillsScore}/70</div>

@@ -149,7 +149,7 @@ function ReviewForm({ draft, applicants, answers, answersLoading, saving, onChan
           from something real rather than an impression. */}
       {draft.candidate_id && (
         <div className="border border-[--ag-border] bg-[--ag-surface] p-3">
-          <p className="text-[10px] font-extrabold uppercase tracking-wider text-[--ag-muted] mb-2 flex items-center gap-1.5">
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-[--ag-muted] mb-2 flex items-center gap-1.5">
             <MessageSquareText className="h-3 w-3" /> Their interview answers
           </p>
 
@@ -225,7 +225,7 @@ function ReviewForm({ draft, applicants, answers, answersLoading, saving, onChan
               type="button"
               onClick={() => upd("recommendation", r)}
               className={cn(
-                "px-3 py-1.5 text-xs font-bold uppercase tracking-wider border transition-all",
+                "px-3 py-1.5 text-xs font-semibold uppercase tracking-wider border transition-all",
                 draft.recommendation === r
                   ? RECOMMENDATION_META[r].classes
                   : "bg-[--ag-surface] border-[--ag-border] text-[--ag-muted] hover:border-[--ag-accent]/40",
@@ -253,7 +253,7 @@ function ReviewForm({ draft, applicants, answers, answersLoading, saving, onChan
           onClick={onSave}
           disabled={saving || !canSave}
           className={cn(
-            "inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold uppercase tracking-widest border transition-all",
+            "inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold uppercase tracking-widest border transition-all",
             canSave && !saving
               ? "bg-[--ag-accent] border-[--ag-accent] text-white"
               : "bg-[--ag-surface] border-[--ag-border] text-[--ag-muted] cursor-not-allowed",
@@ -409,7 +409,7 @@ export default function Reviews() {
         {/* Header */}
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div>
-            <h1 className="text-2xl font-['Syne'] font-extrabold text-[--ag-text] flex items-center gap-2">
+            <h1 className="text-2xl font-semibold text-[--ag-text] flex items-center gap-2">
               <FileText className="h-6 w-6 text-[--ag-accent]" /> Candidate Reviews
             </h1>
             <p className="text-sm text-[--ag-muted] mt-0.5">
@@ -419,7 +419,7 @@ export default function Reviews() {
           {!draft && applicants.length > 0 && (
             <button
               onClick={() => setDraft(blankDraft())}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold uppercase tracking-widest bg-[--ag-accent] border border-[--ag-accent] text-white"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold uppercase tracking-widest bg-[--ag-accent] border border-[--ag-accent] text-white"
             >
               <Plus className="h-3.5 w-3.5" /> New review
             </button>
@@ -435,8 +435,8 @@ export default function Reviews() {
               ["Strong hires", String(strongHires)],
             ].map(([label, value]) => (
               <div key={label} className="bg-[--ag-surface] border border-[--ag-border] px-4 py-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[--ag-muted]">{label}</p>
-                <p className="text-xl font-['JetBrains_Mono'] font-extrabold text-[--ag-text]">{value}</p>
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-[--ag-muted]">{label}</p>
+                <p className="text-xl font-mono font-semibold text-[--ag-text]">{value}</p>
               </div>
             ))}
           </div>
@@ -459,7 +459,7 @@ export default function Reviews() {
         {loading ? (
           <div className="flex items-center justify-center gap-2 py-16 text-[--ag-muted]">
             <Loader2 className="h-4 w-4 animate-spin" />
-            <span className="text-sm font-['JetBrains_Mono']">Loading reviews…</span>
+            <span className="text-sm font-mono">Loading reviews…</span>
           </div>
         ) : applicants.length === 0 ? (
           <div className="bg-[--ag-surface] border border-[--ag-border] p-10 text-center">
@@ -468,7 +468,7 @@ export default function Reviews() {
             <p className="text-xs text-[--ag-muted] mt-1">
               Once candidates apply to your roles, you can record reviews here.
             </p>
-            <Link to="/hr/jobs" className="inline-block mt-3 text-xs font-bold text-[--ag-accent] hover:underline">
+            <Link to="/hr/jobs" className="inline-block mt-3 text-xs font-semibold text-[--ag-accent] hover:underline">
               Post a job →
             </Link>
           </div>
@@ -481,7 +481,7 @@ export default function Reviews() {
             </p>
             <button
               onClick={() => setDraft(blankDraft())}
-              className="inline-flex items-center gap-1.5 mt-3 px-3 py-2 text-xs font-bold uppercase tracking-widest bg-[--ag-accent] border border-[--ag-accent] text-white"
+              className="inline-flex items-center gap-1.5 mt-3 px-3 py-2 text-xs font-semibold uppercase tracking-widest bg-[--ag-accent] border border-[--ag-accent] text-white"
             >
               <Plus className="h-3.5 w-3.5" /> Write the first review
             </button>
@@ -497,12 +497,12 @@ export default function Reviews() {
                       <div className="flex items-center gap-2 flex-wrap">
                         <Link
                           to={`/hr/candidates/${r.candidate_id}`}
-                          className="font-bold text-[--ag-text] text-sm hover:text-[--ag-accent] transition-colors inline-flex items-center gap-1"
+                          className="font-semibold text-[--ag-text] text-sm hover:text-[--ag-accent] transition-colors inline-flex items-center gap-1"
                         >
                           {r.candidate?.full_name || r.candidate?.email || "Candidate"}
                           <ExternalLink className="h-3 w-3" />
                         </Link>
-                        <span className={cn("text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 border", meta.classes)}>
+                        <span className={cn("text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 border", meta.classes)}>
                           {meta.label}
                         </span>
                       </div>
@@ -511,7 +511,7 @@ export default function Reviews() {
                       )}
                       <div className="flex items-center gap-2 mt-1.5">
                         <Stars value={r.overall_rating} />
-                        <span className="text-[11px] text-[--ag-muted] font-['JetBrains_Mono']">
+                        <span className="text-[11px] text-[--ag-muted] font-mono">
                           {r.overall_rating}/5 · {formatDate(r.created_at)}
                         </span>
                       </div>

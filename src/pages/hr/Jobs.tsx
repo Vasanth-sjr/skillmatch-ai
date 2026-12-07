@@ -247,10 +247,10 @@ export default function Jobs() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-['Syne'] font-extrabold text-[--ag-text]">Job Openings</h1>
+            <h1 className="text-2xl font-semibold text-[--ag-text]">Job Openings</h1>
             <p className="text-[--ag-muted] text-sm mt-0.5">Manage your active postings and track applicants</p>
           </div>
-          <Button onClick={openCreate} className="gap-2 rounded-none bg-[--ag-accent] text-white font-bold uppercase tracking-widest hover:brightness-110">
+          <Button onClick={openCreate} className="gap-2 rounded-none bg-[--ag-accent] text-white font-semibold uppercase tracking-widest hover:brightness-110">
             <Plus className="h-4 w-4" /> Post New Job
           </Button>
         </div>
@@ -259,7 +259,7 @@ export default function Jobs() {
         {showForm && (
           <div className="border border-[--ag-accent] bg-[--ag-surface] p-6 space-y-5">
             <div className="flex items-center justify-between">
-              <h2 className="font-['Syne'] font-bold text-[--ag-text]">{editId ? "Edit Job" : "Post a New Job"}</h2>
+              <h2 className="font-semibold text-[--ag-text]">{editId ? "Edit Job" : "Post a New Job"}</h2>
               <button onClick={() => setShowForm(false)} className="text-[--ag-muted] hover:text-[--ag-text]">
                 <X className="h-5 w-5" />
               </button>
@@ -372,7 +372,7 @@ export default function Jobs() {
                 {form.required_skills.length > 0 && (
                   <div className="flex flex-wrap gap-2 mt-2">
                     {form.required_skills.map(s => (
-                      <span key={s} className="flex items-center gap-1.5 px-2.5 py-1 bg-[--ag-accent-dim] border border-[--ag-accent]/30 text-[--ag-accent] text-xs font-bold">
+                      <span key={s} className="flex items-center gap-1.5 px-2.5 py-1 bg-[--ag-accent-dim] border border-[--ag-accent]/30 text-[--ag-accent] text-xs font-semibold">
                         {s}
                         <button onClick={() => removeSkill(s)} className="hover:text-[--ag-danger]"><X className="h-3 w-3" /></button>
                       </span>
@@ -400,7 +400,7 @@ export default function Jobs() {
             <div className="flex justify-end gap-3 pt-2 border-t border-[--ag-border]">
               <Button variant="ghost" onClick={() => setShowForm(false)} className="text-[--ag-muted]">Cancel</Button>
               <Button onClick={handleSubmit} disabled={submitting || !form.title.trim()}
-                className="rounded-none bg-[--ag-accent] text-white font-bold uppercase tracking-widest hover:brightness-110 disabled:opacity-40">
+                className="rounded-none bg-[--ag-accent] text-white font-semibold uppercase tracking-widest hover:brightness-110 disabled:opacity-40">
                 {submitting ? "Saving…" : editId ? "Save Changes" : "Post Job"}
               </Button>
             </div>
@@ -422,7 +422,7 @@ export default function Jobs() {
         ) : filtered.length === 0 ? (
           <div className="text-center py-20 border border-dashed border-[--ag-border]">
             <Briefcase className="h-10 w-10 text-[--ag-border] mx-auto mb-3" />
-            <p className="font-bold text-[--ag-muted]">{search ? "No jobs match your search" : "No job postings yet"}</p>
+            <p className="font-semibold text-[--ag-muted]">{search ? "No jobs match your search" : "No job postings yet"}</p>
             {!search && (
               <button onClick={openCreate} className="mt-2 text-sm text-[--ag-accent] hover:underline">Post your first job →</button>
             )}
@@ -434,8 +434,8 @@ export default function Jobs() {
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap mb-1">
-                      <h3 className="font-['Syne'] font-bold text-[--ag-text]">{job.title}</h3>
-                      <span className={`text-xs font-bold px-2 py-0.5 ${job.is_active ? "text-[--ag-success] bg-[--ag-success]/10" : "text-[--ag-muted] bg-[--ag-border]/50"}`}>
+                      <h3 className="font-semibold text-[--ag-text]">{job.title}</h3>
+                      <span className={`text-xs font-semibold px-2 py-0.5 ${job.is_active ? "text-[--ag-success] bg-[--ag-success]/10" : "text-[--ag-muted] bg-[--ag-border]/50"}`}>
                         {job.is_active ? "Active" : "Paused"}
                       </span>
                     </div>
@@ -444,15 +444,15 @@ export default function Jobs() {
                       {job.location && <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{job.location}</span>}
                       <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{job.job_type}</span>
                       {job.work_mode && job.work_mode !== "On-site" && (
-                        <span className="px-1.5 py-0.5 bg-[--ag-bg] border border-[--ag-border] text-xs font-bold text-[--ag-muted]">{job.work_mode}</span>
+                        <span className="px-1.5 py-0.5 bg-[--ag-bg] border border-[--ag-border] text-xs font-semibold text-[--ag-muted]">{job.work_mode}</span>
                       )}
                       {job.experience_level && <span className="text-[--ag-muted]">{job.experience_level}</span>}
-                      {job.salary_range && <span className="font-['JetBrains_Mono'] font-bold text-[--ag-text]">{job.salary_range}</span>}
+                      {job.salary_range && <span className="font-mono font-semibold text-[--ag-text]">{job.salary_range}</span>}
                     </div>
                     {job.required_skills?.length > 0 && (
                       <div className="flex flex-wrap gap-1.5 mb-3">
                         {job.required_skills.map(s => (
-                          <span key={s} className="text-xs px-2 py-0.5 bg-[--ag-bg] border border-[--ag-border] text-[--ag-muted] uppercase tracking-wider font-bold">{s}</span>
+                          <span key={s} className="text-xs px-2 py-0.5 bg-[--ag-bg] border border-[--ag-border] text-[--ag-muted] uppercase tracking-wider font-semibold">{s}</span>
                         ))}
                       </div>
                     )}
@@ -461,7 +461,7 @@ export default function Jobs() {
                   <div className="flex flex-col items-end gap-2 shrink-0">
                     <div className="flex items-center gap-1 text-[--ag-muted] text-xs">
                       <Users className="h-3.5 w-3.5" />
-                      <span className="font-bold text-[--ag-text]">{job._app_count}</span> applicants
+                      <span className="font-semibold text-[--ag-text]">{job._app_count}</span> applicants
                     </div>
                     <span className="text-xs text-[--ag-muted]">{relativeDate(job.created_at)}</span>
                   </div>
@@ -469,7 +469,7 @@ export default function Jobs() {
 
                 <div className="flex items-center justify-between pt-4 mt-1 border-t border-[--ag-border]">
                   <button onClick={() => navigate(`/hr/candidates?job=${job.id}`)}
-                    className="text-xs font-bold text-[--ag-accent] hover:underline">
+                    className="text-xs font-semibold text-[--ag-accent] hover:underline">
                     View Applicants ({job._app_count})
                   </button>
                   <div className="flex items-center gap-3">

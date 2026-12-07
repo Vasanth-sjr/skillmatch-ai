@@ -144,7 +144,7 @@ const Register = () => {
                             <SkillMatchLogo size="lg" iconOnly />
                         </div>
                     </div>
-                    <h2 className="text-5xl font-['Syne'] font-extrabold tracking-tight">Join SkillMatch AI</h2>
+                    <h2 className="text-5xl font-semibold tracking-tight">Join SkillMatch AI</h2>
                     <p className="text-lg text-[--ag-muted] max-w-md leading-relaxed">
                         Create your account and start connecting with the right opportunities powered by AI.
                     </p>
@@ -159,7 +159,7 @@ const Register = () => {
                     </div>
 
                     <div className="space-y-2">
-                        <h1 className="text-4xl font-['Syne'] font-extrabold text-[--ag-text] tracking-tight">Create account</h1>
+                        <h1 className="text-4xl font-semibold text-[--ag-text] tracking-tight">Create account</h1>
                         <p className="text-[--ag-muted]">Get started with SkillMatch AI</p>
                     </div>
 
@@ -169,7 +169,7 @@ const Register = () => {
                                 <Mail className="h-8 w-8 text-[--ag-accent]" />
                             </div>
                             <div>
-                                <h2 className="text-2xl font-['Syne'] font-extrabold text-[--ag-text]">Enter your code</h2>
+                                <h2 className="text-2xl font-semibold text-[--ag-text]">Enter your code</h2>
                                 <p className="text-sm text-[--ag-muted] max-w-sm mx-auto mt-2">
                                     We sent a 6-digit code to <strong className="text-[--ag-text]">{email}</strong>.
                                     Enter it below — no need to open your inbox.
@@ -186,13 +186,13 @@ const Register = () => {
                                     value={otp}
                                     onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
                                     required
-                                    className="h-14 text-center text-2xl tracking-[0.5em] font-['JetBrains_Mono'] font-bold bg-[--ag-surface] border-[--ag-border] focus:border-[--ag-accent] rounded-none"
+                                    className="h-14 text-center text-2xl tracking-[0.5em] font-mono font-semibold bg-[--ag-surface] border-[--ag-border] focus:border-[--ag-accent] rounded-none"
                                 />
                                 <Button
                                     type="submit"
                                     variant="hero"
                                     disabled={verifying || otp.length !== 6}
-                                    className="w-full h-11 gap-2 rounded-none bg-[--ag-accent] text-[#07080F] font-bold uppercase tracking-widest hover:brightness-110 disabled:opacity-40"
+                                    className="w-full h-11 gap-2 rounded-none bg-[--ag-accent] text-[#07080F] font-semibold uppercase tracking-widest hover:brightness-110 disabled:opacity-40"
                                 >
                                     {verifying ? "Verifying..." : "Verify & Continue"}
                                     {!verifying && <ShieldCheck className="h-4 w-4" />}
@@ -255,7 +255,7 @@ const Register = () => {
                                     <button
                                         type="button"
                                         onClick={() => setRole("student")}
-                                        className={`p-3 rounded-none border border-[--ag-border] text-sm font-bold uppercase tracking-wider transition-all ${role === "student"
+                                        className={`p-3 rounded-none border border-[--ag-border] text-sm font-semibold uppercase tracking-wider transition-all ${role === "student"
                                             ? "border-[--ag-accent] bg-[--ag-accent-dim] text-[--ag-accent]"
                                             : "text-[--ag-muted] hover:border-[--ag-accent]/30 bg-[--ag-bg]"
                                             }`}
@@ -265,7 +265,7 @@ const Register = () => {
                                     <button
                                         type="button"
                                         onClick={() => setRole("employer")}
-                                        className={`p-3 rounded-none border border-[--ag-border] text-sm font-bold uppercase tracking-wider transition-all ${role === "employer"
+                                        className={`p-3 rounded-none border border-[--ag-border] text-sm font-semibold uppercase tracking-wider transition-all ${role === "employer"
                                             ? "border-[--ag-accent] bg-[--ag-accent-dim] text-[--ag-accent]"
                                             : "text-[--ag-muted] hover:border-[--ag-accent]/30 bg-[--ag-bg]"
                                             }`}
@@ -313,7 +313,7 @@ const Register = () => {
                             <Button
                                 type="submit"
                                 variant="hero"
-                                className="w-full h-11 gap-2 rounded-none bg-[--ag-accent] text-[#07080F] font-bold uppercase tracking-widest hover:brightness-110"
+                                className="w-full h-11 gap-2 rounded-none bg-[--ag-accent] text-[#07080F] font-semibold uppercase tracking-widest hover:brightness-110"
                                 disabled={loading}
                             >
                                 {loading ? "Creating account..." : "Create Account"}

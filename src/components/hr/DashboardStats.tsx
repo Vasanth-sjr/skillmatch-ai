@@ -60,7 +60,7 @@ export function DashboardStats() {
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-foreground group-hover:text-primary transition-colors">
+            <div className="text-2xl font-semibold text-foreground group-hover:text-primary transition-colors">
               {stat.value}
             </div>
             <p className={`text-xs mt-1 ${

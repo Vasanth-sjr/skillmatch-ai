@@ -104,7 +104,61 @@ Both are named as allowed in §1. Nothing else was added.
 
 ### Phase 2 — Primitives ⏳
 
-### Phase 3 — Shells ⏳
+### Phase 3 — Shells ✅
+
+One `PortalShell` for both roles, mounted by a layout and never by a page.
+
+**Files added**
+
+- `src/components/shell/navConfig.ts` — both navs, grouped
+- `src/components/shell/PortalSidebar.tsx` — floating sidebar / mobile drawer
+- `src/components/shell/PortalShell.tsx` — shell, top bar, bottom bar, search
+- `src/components/dashboard/StudentLayout.tsx` — student adapter
+- `scripts/verify-ui.mjs` — overflow, font and console checks
+
+**Files changed**
+
+- `src/components/hr/DashboardLayout.tsx` — now an adapter over the shell
+- All 12 student pages — inline shell replaced with `<StudentLayout>`
+- `src/components/SkillMatchLogo.tsx` — viewBox fixed, wordmark is now text
+- 56 files — banned font classes removed (see below)
+
+**The serif bug this uncovered**
+
+Removing Syne from the font loading made a latent bug visible: 96
+occurrences of `font-['Syne']` across 37 files. Tailwind compiles that
+arbitrary value to `font-family: Syne` with **no fallback stack**, so
+with Syne no longer loaded every heading in the app fell through to the
+browser default — Times New Roman. The whole product was rendering in a
+serif.
+
+Swept in the same pass:
+
+| Class | Count | Replaced with |
+|---|---|---|
+| `font-['Syne']` | 96 | *(removed — inherits IBM Plex Sans)* |
+| `font-['JetBrains_Mono']` | 94 | `font-mono` |
+| `font-bold` / `font-extrabold` / `font-black` | 526 | `font-semibold` |
+
+The weight sweep matters for the same reason: only 300/400/500/600 are
+loaded, so anything at 700+ was being synthesised by the browser into a
+smeared fake bold.
+
+**Notes**
+
+- *No notification bell.* The design calls for one and §10 prescribes an
+  empty state for it, but this app has no notifications table and §10
+  also forbids inventing a backend. A bell that can only ever read
+  "you're all caught up" tells the user they have no notifications when
+  the truth is the product has none. Omitted; see below.
+- *The mobile bottom bar's fourth slot* is the role's second list
+  (Applications / Jobs) rather than Notifications, for the same reason.
+- *Student search now works.* It was `console.log("Searching for:", q)`.
+  §10 says a search with no data source should be scoped to navigation,
+  so it jumps to pages by name — modest, but true. The employer keeps
+  its real candidate and job search.
+- *Sidebar collapse toggle* is `shrink-0` and the brand truncates, which
+  fixes the title colliding with the toggle.
 
 ### Phase 4 — Designed screens ⏳
 
@@ -120,6 +174,14 @@ Both are named as allowed in §1. Nothing else was added.
 
 - **"AI Assistant" sidebar row (§6.1, student Account group).** No route
   or handler exists. Omitted rather than shipped as a dead control.
+- **Notification bell and popover (§6.1, §7, §10).** No notifications
+  table, and §10 forbids creating one. A permanently empty notification
+  centre misstates the situation, so the control is absent entirely.
+- **"Quick Search" sidebar row (§6.1, employer Account group).** The only
+  search this app has is the employer global search, which already sits
+  in the top bar. A row would be a second route to the same thing.
+- **Notifications slot in the mobile bottom bar (§6.2).** Replaced with
+  the role's second list, so all five slots are real destinations.
 
 ---
 
@@ -131,4 +193,4 @@ Both are named as allowed in §1. Nothing else was added.
 
 ## Test snapshot updates
 
-None so far. 209 tests green after Phase 1.
+None. No snapshot tests exist in this repo. 231 tests green after Phase 3.

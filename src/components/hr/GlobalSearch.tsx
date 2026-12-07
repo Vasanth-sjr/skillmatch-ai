@@ -99,7 +99,7 @@ export function GlobalSearch() {
             <div className="max-h-[350px] overflow-y-auto">
               {Object.entries(results).map(([category, items]) => (
                 <div key={category}>
-                  <p className="px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[--ag-muted] bg-[--ag-bg] border-b border-[--ag-border]">
+                  <p className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[--ag-muted] bg-[--ag-bg] border-b border-[--ag-border]">
                     {category}
                   </p>
                   <ul className="divide-y divide-[--ag-border]">

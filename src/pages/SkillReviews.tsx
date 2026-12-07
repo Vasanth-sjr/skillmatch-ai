@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
-import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
-import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
+import { StudentLayout } from "@/components/dashboard/StudentLayout";
 import { useAuth } from "@/components/AuthProvider";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -218,7 +217,7 @@ function RatingButton({ value, active, disabled, onClick }: { value: number; act
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        "w-7 h-7 text-xs font-extrabold border transition-all flex items-center justify-center shrink-0",
+        "w-7 h-7 text-xs font-semibold border transition-all flex items-center justify-center shrink-0",
         disabled && "opacity-40 cursor-wait",
         colors[value],
       )}
@@ -282,10 +281,10 @@ function SkillRow({
               onClick={() => setExpanded(e => !e)}
               className="flex items-center gap-2"
             >
-              <span className={cn("text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 border", confidenceBadgeClasses(confidence.confidenceState))}>
+              <span className={cn("text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 border", confidenceBadgeClasses(confidence.confidenceState))}>
                 {confidence.confidenceState} confidence
               </span>
-              <span className="text-[11px] font-['JetBrains_Mono'] text-[--ag-muted]">
+              <span className="text-[11px] font-mono text-[--ag-muted]">
                 AMSCE {confidence.skillScore.toFixed(1)}/5
               </span>
               <ChevronDown className={cn("h-3 w-3 text-[--ag-muted] transition-transform", expanded && "rotate-180")} />
@@ -323,7 +322,7 @@ function CategoryBlock({
     <div className="bg-[--ag-bg] border border-[--ag-border] overflow-hidden">
       {/* Category header */}
       <div className="px-4 py-3 bg-[--ag-surface] border-b border-[--ag-border] flex items-center justify-between">
-        <p className="text-xs font-extrabold uppercase tracking-wider text-[--ag-text]">{category}</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-text]">{category}</p>
         {scores.length > 0 && (
           <div className="flex items-center gap-2">
             <div className="w-20 h-1.5 bg-[--ag-border]">
@@ -334,7 +333,7 @@ function CategoryBlock({
                 style={{ width: `${pct}%` }}
               />
             </div>
-            <span className="text-xs font-['JetBrains_Mono'] font-bold text-[--ag-muted]">{avg.toFixed(1)}/5</span>
+            <span className="text-xs font-mono font-semibold text-[--ag-muted]">{avg.toFixed(1)}/5</span>
           </div>
         )}
       </div>
@@ -548,16 +547,13 @@ export default function SkillReviews() {
     overallAvg >= 2   ? "C" : "D";
 
   return (
-    <div className="min-h-screen bg-[--ag-bg]">
-      <DashboardSidebar />
-      <div className="pl-64 min-h-screen">
-        <DashboardHeader />
-        <main className="p-6 space-y-6 pb-12">
+    <StudentLayout>
+        <div className="space-y-6 pb-12">
 
           {/* Header */}
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-[--ag-muted] mb-1">Self Assessment</p>
-            <h1 className="text-3xl font-['Syne'] font-extrabold text-[--ag-text] tracking-tight flex items-center gap-3">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[--ag-muted] mb-1">Self Assessment</p>
+            <h1 className="text-3xl font-semibold text-[--ag-text] tracking-tight flex items-center gap-3">
               <Star className="h-8 w-8 text-[--ag-accent]" />
               Skill Reviews
             </h1>
@@ -571,7 +567,7 @@ export default function SkillReviews() {
             {[1,2,3,4,5].map(v => (
               <div key={v} className="flex items-center gap-2">
                 <span className={cn(
-                  "w-6 h-6 text-xs font-extrabold border flex items-center justify-center",
+                  "w-6 h-6 text-xs font-semibold border flex items-center justify-center",
                   v === 1 ? "bg-[--ag-danger]/10   border-[--ag-danger]/40   text-[--ag-danger]" :
                   v === 2 ? "bg-orange-400/10       border-orange-400/40       text-orange-400" :
                   v === 3 ? "bg-[--ag-warning]/10  border-[--ag-warning]/40  text-[--ag-warning]" :
@@ -588,7 +584,7 @@ export default function SkillReviews() {
             <div className="space-y-4">
               {/* Path selector */}
               <div className="flex items-center gap-3 flex-wrap">
-                <p className="text-xs font-bold uppercase tracking-wider text-[--ag-muted] shrink-0">Career Path:</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted] shrink-0">Career Path:</p>
                 <div className="flex flex-wrap gap-2">
                   {(Object.keys(PATH_SKILLS) as CareerPathKey[]).map(key => {
                     const p = CAREER_PATHS[key];
@@ -597,7 +593,7 @@ export default function SkillReviews() {
                         key={key}
                         onClick={() => setSelectedPath(key)}
                         className={cn(
-                          "flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold border transition-all",
+                          "flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border transition-all",
                           selectedPath === key
                             ? "bg-[--ag-accent] border-[--ag-accent] text-white"
                             : "bg-[--ag-surface] border-[--ag-border] text-[--ag-muted] hover:text-[--ag-text] hover:border-[--ag-accent]/30",
@@ -614,7 +610,7 @@ export default function SkillReviews() {
               {loading ? (
                 <div className="flex items-center justify-center gap-2 py-16 text-[--ag-muted]">
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  <span className="text-sm font-['JetBrains_Mono']">Loading your rating history…</span>
+                  <span className="text-sm font-mono">Loading your rating history…</span>
                 </div>
               ) : (
                 areas.map(area => (
@@ -646,16 +642,16 @@ export default function SkillReviews() {
 
               {/* Overall score */}
               <div className="rounded-none bg-[--ag-surface] border border-[--ag-border] p-5 text-center space-y-3">
-                <p className="text-xs font-bold uppercase tracking-widest text-[--ag-muted]">{goalPath.emoji} {goalPath.label}</p>
+                <p className="text-xs font-semibold uppercase tracking-widest text-[--ag-muted]">{goalPath.emoji} {goalPath.label}</p>
                 {totalRated === 0 ? (
                   <>
-                    <div className="text-5xl font-['JetBrains_Mono'] font-extrabold text-[--ag-border]">—</div>
+                    <div className="text-5xl font-mono font-semibold text-[--ag-border]">—</div>
                     <p className="text-xs text-[--ag-muted]">Rate your first skill to start</p>
                   </>
                 ) : (
                   <>
                     <div className={cn(
-                      "text-6xl font-['JetBrains_Mono'] font-extrabold",
+                      "text-6xl font-mono font-semibold",
                       overallAvg >= 4 ? "text-[--ag-success]" : overallAvg >= 3 ? "text-[--ag-accent]" :
                       overallAvg >= 2 ? "text-[--ag-warning]" : "text-[--ag-danger]",
                     )}>
@@ -663,7 +659,7 @@ export default function SkillReviews() {
                     </div>
                     <div className="text-sm text-[--ag-muted]">/ 5.0 average</div>
                     <span className={cn(
-                      "inline-block px-3 py-1 text-xs font-extrabold uppercase tracking-widest border",
+                      "inline-block px-3 py-1 text-xs font-semibold uppercase tracking-widest border",
                       overallAvg >= 4 ? "bg-[--ag-success]/10 border-[--ag-success]/40 text-[--ag-success]" :
                       overallAvg >= 3 ? "bg-[--ag-accent]/10  border-[--ag-accent]/40  text-[--ag-accent]"  :
                       overallAvg >= 2 ? "bg-[--ag-warning]/10 border-[--ag-warning]/40 text-[--ag-warning]" :
@@ -687,7 +683,7 @@ export default function SkillReviews() {
                 <div className="pt-3 border-t border-[--ag-border] space-y-1">
                   <div className="flex justify-between text-xs">
                     <span className="text-[--ag-muted]">Skills rated</span>
-                    <span className="font-['JetBrains_Mono'] font-bold text-[--ag-text]">{totalRated}/{totalSkills}</span>
+                    <span className="font-mono font-semibold text-[--ag-text]">{totalRated}/{totalSkills}</span>
                   </div>
                   <div className="h-1 bg-[--ag-border]">
                     <div className="h-full bg-[--ag-accent]/40 transition-all" style={{ width: `${completionPct}%` }} />
@@ -713,7 +709,7 @@ export default function SkillReviews() {
               {/* Strengths */}
               {strengths.length > 0 && (
                 <div className="rounded-none bg-[--ag-surface] border border-[--ag-success]/30 p-4">
-                  <p className="text-xs font-extrabold uppercase tracking-wider text-[--ag-success] mb-3 flex items-center gap-2">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-success] mb-3 flex items-center gap-2">
                     <CheckCircle2 className="h-3.5 w-3.5" /> Your Strengths ({strengths.length})
                   </p>
                   <div className="space-y-1.5">
@@ -721,7 +717,7 @@ export default function SkillReviews() {
                       <div key={s} className="flex items-center justify-between">
                         <span className="text-xs text-[--ag-text]">{s}</span>
                         <span className={cn(
-                          "text-[10px] font-bold px-1.5 py-0.5 border",
+                          "text-[10px] font-semibold px-1.5 py-0.5 border",
                           ratings[s] === 5
                             ? "bg-[--ag-success]/10 border-[--ag-success]/30 text-[--ag-success]"
                             : "bg-[--ag-accent]/10  border-[--ag-accent]/30  text-[--ag-accent]",
@@ -737,14 +733,14 @@ export default function SkillReviews() {
               {/* Focus areas */}
               {focusAreas.length > 0 && (
                 <div className="rounded-none bg-[--ag-surface] border border-[--ag-warning]/30 p-4">
-                  <p className="text-xs font-extrabold uppercase tracking-wider text-[--ag-warning] mb-3 flex items-center gap-2">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-warning] mb-3 flex items-center gap-2">
                     <AlertCircle className="h-3.5 w-3.5" /> Focus On These
                   </p>
                   <div className="space-y-1.5">
                     {focusAreas.map(s => (
                       <div key={s} className="flex items-center justify-between">
                         <span className="text-xs text-[--ag-text]">{s}</span>
-                        <span className="text-[10px] font-bold px-1.5 py-0.5 border bg-[--ag-warning]/10 border-[--ag-warning]/30 text-[--ag-warning]">
+                        <span className="text-[10px] font-semibold px-1.5 py-0.5 border bg-[--ag-warning]/10 border-[--ag-warning]/30 text-[--ag-warning]">
                           {ratings[s] === 1 ? "Start here" : "Needs work"}
                         </span>
                       </div>
@@ -752,7 +748,7 @@ export default function SkillReviews() {
                   </div>
                   <a
                     href="/events"
-                    className="mt-4 flex items-center gap-1 text-xs font-bold text-[--ag-accent] hover:underline"
+                    className="mt-4 flex items-center gap-1 text-xs font-semibold text-[--ag-accent] hover:underline"
                   >
                     <TrendingUp className="h-3.5 w-3.5" /> Find learning resources →
                   </a>
@@ -762,7 +758,7 @@ export default function SkillReviews() {
               {/* Category breakdown */}
               {totalRated > 0 && (
                 <div className="rounded-none bg-[--ag-surface] border border-[--ag-border] p-4">
-                  <p className="text-xs font-bold uppercase tracking-wider text-[--ag-muted] mb-3">By Category</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted] mb-3">By Category</p>
                   <div className="space-y-3">
                     {areas.map(area => {
                       const scores = area.skills.map(s => ratings[s] ?? 0).filter(v => v > 0);
@@ -771,7 +767,7 @@ export default function SkillReviews() {
                         <div key={area.category} className="space-y-1">
                           <div className="flex justify-between text-xs">
                             <span className="text-[--ag-muted]">{area.category}</span>
-                            <span className="font-['JetBrains_Mono'] font-bold text-[--ag-text]">
+                            <span className="font-mono font-semibold text-[--ag-text]">
                               {scores.length ? avg.toFixed(1) : "—"}
                             </span>
                           </div>
@@ -792,8 +788,7 @@ export default function SkillReviews() {
               )}
             </div>
           </div>
-        </main>
-      </div>
-    </div>
+        </div>
+  </StudentLayout>
   );
 }

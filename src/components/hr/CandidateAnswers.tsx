@@ -46,7 +46,7 @@ export function CandidateAnswers({ answers }: { answers: CandidateAnswer[] }) {
   return (
     <div className="bg-[--ag-surface] border border-[--ag-border] p-5 space-y-3">
       <div>
-        <h2 className="font-['Syne'] font-bold text-[--ag-text] text-sm uppercase tracking-wide flex items-center gap-2">
+        <h2 className="font-semibold text-[--ag-text] text-sm uppercase tracking-wide flex items-center gap-2">
           <MessageSquareText className="h-4 w-4 text-[--ag-accent]" /> In Their Own Words
         </h2>
         <p className="text-[11px] text-[--ag-muted] mt-1">
@@ -81,7 +81,7 @@ export function CandidateAnswers({ answers }: { answers: CandidateAnswer[] }) {
                         {s}
                       </span>
                     ))}
-                    <span className="text-[10px] text-[--ag-muted] font-['JetBrains_Mono']">
+                    <span className="text-[10px] text-[--ag-muted] font-mono">
                       {a.answerText.trim().split(/\s+/).length} words
                     </span>
                   </div>
@@ -105,7 +105,7 @@ export function CandidateAnswers({ answers }: { answers: CandidateAnswer[] }) {
                         above. Deliberately not a score: a number would
                         invite deference instead of judgement. */}
                     <div className="border border-[--ag-border] bg-[--ag-bg] p-3">
-                      <p className="text-[10px] font-extrabold uppercase tracking-wider text-[--ag-muted] mb-2">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-[--ag-muted] mb-2">
                         What's in this answer
                       </p>
                       <ul className="space-y-1">
@@ -147,7 +147,7 @@ export function CandidateAnswers({ answers }: { answers: CandidateAnswer[] }) {
       {answers.length > 3 && (
         <button
           onClick={() => setShowAll(s => !s)}
-          className="text-xs font-bold text-[--ag-accent] hover:underline"
+          className="text-xs font-semibold text-[--ag-accent] hover:underline"
         >
           {showAll ? "Show fewer" : `Show all ${answers.length} answers`}
         </button>

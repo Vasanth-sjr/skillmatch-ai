@@ -78,7 +78,7 @@ export function CertificateUpload({
 
         {p && (
           <span className={cn(
-            "inline-block px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider border",
+            "inline-block px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider border",
             p.classes,
           )}>
             {p.label}

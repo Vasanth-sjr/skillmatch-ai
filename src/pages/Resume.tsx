@@ -56,19 +56,19 @@ export default function Resume() {
       {/* Toolbar — hidden on print */}
       <div className="no-print bg-white border-b px-6 py-3 flex items-center justify-between sticky top-0 z-10 shadow-sm">
         <button onClick={() => navigate(-1)}
-          className="flex items-center gap-2 text-sm font-bold text-gray-600 hover:text-gray-900">
+          className="flex items-center gap-2 text-sm font-semibold text-gray-600 hover:text-gray-900">
           <ArrowLeft className="h-4 w-4" /> Back
         </button>
-        <div className="text-sm font-bold text-gray-700">Profile Resume — A4</div>
+        <div className="text-sm font-semibold text-gray-700">Profile Resume — A4</div>
         <div className="flex items-center gap-2">
           <Link
             to="/resume-builder"
-            className="flex items-center gap-2 border border-[#0E7490] text-[#0E7490] px-4 py-2 text-sm font-bold hover:bg-[#0E7490]/10 transition-all"
+            className="flex items-center gap-2 border border-[#0E7490] text-[#0E7490] px-4 py-2 text-sm font-semibold hover:bg-[#0E7490]/10 transition-all"
           >
             <FileText className="h-4 w-4" /> Build Custom Resume
           </Link>
           <button onClick={() => window.print()}
-            className="flex items-center gap-2 bg-[#0E7490] text-white px-5 py-2 text-sm font-bold hover:brightness-110 transition-all">
+            className="flex items-center gap-2 bg-[#0E7490] text-white px-5 py-2 text-sm font-semibold hover:brightness-110 transition-all">
             <Printer className="h-4 w-4" /> Print / Download PDF
           </button>
         </div>

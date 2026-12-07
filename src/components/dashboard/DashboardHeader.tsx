@@ -79,11 +79,11 @@ Avg Time to Complete,18 days
             onClick={() => setShowUserMenu(!showUserMenu)}
           >
             <div className="h-9 w-9 rounded-none bg-[--ag-accent] flex items-center justify-center">
-              <span className="text-sm font-bold text-[#07080F]">{initials}</span>
+              <span className="text-sm font-semibold text-[#07080F]">{initials}</span>
             </div>
             <div className="hidden sm:block text-left">
-              <p className="text-sm font-bold text-[--ag-text]">{displayName}</p>
-              <p className="text-xs text-[--ag-muted] capitalize font-['JetBrains_Mono']">{role}</p>
+              <p className="text-sm font-semibold text-[--ag-text]">{displayName}</p>
+              <p className="text-xs text-[--ag-muted] capitalize font-mono">{role}</p>
             </div>
             <ChevronDown className="h-4 w-4 text-[--ag-muted]" />
           </button>

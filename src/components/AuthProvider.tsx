@@ -213,17 +213,17 @@ export function ProtectedRoute({
                         <ShieldOff className="h-10 w-10 text-[--ag-danger]" />
                     </div>
                     <div className="space-y-2">
-                        <h2 className="text-2xl font-['Syne'] font-extrabold text-[--ag-text]">Not Registered</h2>
+                        <h2 className="text-2xl font-semibold text-[--ag-text]">Not Registered</h2>
                         <p className="text-[--ag-muted] text-sm leading-relaxed">
                             Your account is registered as a{" "}
-                            <span className="font-bold text-[--ag-text]">{registeredAs}</span>.
+                            <span className="font-semibold text-[--ag-text]">{registeredAs}</span>.
                             You don't have access to this portal.
                         </p>
                     </div>
                     <div className="space-y-3">
                         <button
                             onClick={() => navigate(myPortalPath, { replace: true })}
-                            className="w-full h-11 bg-[--ag-accent] text-white font-bold uppercase tracking-widest text-sm hover:brightness-110 transition-all"
+                            className="w-full h-11 bg-[--ag-accent] text-white font-semibold uppercase tracking-widest text-sm hover:brightness-110 transition-all"
                         >
                             Go to {myPortalName}
                         </button>

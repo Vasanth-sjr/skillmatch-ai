@@ -57,7 +57,7 @@ export function AppSidebar() {
           <div className="flex items-center gap-3">
             <SkillMatchLogo size="sm" className="flex-shrink-0" />
             <div>
-              <h2 className="font-['Syne'] font-extrabold text-[15px] text-[--ag-text] leading-tight tracking-tight">
+              <h2 className="font-semibold text-[15px] text-[--ag-text] leading-tight tracking-tight">
                 SkillMatch
               </h2>
               <p className="text-[11px] text-[--ag-muted] font-medium leading-tight">
@@ -90,7 +90,7 @@ export function AppSidebar() {
                         className={cn(
                           "flex items-center gap-3 px-3 py-2.5 rounded-none text-sm transition-all duration-200 border-l-2",
                           active
-                            ? "text-[--ag-accent] border-[--ag-accent] bg-[--ag-bg] font-bold"
+                            ? "text-[--ag-accent] border-[--ag-accent] bg-[--ag-bg] font-semibold"
                             : "text-[--ag-muted] border-transparent hover:text-[--ag-text] hover:bg-[--ag-accent-dim]",
                           isCollapsed && "justify-center px-2"
                         )}
@@ -113,7 +113,7 @@ export function AppSidebar() {
           >
             <div className="flex items-center gap-2.5 mb-1.5">
               <Search className="h-3.5 w-3.5 text-[--ag-accent]" />
-              <span className="text-sm font-bold text-[--ag-text]">Quick Search</span>
+              <span className="text-sm font-semibold text-[--ag-text]">Quick Search</span>
             </div>
             <p className="text-[11px] text-[--ag-muted] leading-relaxed">
               Search candidates, jobs, and events quickly.

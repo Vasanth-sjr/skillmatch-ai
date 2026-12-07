@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
-import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
+import { StudentLayout } from "@/components/dashboard/StudentLayout";
 import { useAuth } from "@/components/AuthProvider";
 import { supabase } from "@/integrations/supabase/client";
 import { CAREER_PATHS, CareerPathKey, SALARY_DISCLAIMER } from "@/data/careerPaths";
@@ -65,10 +64,10 @@ function StatCard({ label, value, icon: Icon, accent }: {
   return (
     <div className={cn("bg-[--ag-surface] border p-5 space-y-3", accent ? "border-[--ag-accent]/40" : "border-[--ag-border]")}>
       <div className="flex items-center justify-between">
-        <p className="text-xs font-bold uppercase tracking-widest text-[--ag-muted]">{label}</p>
+        <p className="text-xs font-semibold uppercase tracking-widest text-[--ag-muted]">{label}</p>
         <Icon className={cn("h-4 w-4", accent ? "text-[--ag-accent]" : "text-[--ag-muted]")} />
       </div>
-      <p className={cn("text-3xl font-['JetBrains_Mono'] font-extrabold", accent ? "text-[--ag-accent]" : "text-[--ag-text]")}>
+      <p className={cn("text-3xl font-mono font-semibold", accent ? "text-[--ag-accent]" : "text-[--ag-text]")}>
         {value}
       </p>
     </div>
@@ -123,30 +122,27 @@ export default function Dashboard() {
   const shortlisted = applications.filter(a => a.status === "shortlisted" || a.status === "hired").length;
 
   return (
-    <div className="min-h-screen bg-[--ag-bg]">
-      <DashboardSidebar />
-      <div className="pl-64 min-h-screen">
-        <DashboardHeader />
-        <main className="p-6 max-w-5xl mx-auto space-y-6 pb-12">
+    <StudentLayout>
+        <div className="max-w-5xl mx-auto space-y-6 pb-12">
 
           {/* Welcome */}
           <div className="bg-[--ag-surface] border border-[--ag-border] p-6 relative overflow-hidden">
             <div className="absolute top-0 right-0 w-48 h-48 bg-[--ag-accent]/5 rounded-full -translate-y-24 translate-x-24" />
             <div className="relative">
-              <p className="text-xs font-bold uppercase tracking-widest text-[--ag-muted] mb-1">Welcome back</p>
-              <h1 className="text-3xl font-['Syne'] font-extrabold text-[--ag-text] tracking-tight mb-3">
+              <p className="text-xs font-semibold uppercase tracking-widest text-[--ag-muted] mb-1">Welcome back</p>
+              <h1 className="text-3xl font-semibold text-[--ag-text] tracking-tight mb-3">
                 {displayName}
               </h1>
               {goalPath ? (
                 <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-[--ag-accent-dim] border border-[--ag-accent]/30">
                   <span>{goalPath.emoji}</span>
-                  <span className="text-xs font-bold text-[--ag-accent] uppercase tracking-wider">{goalPath.label}</span>
+                  <span className="text-xs font-semibold text-[--ag-accent] uppercase tracking-wider">{goalPath.label}</span>
                   <span className="text-xs text-[--ag-muted]">·</span>
                   <span className="text-xs text-[--ag-muted]">{goalPath.salaryRange}</span>
                 </div>
               ) : (
                 <button onClick={() => navigate("/onboarding/jobseeker")}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 border border-dashed border-[--ag-accent] text-[--ag-accent] text-xs font-bold hover:bg-[--ag-accent-dim] transition-colors">
+                  className="inline-flex items-center gap-2 px-3 py-1.5 border border-dashed border-[--ag-accent] text-[--ag-accent] text-xs font-semibold hover:bg-[--ag-accent-dim] transition-colors">
                   Set your career goal →
                 </button>
               )}
@@ -165,14 +161,14 @@ export default function Dashboard() {
           {profileStrength < 80 && (
             <div className="bg-[--ag-surface] border border-[--ag-accent]/30 p-4 flex items-center justify-between gap-4">
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-bold text-[--ag-text] mb-1.5">Complete your profile to get more matches</p>
+                <p className="text-sm font-semibold text-[--ag-text] mb-1.5">Complete your profile to get more matches</p>
                 <div className="h-1.5 bg-[--ag-border]">
                   <div className="h-full bg-[--ag-accent] transition-all" style={{ width: `${profileStrength}%` }} />
                 </div>
                 <p className="text-xs text-[--ag-muted] mt-1">{profileStrength}% complete</p>
               </div>
               <button onClick={() => navigate("/profile")}
-                className="flex items-center gap-1.5 text-xs font-bold text-white bg-[--ag-accent] px-4 py-2 hover:brightness-110 transition-all shrink-0">
+                className="flex items-center gap-1.5 text-xs font-semibold text-white bg-[--ag-accent] px-4 py-2 hover:brightness-110 transition-all shrink-0">
                 Update Profile <ArrowRight className="h-3.5 w-3.5" />
               </button>
             </div>
@@ -180,7 +176,7 @@ export default function Dashboard() {
 
           {/* AI Tools grid */}
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-[--ag-muted] mb-3">Your AI Toolkit</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-[--ag-muted] mb-3">Your AI Toolkit</p>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               {[
                 { label: "AI Analysis",        sub: "Profile insights & gaps",      path: "/ai-analysis",   icon: Brain,         color: "text-purple-400",        bg: "bg-purple-400/10  border-purple-400/20"  },
@@ -202,7 +198,7 @@ export default function Dashboard() {
                 >
                   <Icon className={cn("h-5 w-5", color)} />
                   <div>
-                    <p className="text-sm font-bold text-[--ag-text] group-hover:text-[--ag-accent] transition-colors">{label}</p>
+                    <p className="text-sm font-semibold text-[--ag-text] group-hover:text-[--ag-accent] transition-colors">{label}</p>
                     <p className="text-xs text-[--ag-muted] leading-snug mt-0.5">{sub}</p>
                   </div>
                 </button>
@@ -214,7 +210,7 @@ export default function Dashboard() {
             {/* Recent applications */}
             <div className="lg:col-span-2 bg-[--ag-surface] border border-[--ag-border] p-5">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="font-['Syne'] font-bold text-[--ag-text] text-sm uppercase tracking-wide">
+                <h2 className="font-semibold text-[--ag-text] text-sm uppercase tracking-wide">
                   Recent Applications
                 </h2>
                 {applications.length > 0 && (
@@ -232,7 +228,7 @@ export default function Dashboard() {
               ) : applications.length === 0 ? (
                 <div className="text-center py-12 border border-dashed border-[--ag-border]">
                   <Briefcase className="h-8 w-8 text-[--ag-border] mx-auto mb-3" />
-                  <p className="text-sm font-bold text-[--ag-muted]">No applications yet</p>
+                  <p className="text-sm font-semibold text-[--ag-muted]">No applications yet</p>
                   <button onClick={() => navigate("/careers")}
                     className="mt-3 text-xs text-[--ag-accent] hover:underline">
                     Browse open jobs →
@@ -245,17 +241,17 @@ export default function Dashboard() {
                     return (
                       <div key={app.id} className="flex items-center justify-between gap-3 p-3 bg-[--ag-bg] border border-[--ag-border] hover:border-[--ag-accent]/30 transition-colors">
                         <div className="flex-1 min-w-0">
-                          <p className="font-bold text-[--ag-text] text-sm truncate">{app.job?.title ?? "Unknown"}</p>
+                          <p className="font-semibold text-[--ag-text] text-sm truncate">{app.job?.title ?? "Unknown"}</p>
                           <p className="text-xs text-[--ag-muted] flex items-center gap-2 mt-0.5">
                             <Building2 className="h-3 w-3" /> {company}
                             {app.job?.location && <><MapPin className="h-3 w-3" />{app.job.location}</>}
                           </p>
                         </div>
                         <div className="flex items-center gap-3 shrink-0">
-                          <span className={cn("text-xs font-bold px-2 py-0.5 border capitalize", STATUS_STYLES[app.status] ?? STATUS_STYLES.applied)}>
+                          <span className={cn("text-xs font-semibold px-2 py-0.5 border capitalize", STATUS_STYLES[app.status] ?? STATUS_STYLES.applied)}>
                             {app.status}
                           </span>
-                          <span className="text-xs text-[--ag-muted] font-['JetBrains_Mono']">{relativeDate(app.applied_at)}</span>
+                          <span className="text-xs text-[--ag-muted] font-mono">{relativeDate(app.applied_at)}</span>
                         </div>
                       </div>
                     );
@@ -267,7 +263,7 @@ export default function Dashboard() {
             {/* Quick actions */}
             <div className="space-y-4">
               <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
-                <h2 className="font-['Syne'] font-bold text-[--ag-text] text-sm uppercase tracking-wide mb-4">Quick Actions</h2>
+                <h2 className="font-semibold text-[--ag-text] text-sm uppercase tracking-wide mb-4">Quick Actions</h2>
                 <div className="space-y-2">
                   {[
                     { label: "Career Roadmap",   sub: "Your personalized 6-month plan",      path: "/roadmap",       icon: Map,          primary: true  },
@@ -287,7 +283,7 @@ export default function Dashboard() {
                       <div className="flex items-center gap-3">
                         <Icon className={cn("h-4 w-4 shrink-0", primary ? "text-white" : "text-[--ag-accent]")} />
                         <div>
-                          <p className={cn("text-sm font-bold", primary ? "text-white" : "text-[--ag-text]")}>{label}</p>
+                          <p className={cn("text-sm font-semibold", primary ? "text-white" : "text-[--ag-text]")}>{label}</p>
                           <p className={cn("text-xs", primary ? "text-white/70" : "text-[--ag-muted]")}>{sub}</p>
                         </div>
                       </div>
@@ -300,17 +296,17 @@ export default function Dashboard() {
               {/* Career goal card */}
               {goalPath && (
                 <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
-                  <p className="text-xs font-bold uppercase tracking-widest text-[--ag-muted] mb-3">Your Target Path</p>
+                  <p className="text-xs font-semibold uppercase tracking-widest text-[--ag-muted] mb-3">Your Target Path</p>
                   <p className="text-2xl mb-2">{goalPath.emoji}</p>
-                  <p className="font-['Syne'] font-bold text-[--ag-text]">{goalPath.label}</p>
+                  <p className="font-semibold text-[--ag-text]">{goalPath.label}</p>
                   <p className="text-xs text-[--ag-muted] mt-1 leading-relaxed">{goalPath.tagline}</p>
                   <div className="mt-3 pt-3 border-t border-[--ag-border] flex items-center justify-between">
-                    <span className="text-xs font-bold text-[--ag-muted]">Salary range</span>
-                    <span className="text-xs font-['JetBrains_Mono'] font-bold text-[--ag-accent]">{goalPath.salaryRange}</span>
+                    <span className="text-xs font-semibold text-[--ag-muted]">Salary range</span>
+                    <span className="text-xs font-mono font-semibold text-[--ag-accent]">{goalPath.salaryRange}</span>
                   </div>
                   <div className="flex items-center justify-between mt-1">
-                    <span className="text-xs font-bold text-[--ag-muted]">Demand</span>
-                    <span className={cn("text-xs font-bold",
+                    <span className="text-xs font-semibold text-[--ag-muted]">Demand</span>
+                    <span className={cn("text-xs font-semibold",
                       goalPath.demandLevel === "Explosive" ? "text-[--ag-success]" : "text-[--ag-accent]")}>
                       {goalPath.demandLevel}
                     </span>
@@ -320,8 +316,7 @@ export default function Dashboard() {
               )}
             </div>
           </div>
-        </main>
-      </div>
-    </div>
+        </div>
+  </StudentLayout>
   );
 }

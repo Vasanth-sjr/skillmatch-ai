@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
-import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
+import { StudentLayout } from "@/components/dashboard/StudentLayout";
 import { useAuth } from "@/components/AuthProvider";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -95,7 +94,7 @@ function ReadinessRing({ pct, level }: { pct: number; level: ReturnType<typeof g
         </text>
       </svg>
       <div className="mt-1 text-center">
-        <p className="font-['Syne'] font-extrabold text-sm" style={{ color: level.color }}>
+        <p className="font-semibold text-sm" style={{ color: level.color }}>
           {level.title}
         </p>
         <p className="text-xs text-[--ag-muted]">{level.sub}</p>
@@ -138,14 +137,14 @@ function PhaseTracker({ phases, completions, activePhase }: {
                 ) : locked ? (
                   <Lock className="h-4 w-4 text-[--ag-muted]" />
                 ) : (
-                  <span className="text-sm font-['JetBrains_Mono'] font-bold text-[--ag-accent]">
+                  <span className="text-sm font-mono font-semibold text-[--ag-accent]">
                     {i + 1}
                   </span>
                 )}
               </div>
               <div className="text-center">
                 <p className={cn(
-                  "text-[10px] font-bold uppercase tracking-wider",
+                  "text-[10px] font-semibold uppercase tracking-wider",
                   done && "text-emerald-400",
                   active && !done && "text-[--ag-accent]",
                   locked && "text-[--ag-muted]"
@@ -221,7 +220,7 @@ function PhaseCard({
           <div>
             <div className="flex items-center gap-2 mb-1">
               <span className={cn(
-                "text-xs font-bold uppercase tracking-widest font-['JetBrains_Mono']",
+                "text-xs font-semibold uppercase tracking-widest font-mono",
                 isLocked ? "text-[--ag-muted]" : completion >= 70 ? "text-emerald-400" : "text-[--ag-accent]"
               )}>
                 Phase {index + 1}
@@ -229,13 +228,13 @@ function PhaseCard({
               <span className="text-xs text-[--ag-muted]">·</span>
               <span className="text-xs text-[--ag-muted]">{phase.period}</span>
               {isActive && (
-                <span className="text-[10px] font-bold px-1.5 py-0.5 bg-[--ag-accent]/20 text-[--ag-accent] border border-[--ag-accent]/30">
+                <span className="text-[10px] font-semibold px-1.5 py-0.5 bg-[--ag-accent]/20 text-[--ag-accent] border border-[--ag-accent]/30">
                   YOU ARE HERE
                 </span>
               )}
             </div>
             <h3 className={cn(
-              "font-['Syne'] font-bold text-base",
+              "font-semibold text-base",
               isLocked ? "text-[--ag-muted]" : "text-[--ag-text]"
             )}>
               {phase.title}
@@ -246,7 +245,7 @@ function PhaseCard({
           {/* Phase completion bar */}
           <div className="text-right shrink-0">
             <p className={cn(
-              "text-lg font-['JetBrains_Mono'] font-bold",
+              "text-lg font-mono font-semibold",
               isLocked ? "text-[--ag-muted]" : completion >= 70 ? "text-emerald-400" : "text-[--ag-accent]"
             )}>
               {Math.round(completion)}%
@@ -300,7 +299,7 @@ function PhaseCard({
         )}>
           <span className="shrink-0 mt-0.5">🎯</span>
           <p className={cn(isLocked ? "text-[--ag-muted]" : "text-[--ag-text]")}>
-            <span className="font-bold">Milestone: </span>
+            <span className="font-semibold">Milestone: </span>
             {phase.milestone}
           </p>
         </div>
@@ -318,15 +317,15 @@ function ProjectCard({ project }: { project: {
   return (
     <div className={cn("border p-4 space-y-3 transition-all hover:brightness-110", s.bg, s.border)}>
       <div className="flex items-start justify-between gap-2">
-        <h4 className="font-['Syne'] font-bold text-[--ag-text] text-sm leading-tight">{project.title}</h4>
-        <span className={cn("shrink-0 text-[10px] font-bold px-2 py-0.5 border flex items-center gap-1", s.badge)}>
+        <h4 className="font-semibold text-[--ag-text] text-sm leading-tight">{project.title}</h4>
+        <span className={cn("shrink-0 text-[10px] font-semibold px-2 py-0.5 border flex items-center gap-1", s.badge)}>
           {s.icon} {project.difficulty}
         </span>
       </div>
       <p className="text-xs text-[--ag-muted] leading-relaxed">{project.description}</p>
       <div className="flex flex-wrap gap-1.5">
         {project.techStack.map((t) => (
-          <span key={t} className="text-[10px] px-2 py-0.5 bg-[--ag-bg] border border-[--ag-border] text-[--ag-muted] font-['JetBrains_Mono']">
+          <span key={t} className="text-[10px] px-2 py-0.5 bg-[--ag-bg] border border-[--ag-border] text-[--ag-muted] font-mono">
             {t}
           </span>
         ))}
@@ -346,8 +345,8 @@ function JobLevelCard({ level }: { level: { level: "Entry" | "Mid" | "Senior"; t
   return (
     <div className={cn("bg-[--ag-surface] border p-5 flex-1 min-w-0 space-y-3", s.ring)}>
       <div>
-        <span className="text-[10px] font-bold uppercase tracking-widest" style={{ color: s.accent }}>{s.label}</span>
-        <p className="font-['Syne'] font-bold text-[--ag-text] text-sm mt-1 leading-tight">
+        <span className="text-[10px] font-semibold uppercase tracking-widest" style={{ color: s.accent }}>{s.label}</span>
+        <p className="font-semibold text-[--ag-text] text-sm mt-1 leading-tight">
           {level.titles[0]}
         </p>
         {level.titles[1] && (
@@ -357,12 +356,12 @@ function JobLevelCard({ level }: { level: { level: "Entry" | "Mid" | "Senior"; t
 
       <div className="flex items-center justify-between gap-2">
         <div>
-          <p className="text-[10px] text-[--ag-muted] font-bold uppercase tracking-wider">Salary</p>
-          <p className="font-['JetBrains_Mono'] font-bold text-sm" style={{ color: s.accent }}>{level.salary}</p>
+          <p className="text-[10px] text-[--ag-muted] font-semibold uppercase tracking-wider">Salary</p>
+          <p className="font-mono font-semibold text-sm" style={{ color: s.accent }}>{level.salary}</p>
         </div>
         <div className="text-right">
-          <p className="text-[10px] text-[--ag-muted] font-bold uppercase tracking-wider">Experience</p>
-          <p className="text-xs text-[--ag-text] font-bold">{level.experience}</p>
+          <p className="text-[10px] text-[--ag-muted] font-semibold uppercase tracking-wider">Experience</p>
+          <p className="text-xs text-[--ag-text] font-semibold">{level.experience}</p>
         </div>
       </div>
 
@@ -384,7 +383,7 @@ function NoCareerGoal() {
   return (
     <div className="flex flex-col items-center justify-center min-h-[60vh] text-center px-4">
       <div className="text-6xl mb-6">🗺️</div>
-      <h2 className="font-['Syne'] font-extrabold text-2xl text-[--ag-text] mb-3">
+      <h2 className="font-semibold text-2xl text-[--ag-text] mb-3">
         Your roadmap is waiting
       </h2>
       <p className="text-[--ag-muted] max-w-sm text-sm leading-relaxed mb-6">
@@ -392,7 +391,7 @@ function NoCareerGoal() {
       </p>
       <button
         onClick={() => navigate("/onboarding/jobseeker")}
-        className="flex items-center gap-2 px-6 py-3 bg-[--ag-accent] text-white font-bold text-sm hover:brightness-110 transition-all"
+        className="flex items-center gap-2 px-6 py-3 bg-[--ag-accent] text-white font-semibold text-sm hover:brightness-110 transition-all"
       >
         Take the Career Quiz <ChevronRight className="h-4 w-4" />
       </button>
@@ -539,11 +538,8 @@ export default function CareerRoadmap() {
   const checkedCount = [...checked].length;
 
   return (
-    <div className="min-h-screen bg-[--ag-bg]">
-      <DashboardSidebar />
-      <div className="pl-64 min-h-screen">
-        <DashboardHeader />
-        <main className="max-w-5xl mx-auto pb-16">
+    <StudentLayout>
+        <div className="max-w-5xl mx-auto pb-16">
 
           {!pathKey || !roadmap || !careerPath ? (
             <NoCareerGoal />
@@ -575,29 +571,29 @@ export default function CareerRoadmap() {
                     {/* Career Info */}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-2">
-                        <span className="text-xs font-bold uppercase tracking-widest text-[--ag-muted] font-['JetBrains_Mono']">
+                        <span className="text-xs font-semibold uppercase tracking-widest text-[--ag-muted] font-mono">
                           Career Roadmap
                         </span>
                         <span className="text-[--ag-muted]">·</span>
-                        <span className="text-xs font-bold uppercase tracking-widest" style={{ color: careerPath.demandLevel === "Explosive" ? "#10B981" : "#0E7490" }}>
+                        <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: careerPath.demandLevel === "Explosive" ? "#10B981" : "#0E7490" }}>
                           {careerPath.demandLevel} Demand
                         </span>
                       </div>
-                      <h1 className="font-['Syne'] font-extrabold text-3xl sm:text-4xl text-[--ag-text] tracking-tight flex items-center gap-3 mb-3">
+                      <h1 className="font-semibold text-3xl sm:text-4xl text-[--ag-text] tracking-tight flex items-center gap-3 mb-3">
                         <span className="text-4xl">{careerPath.emoji}</span>
                         {careerPath.label}
                       </h1>
                       <p className="text-[--ag-muted] text-sm leading-relaxed max-w-md">{roadmap.summary}</p>
 
                       <div className="flex flex-wrap items-center gap-3 mt-4">
-                        <span className="flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 bg-[--ag-accent]/15 border border-[--ag-accent]/30 text-[--ag-accent]">
+                        <span className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 bg-[--ag-accent]/15 border border-[--ag-accent]/30 text-[--ag-accent]">
                           <Briefcase className="h-3 w-3" /> {careerPath.salaryRange}
                         </span>
                         <span className="text-[10px] text-[--ag-muted] basis-full">{SALARY_DISCLAIMER}</span>
-                        <span className="flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 bg-[--ag-surface] border border-[--ag-border] text-[--ag-muted]">
+                        <span className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 bg-[--ag-surface] border border-[--ag-border] text-[--ag-muted]">
                           ⏱ 6-month roadmap
                         </span>
-                        <span className="flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 bg-[--ag-surface] border border-[--ag-border] text-[--ag-muted]">
+                        <span className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 bg-[--ag-surface] border border-[--ag-border] text-[--ag-muted]">
                           🎯 {allSkills.length} skills tracked
                         </span>
                         {checkedCount > 0 && (
@@ -632,11 +628,11 @@ export default function CareerRoadmap() {
                 {/* ── PHASE TIMELINE ───────────────────────────────────────── */}
                 <section>
                   <div className="flex items-center gap-3 mb-5">
-                    <h2 className="font-['Syne'] font-extrabold text-lg text-[--ag-text] uppercase tracking-wide">
+                    <h2 className="font-semibold text-lg text-[--ag-text] uppercase tracking-wide">
                       Skill Roadmap
                     </h2>
                     <div className="flex-1 h-px bg-[--ag-border]" />
-                    <span className="text-xs text-[--ag-muted] font-['JetBrains_Mono']">
+                    <span className="text-xs text-[--ag-muted] font-mono">
                       {phaseData.reduce((a, p) => a + p.skills.filter((s) => s.learned).length, 0)} / {allSkills.length} skills
                     </span>
                   </div>
@@ -676,7 +672,7 @@ export default function CareerRoadmap() {
                 {/* ── PROJECT IDEAS ─────────────────────────────────────────── */}
                 <section>
                   <div className="flex items-center gap-3 mb-5">
-                    <h2 className="font-['Syne'] font-extrabold text-lg text-[--ag-text] uppercase tracking-wide">
+                    <h2 className="font-semibold text-lg text-[--ag-text] uppercase tracking-wide">
                       Portfolio Projects
                     </h2>
                     <div className="flex-1 h-px bg-[--ag-border]" />
@@ -695,7 +691,7 @@ export default function CareerRoadmap() {
                 {/* ── JOB PROGRESSION ──────────────────────────────────────── */}
                 <section>
                   <div className="flex items-center gap-3 mb-5">
-                    <h2 className="font-['Syne'] font-extrabold text-lg text-[--ag-text] uppercase tracking-wide">
+                    <h2 className="font-semibold text-lg text-[--ag-text] uppercase tracking-wide">
                       Job Progression
                     </h2>
                     <div className="flex-1 h-px bg-[--ag-border]" />
@@ -720,7 +716,7 @@ export default function CareerRoadmap() {
                 {/* ── TOP COMPANIES ─────────────────────────────────────────── */}
                 <section>
                   <div className="flex items-center gap-3 mb-5">
-                    <h2 className="font-['Syne'] font-extrabold text-lg text-[--ag-text] uppercase tracking-wide">
+                    <h2 className="font-semibold text-lg text-[--ag-text] uppercase tracking-wide">
                       Top Companies Hiring
                     </h2>
                     <div className="flex-1 h-px bg-[--ag-border]" />
@@ -729,7 +725,7 @@ export default function CareerRoadmap() {
                     {roadmap.topCompanies.map((company) => (
                       <span
                         key={company}
-                        className="flex items-center gap-2 px-3 py-1.5 bg-[--ag-surface] border border-[--ag-border] text-xs font-bold text-[--ag-text] hover:border-[--ag-accent]/40 transition-colors"
+                        className="flex items-center gap-2 px-3 py-1.5 bg-[--ag-surface] border border-[--ag-border] text-xs font-semibold text-[--ag-text] hover:border-[--ag-accent]/40 transition-colors"
                       >
                         <Building2 className="h-3 w-3 text-[--ag-muted]" />
                         {company}
@@ -744,7 +740,7 @@ export default function CareerRoadmap() {
                   style={{ background: "linear-gradient(135deg, rgba(14,116,144,0.08), transparent)" }}
                 >
                   <div>
-                    <p className="font-['Syne'] font-bold text-[--ag-text]">
+                    <p className="font-semibold text-[--ag-text]">
                       {readinessPct >= 60
                         ? "You're ready to start applying!"
                         : "Keep building your skills — then apply"}
@@ -758,13 +754,13 @@ export default function CareerRoadmap() {
                   <div className="flex gap-3 shrink-0">
                     <button
                       onClick={() => navigate("/ats-check")}
-                      className="px-4 py-2 border border-[--ag-accent] text-[--ag-accent] text-xs font-bold hover:bg-[--ag-accent-dim] transition-all"
+                      className="px-4 py-2 border border-[--ag-accent] text-[--ag-accent] text-xs font-semibold hover:bg-[--ag-accent-dim] transition-all"
                     >
                       Check ATS Match
                     </button>
                     <button
                       onClick={() => navigate("/careers")}
-                      className="flex items-center gap-2 px-4 py-2 bg-[--ag-accent] text-white text-xs font-bold hover:brightness-110 transition-all"
+                      className="flex items-center gap-2 px-4 py-2 bg-[--ag-accent] text-white text-xs font-semibold hover:brightness-110 transition-all"
                     >
                       Browse Jobs <Zap className="h-3.5 w-3.5" />
                     </button>
@@ -773,8 +769,7 @@ export default function CareerRoadmap() {
               </div>
             </>
           )}
-        </main>
-      </div>
-    </div>
+        </div>
+  </StudentLayout>
   );
 }

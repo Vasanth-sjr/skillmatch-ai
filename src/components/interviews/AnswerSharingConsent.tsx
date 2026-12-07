@@ -46,7 +46,7 @@ export function AnswerSharingConsent({
         </div>
 
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-bold text-[--ag-text]">
+          <p className="text-sm font-semibold text-[--ag-text]">
             {enabled ? "Employers can read your answers" : "Your answers are private"}
           </p>
           <p className="text-[11px] text-[--ag-muted] mt-1">
@@ -67,7 +67,7 @@ export function AnswerSharingConsent({
           onClick={toggle}
           disabled={saving}
           className={cn(
-            "shrink-0 px-3 py-1.5 text-xs font-bold uppercase tracking-wider border transition-all",
+            "shrink-0 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider border transition-all",
             saving && "opacity-50 cursor-wait",
             enabled
               ? "bg-[--ag-surface] border-[--ag-border] text-[--ag-muted] hover:border-[--ag-danger]/40 hover:text-[--ag-danger]"

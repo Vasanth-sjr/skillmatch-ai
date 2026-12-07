@@ -183,7 +183,7 @@ export default function CandidateView() {
       <DashboardLayout>
         <div className="text-center py-20 border border-dashed border-[--ag-border]">
           <User className="h-10 w-10 text-[--ag-border] mx-auto mb-4" />
-          <p className="font-bold text-[--ag-muted]">Candidate not found</p>
+          <p className="font-semibold text-[--ag-muted]">Candidate not found</p>
           <button onClick={() => navigate("/hr/candidates")}
             className="mt-4 text-xs text-[--ag-accent] hover:underline">← Back to candidates</button>
         </div>
@@ -197,18 +197,18 @@ export default function CandidateView() {
 
         {/* Back */}
         <button onClick={() => navigate("/hr/candidates")}
-          className="inline-flex items-center gap-2 text-xs font-bold text-[--ag-muted] hover:text-[--ag-accent] transition-colors">
+          className="inline-flex items-center gap-2 text-xs font-semibold text-[--ag-muted] hover:text-[--ag-accent] transition-colors">
           <ArrowLeft className="h-3.5 w-3.5" /> Back to candidates
         </button>
 
         {/* Identity card */}
         <div className="bg-[--ag-surface] border border-[--ag-border] p-6">
           <div className="flex items-start gap-5">
-            <div className="h-14 w-14 bg-[--ag-accent-dim] flex items-center justify-center shrink-0 font-black text-xl text-[--ag-accent]">
+            <div className="h-14 w-14 bg-[--ag-accent-dim] flex items-center justify-center shrink-0 font-semibold text-xl text-[--ag-accent]">
               {candidate.full_name ? candidate.full_name.charAt(0).toUpperCase() : "?"}
             </div>
             <div className="flex-1 min-w-0">
-              <h1 className="text-2xl font-['Syne'] font-extrabold text-[--ag-text]">{candidate.full_name ?? "Unknown"}</h1>
+              <h1 className="text-2xl font-semibold text-[--ag-text]">{candidate.full_name ?? "Unknown"}</h1>
               {candidate.headline && <p className="text-[--ag-muted] mt-0.5">{candidate.headline}</p>}
               <div className="flex flex-wrap gap-3 mt-2 text-xs text-[--ag-muted]">
                 {candidate.email && (
@@ -218,7 +218,7 @@ export default function CandidateView() {
                   <span className="flex items-center gap-1"><MapPin className="h-3 w-3" /> {candidate.location}</span>
                 )}
                 {goalPath && (
-                  <span className="flex items-center gap-1 font-bold text-[--ag-accent]">
+                  <span className="flex items-center gap-1 font-semibold text-[--ag-accent]">
                     {goalPath.emoji} {goalPath.label}
                   </span>
                 )}
@@ -226,19 +226,19 @@ export default function CandidateView() {
               <div className="flex gap-3 mt-3">
                 {candidate.linkedin_url && (
                   <a href={candidate.linkedin_url} target="_blank" rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 text-xs font-bold text-[--ag-accent] hover:underline">
+                    className="flex items-center gap-1.5 text-xs font-semibold text-[--ag-accent] hover:underline">
                     <Linkedin className="h-3.5 w-3.5" /> LinkedIn
                   </a>
                 )}
                 {candidate.github_url && (
                   <a href={candidate.github_url} target="_blank" rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 text-xs font-bold text-[--ag-accent] hover:underline">
+                    className="flex items-center gap-1.5 text-xs font-semibold text-[--ag-accent] hover:underline">
                     <Github className="h-3.5 w-3.5" /> GitHub
                   </a>
                 )}
                 {candidate.portfolio_url && (
                   <a href={candidate.portfolio_url} target="_blank" rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 text-xs font-bold text-[--ag-accent] hover:underline">
+                    className="flex items-center gap-1.5 text-xs font-semibold text-[--ag-accent] hover:underline">
                     <Globe className="h-3.5 w-3.5" /> Portfolio
                   </a>
                 )}
@@ -258,11 +258,11 @@ export default function CandidateView() {
             {/* Skills */}
             {candidate.skills?.length > 0 && (
               <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
-                <h2 className="font-['Syne'] font-bold text-[--ag-text] text-sm uppercase tracking-wide mb-3">Skills</h2>
+                <h2 className="font-semibold text-[--ag-text] text-sm uppercase tracking-wide mb-3">Skills</h2>
                 <div className="flex flex-wrap gap-1.5">
                   {candidate.skills.map(s => (
                     <span key={s} className={cn(
-                      "text-xs px-2.5 py-1 border font-bold uppercase tracking-wider",
+                      "text-xs px-2.5 py-1 border font-semibold uppercase tracking-wider",
                       goalPath && goalPath.coreSkills?.includes(s)
                         ? "bg-[--ag-accent-dim] border-[--ag-accent]/30 text-[--ag-accent]"
                         : "bg-[--ag-bg] border-[--ag-border] text-[--ag-muted]"
@@ -277,7 +277,7 @@ export default function CandidateView() {
             {/* About */}
             {candidate.bio && (
               <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
-                <h2 className="font-['Syne'] font-bold text-[--ag-text] text-sm uppercase tracking-wide mb-3">About</h2>
+                <h2 className="font-semibold text-[--ag-text] text-sm uppercase tracking-wide mb-3">About</h2>
                 <p className="text-sm text-[--ag-muted] leading-relaxed">{candidate.bio}</p>
               </div>
             )}
@@ -289,14 +289,14 @@ export default function CandidateView() {
             {/* Experience */}
             {candidate.experience?.length > 0 && (
               <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
-                <h2 className="font-['Syne'] font-bold text-[--ag-text] text-sm uppercase tracking-wide mb-3 flex items-center gap-2">
+                <h2 className="font-semibold text-[--ag-text] text-sm uppercase tracking-wide mb-3 flex items-center gap-2">
                   <Briefcase className="h-4 w-4 text-[--ag-accent]" /> Experience
                 </h2>
                 <div className="space-y-4">
                   {candidate.experience.map((e: any, i: number) => (
                     <div key={e.id ?? i} className="border-l-2 border-[--ag-accent]/30 pl-3">
-                      <p className="font-bold text-[--ag-text] text-sm">{e.title}</p>
-                      <p className="text-xs font-bold text-[--ag-accent]">{e.company}</p>
+                      <p className="font-semibold text-[--ag-text] text-sm">{e.title}</p>
+                      <p className="text-xs font-semibold text-[--ag-accent]">{e.company}</p>
                       <p className="text-xs text-[--ag-muted] mt-0.5">{expLabel(e)}</p>
                       {e.description && (
                         <p className="text-xs text-[--ag-muted] mt-1 leading-relaxed">{e.description}</p>
@@ -310,15 +310,15 @@ export default function CandidateView() {
             {/* Education */}
             {candidate.education?.length > 0 && (
               <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
-                <h2 className="font-['Syne'] font-bold text-[--ag-text] text-sm uppercase tracking-wide mb-3 flex items-center gap-2">
+                <h2 className="font-semibold text-[--ag-text] text-sm uppercase tracking-wide mb-3 flex items-center gap-2">
                   <GraduationCap className="h-4 w-4 text-[--ag-accent]" /> Education
                 </h2>
                 <div className="space-y-4">
                   {candidate.education.map((e: any, i: number) => (
                     <div key={e.id ?? i} className="border-l-2 border-[--ag-accent]/30 pl-3">
-                      <p className="font-bold text-[--ag-text] text-sm">{e.degree}</p>
+                      <p className="font-semibold text-[--ag-text] text-sm">{e.degree}</p>
                       {e.fieldOfStudy && <p className="text-xs text-[--ag-muted]">{e.fieldOfStudy}</p>}
-                      <p className="text-xs font-bold text-[--ag-accent]">{e.institution}</p>
+                      <p className="text-xs font-semibold text-[--ag-accent]">{e.institution}</p>
                       <p className="text-xs text-[--ag-muted] mt-0.5">{eduLabel(e)}</p>
                     </div>
                   ))}
@@ -329,7 +329,7 @@ export default function CandidateView() {
 
           {/* Right: Applications + Status management */}
           <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
-            <h2 className="font-['Syne'] font-bold text-[--ag-text] text-sm uppercase tracking-wide mb-4 flex items-center gap-2">
+            <h2 className="font-semibold text-[--ag-text] text-sm uppercase tracking-wide mb-4 flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 text-[--ag-accent]" /> Applications
             </h2>
 
@@ -341,7 +341,7 @@ export default function CandidateView() {
               <div className="space-y-4">
                 {applications.map(app => (
                   <div key={app.id} className="border border-[--ag-border] p-4 bg-[--ag-bg]">
-                    <p className="font-bold text-[--ag-text] text-sm mb-1">{app.job?.title ?? "Unknown"}</p>
+                    <p className="font-semibold text-[--ag-text] text-sm mb-1">{app.job?.title ?? "Unknown"}</p>
                     <p className="text-xs text-[--ag-muted] mb-3">{relativeDate(app.applied_at)}</p>
 
                     {app.cover_note && (
@@ -351,7 +351,7 @@ export default function CandidateView() {
                     )}
 
                     <div className="flex items-center gap-2 mb-3">
-                      <span className={cn("text-xs font-bold px-2.5 py-1 border capitalize", STATUS_STYLES[app.status as Status] ?? STATUS_STYLES.applied)}>
+                      <span className={cn("text-xs font-semibold px-2.5 py-1 border capitalize", STATUS_STYLES[app.status as Status] ?? STATUS_STYLES.applied)}>
                         {app.status}
                       </span>
                     </div>

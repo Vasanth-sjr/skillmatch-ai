@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
-import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
+import { StudentLayout } from "@/components/dashboard/StudentLayout";
 import { useAuth } from "@/components/AuthProvider";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
@@ -142,15 +141,12 @@ const AIAnalysis = () => {
   const maxDemand = skillDemand[0]?.count || 1;
 
   return (
-    <div className="min-h-screen bg-[--ag-bg]">
-      <DashboardSidebar />
-      <div className="pl-64 min-h-screen transition-all duration-300">
-        <DashboardHeader />
-        <main className="p-6 space-y-6">
+    <StudentLayout>
+        <div className="space-y-6">
 
           {/* Header */}
           <div>
-            <h1 className="text-3xl font-['Syne'] font-extrabold text-[--ag-text] tracking-tight flex items-center gap-3">
+            <h1 className="text-3xl font-semibold text-[--ag-text] tracking-tight flex items-center gap-3">
               <Brain className="h-8 w-8 text-[--ag-accent]" />
               AI Profile Analysis
             </h1>
@@ -162,7 +158,7 @@ const AIAnalysis = () => {
           {loading ? (
             <div className="flex items-center justify-center py-24 gap-3 text-[--ag-muted]">
               <Loader2 className="h-5 w-5 animate-spin text-[--ag-accent]" />
-              <span className="text-sm font-['JetBrains_Mono']">Analysing platform data…</span>
+              <span className="text-sm font-mono">Analysing platform data…</span>
             </div>
           ) : (
             <div className="space-y-6 animate-in fade-in duration-400">
@@ -178,9 +174,9 @@ const AIAnalysis = () => {
                   <div key={label} className="rounded-none bg-[--ag-surface] border border-[--ag-border] p-4">
                     <div className="flex items-center gap-2 mb-2">
                       <Icon className={cn("h-4 w-4", color)} />
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-[--ag-muted]">{label}</p>
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-[--ag-muted]">{label}</p>
                     </div>
-                    <p className="text-2xl font-['JetBrains_Mono'] font-extrabold text-[--ag-text]">{value}</p>
+                    <p className="text-2xl font-mono font-semibold text-[--ag-text]">{value}</p>
                     <p className="text-[10px] text-[--ag-muted] mt-0.5">{sub}</p>
                   </div>
                 ))}
@@ -192,13 +188,13 @@ const AIAnalysis = () => {
                 {/* Skill Demand Map */}
                 <div className="lg:col-span-7 rounded-none bg-[--ag-surface] border border-[--ag-border] p-5">
                   <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-[--ag-muted] flex items-center gap-2">
+                    <h2 className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted] flex items-center gap-2">
                       <TrendingUp className="h-4 w-4 text-[--ag-accent]" />
                       Skill Demand — Top {skillDemand.length} across all active jobs
                     </h2>
-                    <span className="text-xs text-[--ag-muted] font-['JetBrains_Mono']">
+                    <span className="text-xs text-[--ag-muted] font-mono">
                       You have{" "}
-                      <span className="text-[--ag-success] font-bold">{haveCount}</span>/{skillDemand.length}
+                      <span className="text-[--ag-success] font-semibold">{haveCount}</span>/{skillDemand.length}
                     </span>
                   </div>
 
@@ -209,7 +205,7 @@ const AIAnalysis = () => {
                       {skillDemand.map(({ skill, count, have }) => (
                         <div key={skill} className="flex items-center gap-3">
                           <div className="w-28 shrink-0">
-                            <p className={cn("text-xs font-bold truncate", have ? "text-[--ag-text]" : "text-[--ag-muted]")}>
+                            <p className={cn("text-xs font-semibold truncate", have ? "text-[--ag-text]" : "text-[--ag-muted]")}>
                               {skill}
                             </p>
                           </div>
@@ -219,7 +215,7 @@ const AIAnalysis = () => {
                               style={{ width: `${(count / maxDemand) * 100}%` }}
                             />
                           </div>
-                          <span className="text-[10px] font-['JetBrains_Mono'] text-[--ag-muted] w-6 text-right">{count}</span>
+                          <span className="text-[10px] font-mono text-[--ag-muted] w-6 text-right">{count}</span>
                           {have ? (
                             <CheckCircle className="h-3.5 w-3.5 text-[--ag-success] shrink-0" />
                           ) : (
@@ -245,7 +241,7 @@ const AIAnalysis = () => {
 
                   {/* Application Funnel */}
                   <div className="rounded-none bg-[--ag-surface] border border-[--ag-border] p-5">
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-[--ag-muted] flex items-center gap-2 mb-4">
+                    <h2 className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted] flex items-center gap-2 mb-4">
                       <Target className="h-4 w-4 text-[--ag-warning]" />
                       My Application Funnel
                     </h2>
@@ -258,10 +254,10 @@ const AIAnalysis = () => {
                         {appFunnel.map(({ status, count, color }) => (
                           <div key={status} className="space-y-1">
                             <div className="flex items-center justify-between">
-                              <span className={cn("text-xs font-bold capitalize", STATUS_TEXT[status] || "text-[--ag-muted]")}>
+                              <span className={cn("text-xs font-semibold capitalize", STATUS_TEXT[status] || "text-[--ag-muted]")}>
                                 {status}
                               </span>
-                              <span className="text-xs font-['JetBrains_Mono'] text-[--ag-text]">
+                              <span className="text-xs font-mono text-[--ag-text]">
                                 {count} / {totalApps}
                               </span>
                             </div>
@@ -280,12 +276,12 @@ const AIAnalysis = () => {
                   {/* Profile Completeness */}
                   <div className="rounded-none bg-[--ag-surface] border border-[--ag-border] p-5">
                     <div className="flex items-center justify-between mb-3">
-                      <h2 className="text-xs font-bold uppercase tracking-wider text-[--ag-muted] flex items-center gap-2">
+                      <h2 className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted] flex items-center gap-2">
                         <User className="h-4 w-4 text-[--ag-accent]" />
                         Profile Completeness
                       </h2>
                       <span className={cn(
-                        "text-xl font-['JetBrains_Mono'] font-extrabold",
+                        "text-xl font-mono font-semibold",
                         completeness >= 70 ? "text-[--ag-success]" : "text-[--ag-warning]",
                       )}>
                         {completeness}%
@@ -307,7 +303,7 @@ const AIAnalysis = () => {
                           ) : (
                             <XCircle className="h-3 w-3 text-[--ag-danger] shrink-0" />
                           )}
-                          <span className={cn("text-[10px]", done ? "text-[--ag-muted]" : "text-[--ag-text] font-bold")}>
+                          <span className={cn("text-[10px]", done ? "text-[--ag-muted]" : "text-[--ag-text] font-semibold")}>
                             {label}
                           </span>
                         </div>
@@ -320,14 +316,14 @@ const AIAnalysis = () => {
               {/* ── Smart action items ── */}
               {actions.length > 0 && (
                 <div className="rounded-none bg-[--ag-surface] border border-[--ag-border] p-5">
-                  <h2 className="text-xs font-bold uppercase tracking-wider text-[--ag-muted] flex items-center gap-2 mb-4">
+                  <h2 className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted] flex items-center gap-2 mb-4">
                     <Zap className="h-4 w-4 text-[--ag-accent]" />
                     Smart Recommendations — based on real platform data
                   </h2>
                   <div className="space-y-3">
                     {actions.map((action, i) => (
                       <div key={i} className="flex items-start gap-3 p-3 bg-[--ag-bg] border border-[--ag-border]">
-                        <span className="text-xs font-['JetBrains_Mono'] font-bold text-[--ag-accent] shrink-0 mt-0.5">
+                        <span className="text-xs font-mono font-semibold text-[--ag-accent] shrink-0 mt-0.5">
                           {String(i + 1).padStart(2, "0")}
                         </span>
                         <p className="text-sm text-[--ag-text]">{action}</p>
@@ -339,9 +335,8 @@ const AIAnalysis = () => {
 
             </div>
           )}
-        </main>
-      </div>
-    </div>
+        </div>
+  </StudentLayout>
   );
 };
 

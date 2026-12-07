@@ -79,12 +79,12 @@ function FitScoreBadge({ score, breakdown }: { score: number; breakdown: ReturnT
   return (
     <div className="flex flex-col items-center gap-1 min-w-[72px]">
       <div
-        className="w-14 h-14 rounded-full flex items-center justify-center border-2 font-['JetBrains_Mono'] font-extrabold text-lg"
+        className="w-14 h-14 rounded-full flex items-center justify-center border-2 font-mono font-semibold text-lg"
         style={{ borderColor: color, color, boxShadow: `0 0 12px ${color}30` }}
       >
         {score}
       </div>
-      <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color }}>
+      <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color }}>
         {label}
       </span>
       <div className="text-[9px] text-[--ag-muted] text-center leading-tight">
@@ -248,12 +248,12 @@ export default function Candidates() {
         {/* Header */}
         <div className="flex items-center justify-between flex-wrap gap-3">
           <div>
-            <h1 className="text-2xl font-['Syne'] font-extrabold text-[--ag-text] flex items-center gap-2">
+            <h1 className="text-2xl font-semibold text-[--ag-text] flex items-center gap-2">
               <Users className="h-6 w-6 text-[--ag-accent]" /> Candidates
             </h1>
             <p className="text-[--ag-muted] text-sm mt-0.5">
               {selectedJobTitle
-                ? <>Viewing applicants for <span className="text-[--ag-accent] font-bold">{selectedJobTitle}</span> · sorted by fit score</>
+                ? <>Viewing applicants for <span className="text-[--ag-accent] font-semibold">{selectedJobTitle}</span> · sorted by fit score</>
                 : "Review and manage all applicants"}
             </p>
           </div>
@@ -262,7 +262,7 @@ export default function Candidates() {
           <button
             onClick={() => setSortByScore(v => !v)}
             className={cn(
-              "flex items-center gap-2 px-3 py-2 border text-xs font-bold transition-all",
+              "flex items-center gap-2 px-3 py-2 border text-xs font-semibold transition-all",
               sortByScore
                 ? "border-[--ag-accent] bg-[--ag-accent] text-white"
                 : "border-[--ag-border] text-[--ag-muted] hover:border-[--ag-accent]/50"
@@ -277,7 +277,7 @@ export default function Candidates() {
             claims are independently backed, which is the screening step
             this platform exists to make possible. */}
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-xs font-bold uppercase tracking-wider text-[--ag-muted]">Evidence:</span>
+          <span className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">Evidence:</span>
           {([
             ["all", "All candidates"],
             ["any", "Has corroborated skills"],
@@ -287,7 +287,7 @@ export default function Candidates() {
               key={key}
               onClick={() => setEvidenceFilter(key)}
               className={cn(
-                "flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold border transition-all",
+                "flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border transition-all",
                 evidenceFilter === key
                   ? "bg-[--ag-success] border-[--ag-success] text-white"
                   : "bg-[--ag-surface] border-[--ag-border] text-[--ag-muted] hover:border-[--ag-success]/40",
@@ -335,7 +335,7 @@ export default function Candidates() {
                 key={s}
                 onClick={() => setStatusFilter(s)}
                 className={cn(
-                  "px-3 py-1.5 text-xs font-bold border transition-all",
+                  "px-3 py-1.5 text-xs font-semibold border transition-all",
                   statusFilter === s
                     ? "border-[--ag-accent] bg-[--ag-accent] text-white"
                     : "border-[--ag-border] text-[--ag-muted] hover:border-[--ag-accent]/50"
@@ -358,7 +358,7 @@ export default function Candidates() {
         ) : filtered.length === 0 ? (
           <div className="text-center py-20 border border-dashed border-[--ag-border]">
             <Users className="h-10 w-10 text-[--ag-border] mx-auto mb-3" />
-            <p className="font-bold text-[--ag-muted]">No candidates found</p>
+            <p className="font-semibold text-[--ag-muted]">No candidates found</p>
             <p className="text-xs text-[--ag-muted] mt-1">Post a job to start receiving applications.</p>
           </div>
         ) : (
@@ -387,7 +387,7 @@ export default function Candidates() {
                     {/* Rank badge (only when sorted by score) */}
                     {sortByScore && (
                       <div className={cn(
-                        "shrink-0 w-8 h-8 flex items-center justify-center font-['JetBrains_Mono'] font-extrabold text-sm border",
+                        "shrink-0 w-8 h-8 flex items-center justify-center font-mono font-semibold text-sm border",
                         rank === 0 ? "bg-amber-500/20 border-amber-500/50 text-amber-400" :
                         rank === 1 ? "bg-slate-500/20 border-slate-400/50 text-slate-300" :
                         rank === 2 ? "bg-orange-800/20 border-orange-700/50 text-orange-400" :
@@ -400,19 +400,19 @@ export default function Candidates() {
                     {/* Candidate info */}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-3 mb-1 flex-wrap">
-                        <div className="h-9 w-9 bg-[--ag-accent-dim] flex items-center justify-center shrink-0 font-bold text-[--ag-accent] text-sm">
+                        <div className="h-9 w-9 bg-[--ag-accent-dim] flex items-center justify-center shrink-0 font-semibold text-[--ag-accent] text-sm">
                           {p?.full_name ? p.full_name.charAt(0).toUpperCase() : "?"}
                         </div>
                         <div>
-                          <p className="font-bold text-[--ag-text]">{p?.full_name ?? "Unknown"}</p>
-                          <p className="text-xs text-[--ag-muted] font-['JetBrains_Mono']">{p?.email ?? ""}</p>
+                          <p className="font-semibold text-[--ag-text]">{p?.full_name ?? "Unknown"}</p>
+                          <p className="text-xs text-[--ag-muted] font-mono">{p?.email ?? ""}</p>
                         </div>
                         {(() => {
                           const ev = p?.id ? evidenceSummaries[p.id] : undefined;
                           if (!ev || (ev.corroboratedSkills === 0 && ev.verifiedCertificates === 0)) return null;
                           return (
                             <span
-                              className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 border bg-[--ag-success]/10 border-[--ag-success]/40 text-[--ag-success]"
+                              className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 border bg-[--ag-success]/10 border-[--ag-success]/40 text-[--ag-success]"
                               title="Independently corroborated by SkillMatch"
                             >
                               <ShieldCheck className="h-3 w-3" />
@@ -422,7 +422,7 @@ export default function Candidates() {
                             </span>
                           );
                         })()}
-                        <span className={cn("ml-auto text-xs font-bold px-2.5 py-1 border", STATUS_STYLES[app.status as Status] ?? "")}>
+                        <span className={cn("ml-auto text-xs font-semibold px-2.5 py-1 border", STATUS_STYLES[app.status as Status] ?? "")}>
                           {app.status}
                         </span>
                       </div>
@@ -432,8 +432,8 @@ export default function Candidates() {
                       )}
 
                       <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[--ag-muted] mb-3">
-                        <span>Applied to: <span className="font-bold text-[--ag-text]">{app.job?.title ?? "Unknown"}</span></span>
-                        {goalPath && <span>{goalPath.emoji} <span className="text-[--ag-accent] font-bold">{goalPath.label}</span></span>}
+                        <span>Applied to: <span className="font-semibold text-[--ag-text]">{app.job?.title ?? "Unknown"}</span></span>
+                        {goalPath && <span>{goalPath.emoji} <span className="text-[--ag-accent] font-semibold">{goalPath.label}</span></span>}
                         <span>{relativeDate(app.applied_at)}</span>
                       </div>
 
@@ -448,7 +448,7 @@ export default function Candidates() {
                               <span
                                 key={s}
                                 className={cn(
-                                  "text-xs px-2 py-0.5 border font-bold",
+                                  "text-xs px-2 py-0.5 border font-semibold",
                                   showScore && isMatched
                                     ? "bg-emerald-950/60 border-emerald-500/40 text-emerald-300"
                                     : "bg-[--ag-bg] border-[--ag-border] text-[--ag-muted]"
@@ -468,7 +468,7 @@ export default function Candidates() {
                       {app.breakdown && jobFilter !== "all" && (
                         <div className="mt-3 pt-3 border-t border-[--ag-border]">
                           <div className="flex items-center gap-2 mb-1.5">
-                            <span className="text-[10px] font-bold uppercase tracking-widest text-[--ag-muted]">Fit Score Breakdown</span>
+                            <span className="text-[10px] font-semibold uppercase tracking-widest text-[--ag-muted]">Fit Score Breakdown</span>
                           </div>
                           <div className="grid grid-cols-3 gap-1.5 text-center">
                             {[
@@ -478,7 +478,7 @@ export default function Candidates() {
                             ].map(({ label, score, max }) => (
                               <div key={label} className="bg-[--ag-bg] border border-[--ag-border] px-1 py-1.5">
                                 <div className="text-[10px] text-[--ag-muted] mb-1">{label}</div>
-                                <div className="text-xs font-['JetBrains_Mono'] font-bold text-[--ag-accent]">
+                                <div className="text-xs font-mono font-semibold text-[--ag-accent]">
                                   {score}<span className="text-[--ag-muted] font-normal">/{max}</span>
                                 </div>
                               </div>
@@ -524,7 +524,7 @@ export default function Candidates() {
                       {p?.id && (
                         <button
                           onClick={() => navigate(`/hr/candidates/${p.id}`)}
-                          className="text-xs px-3 py-1.5 border border-[--ag-accent]/40 text-[--ag-accent] font-bold hover:bg-[--ag-accent-dim] transition-all flex items-center gap-1.5 w-full justify-center"
+                          className="text-xs px-3 py-1.5 border border-[--ag-accent]/40 text-[--ag-accent] font-semibold hover:bg-[--ag-accent-dim] transition-all flex items-center gap-1.5 w-full justify-center"
                         >
                           <ExternalLink className="h-3 w-3" /> View Profile
                         </button>

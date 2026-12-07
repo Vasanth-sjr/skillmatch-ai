@@ -24,7 +24,7 @@ export function QuickSearchPanel() {
 
   return (
     <div className="rounded-xl bg-card p-5 card-shadow border border-border">
-      <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-4">
+      <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-4">
         Quick Search
       </h3>
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">

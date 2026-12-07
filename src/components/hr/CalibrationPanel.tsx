@@ -45,7 +45,7 @@ export function CalibrationPanel({ employerId }: { employerId: string | undefine
   return (
     <div className="bg-[--ag-surface] border border-[--ag-border] p-5 space-y-3">
       <div>
-        <h2 className="font-['Syne'] font-bold text-[--ag-text] text-sm uppercase tracking-wide flex items-center gap-2">
+        <h2 className="font-semibold text-[--ag-text] text-sm uppercase tracking-wide flex items-center gap-2">
           <BarChart3 className="h-4 w-4 text-[--ag-accent]" /> Score Calibration
         </h2>
         <p className="text-[11px] text-[--ag-muted] mt-1">
@@ -61,7 +61,7 @@ export function CalibrationPanel({ employerId }: { employerId: string | undefine
 
       {report.interpretable && report.separation !== null && (
         <p className={cn(
-          "text-xs font-bold",
+          "text-xs font-semibold",
           report.separation > 0 ? "text-[--ag-success]" : "text-[--ag-warning]",
         )}>
           {report.separation > 0
@@ -78,7 +78,7 @@ export function CalibrationPanel({ employerId }: { employerId: string | undefine
           sooner and give the same question an earlier answer. */}
       {verdicts && verdicts.totalReviews > 0 && (
         <div className="pt-3 border-t border-[--ag-border] space-y-2">
-          <p className="text-[10px] font-extrabold uppercase tracking-wider text-[--ag-muted]">
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-[--ag-muted]">
             Reviewer verdict vs evidence
           </p>
 
@@ -88,7 +88,7 @@ export function CalibrationPanel({ employerId }: { employerId: string | undefine
                 <span className="text-[11px] text-[--ag-text] w-24 shrink-0 capitalize">
                   {r.recommendation.replace("_", " ")}
                 </span>
-                <span className="text-[10px] text-[--ag-muted] w-14 shrink-0 font-['JetBrains_Mono']">
+                <span className="text-[10px] text-[--ag-muted] w-14 shrink-0 font-mono">
                   n={r.reviewCount}
                 </span>
                 <div className="flex-1 h-2 bg-[--ag-border]">
@@ -99,7 +99,7 @@ export function CalibrationPanel({ employerId }: { employerId: string | undefine
                     />
                   )}
                 </div>
-                <span className="text-[11px] font-['JetBrains_Mono'] text-[--ag-muted] w-10 text-right shrink-0">
+                <span className="text-[11px] font-mono text-[--ag-muted] w-10 text-right shrink-0">
                   {r.meanConfidence === null ? "—" : `${Math.round(r.meanConfidence * 100)}%`}
                 </span>
               </div>
@@ -108,7 +108,7 @@ export function CalibrationPanel({ employerId }: { employerId: string | undefine
 
           {verdicts.interpretable && verdicts.ordersCorrectly !== null && (
             <p className={cn(
-              "text-xs font-bold",
+              "text-xs font-semibold",
               verdicts.ordersCorrectly ? "text-[--ag-success]" : "text-[--ag-warning]",
             )}>
               {verdicts.ordersCorrectly
@@ -124,7 +124,7 @@ export function CalibrationPanel({ employerId }: { employerId: string | undefine
       <div className="flex items-start gap-1.5 pt-2 border-t border-[--ag-border]">
         <Info className="h-3 w-3 mt-0.5 shrink-0 text-[--ag-muted]" />
         <p className="text-[11px] text-[--ag-muted]">
-          Module weights are <span className="font-bold text-[--ag-text]">never tuned automatically</span> from
+          Module weights are <span className="font-semibold text-[--ag-text]">never tuned automatically</span> from
           these outcomes. Hiring data encodes whatever preferences a process already
           had, and optimising a score to predict past decisions would reproduce them
           behind a number that looks objective. Changes stay a deliberate human call.
@@ -137,8 +137,8 @@ export function CalibrationPanel({ employerId }: { employerId: string | undefine
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="bg-[--ag-bg] border border-[--ag-border] px-3 py-2">
-      <p className="text-[10px] font-bold uppercase tracking-wider text-[--ag-muted]">{label}</p>
-      <p className="text-lg font-['JetBrains_Mono'] font-extrabold text-[--ag-text] leading-tight">{value}</p>
+      <p className="text-[10px] font-semibold uppercase tracking-wider text-[--ag-muted]">{label}</p>
+      <p className="text-lg font-mono font-semibold text-[--ag-text] leading-tight">{value}</p>
     </div>
   );
 }

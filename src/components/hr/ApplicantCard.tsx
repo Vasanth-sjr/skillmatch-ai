@@ -106,7 +106,7 @@ export function ApplicantCard({ applicant }: ApplicantCardProps) {
             <AuthenticityIcon className={cn("h-4 w-4", getAuthenticityColor(applicant.authenticityScore))} />
             <span className="text-sm font-medium">Authenticity</span>
           </div>
-          <span className={cn("font-bold", getAuthenticityColor(applicant.authenticityScore))}>
+          <span className={cn("font-semibold", getAuthenticityColor(applicant.authenticityScore))}>
             {applicant.authenticityScore}%
           </span>
         </div>

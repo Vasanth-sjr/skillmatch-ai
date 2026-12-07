@@ -57,10 +57,10 @@ export function IntegrityAlerts() {
   return (
     <div className="rounded-xl bg-card p-5 card-shadow border border-border">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           Learning Integrity Alerts
         </h3>
-        <span className="text-xs px-2.5 py-1 rounded-full bg-destructive/10 text-destructive font-bold">
+        <span className="text-xs px-2.5 py-1 rounded-full bg-destructive/10 text-destructive font-semibold">
           {alerts.length} alert{alerts.length !== 1 ? "s" : ""}
         </span>
       </div>
@@ -70,7 +70,7 @@ export function IntegrityAlerts() {
           <div className="p-3 rounded-full bg-metric-green/10 mb-3">
             <Check className="h-6 w-6 text-metric-green" />
           </div>
-          <p className="text-sm font-bold text-foreground">All clear!</p>
+          <p className="text-sm font-semibold text-foreground">All clear!</p>
           <p className="text-xs text-muted-foreground mt-1">No integrity issues found.</p>
         </div>
       ) : (

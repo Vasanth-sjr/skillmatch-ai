@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
-import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
-import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
+import { StudentLayout } from "@/components/dashboard/StudentLayout";
 import { useAuth } from "@/components/AuthProvider";
 import { supabase } from "@/integrations/supabase/client";
 import { LEARNING_RESOURCES, LearningResource, ResourceType } from "@/data/learningResources";
@@ -35,12 +34,12 @@ function ResourceCard({ r, onOpen }: { r: LearningResource; onOpen: (r: Learning
       {/* Badges */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className={cn("flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider border", TYPE_STYLES[r.type])}>
+          <span className={cn("flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider border", TYPE_STYLES[r.type])}>
             <Icon className="h-3 w-3" /> {r.type}
           </span>
           <span
             className={cn(
-              "px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider border",
+              "px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider border",
               r.free
                 ? "bg-[--ag-success]/10 text-[--ag-success] border-[--ag-success]/20"
                 : "bg-[--ag-bg] text-[--ag-muted] border-[--ag-border]",
@@ -49,13 +48,13 @@ function ResourceCard({ r, onOpen }: { r: LearningResource; onOpen: (r: Learning
             {r.free ? "Free" : "Paid"}
           </span>
         </div>
-        <span className="text-[10px] text-[--ag-muted] font-['JetBrains_Mono']">{r.level}</span>
+        <span className="text-[10px] text-[--ag-muted] font-mono">{r.level}</span>
       </div>
 
       {/* Title + platform */}
       <div>
-        <h3 className="text-sm font-extrabold text-[--ag-text] leading-snug">{r.title}</h3>
-        <p className="text-[10px] text-[--ag-muted] font-['JetBrains_Mono'] mt-0.5">{r.platform}</p>
+        <h3 className="text-sm font-semibold text-[--ag-text] leading-snug">{r.title}</h3>
+        <p className="text-[10px] text-[--ag-muted] font-mono mt-0.5">{r.platform}</p>
       </div>
 
       {/* Description */}
@@ -76,7 +75,7 @@ function ResourceCard({ r, onOpen }: { r: LearningResource; onOpen: (r: Learning
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => onOpen(r)}
-        className="flex items-center justify-center gap-2 py-2 text-xs font-bold uppercase tracking-wider bg-[--ag-accent-dim] text-[--ag-accent] border border-[--ag-accent]/30 hover:bg-[--ag-accent]/20 transition-colors"
+        className="flex items-center justify-center gap-2 py-2 text-xs font-semibold uppercase tracking-wider bg-[--ag-accent-dim] text-[--ag-accent] border border-[--ag-accent]/30 hover:bg-[--ag-accent]/20 transition-colors"
       >
         Open Resource <ExternalLink className="h-3.5 w-3.5" />
       </a>
@@ -122,28 +121,25 @@ const Events = () => {
   const pathInfo  = CAREER_PATHS[selectedPath];
 
   return (
-    <div className="min-h-screen bg-[--ag-bg]">
-      <DashboardSidebar />
-      <div className="pl-64 min-h-screen transition-all duration-300">
-        <DashboardHeader />
-        <main className="p-6 space-y-6">
+    <StudentLayout>
+        <div className="space-y-6">
 
           {/* Header */}
           <div>
-            <h1 className="text-3xl font-['Syne'] font-extrabold text-[--ag-text] tracking-tight flex items-center gap-3">
+            <h1 className="text-3xl font-semibold text-[--ag-text] tracking-tight flex items-center gap-3">
               <GraduationCap className="h-8 w-8 text-[--ag-accent]" />
               Learning Resources
             </h1>
             <p className="text-sm text-[--ag-muted] mt-1">
               Curated, high-quality resources per career path ·{" "}
-              <span className="text-[--ag-success] font-bold">{freeCount}</span>/{resources.length} free
+              <span className="text-[--ag-success] font-semibold">{freeCount}</span>/{resources.length} free
             </p>
           </div>
 
           {/* Controls */}
           <div className="flex items-center gap-4 flex-wrap">
             <div className="flex items-center gap-2">
-              <label className="text-xs font-bold uppercase tracking-wider text-[--ag-muted]">Path</label>
+              <label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">Path</label>
               <select
                 value={selectedPath}
                 onChange={e => setSelectedPath(e.target.value as CareerPathKey)}
@@ -161,7 +157,7 @@ const Events = () => {
                   key={f}
                   onClick={() => setTypeFilter(f)}
                   className={cn(
-                    "px-3 py-1.5 text-xs font-bold uppercase tracking-wider border transition-all",
+                    "px-3 py-1.5 text-xs font-semibold uppercase tracking-wider border transition-all",
                     typeFilter === f
                       ? "bg-[--ag-accent] text-[#07080F] border-[--ag-accent]"
                       : "bg-[--ag-surface] border-[--ag-border] text-[--ag-muted] hover:border-[--ag-accent]/40",
@@ -175,7 +171,7 @@ const Events = () => {
 
           {/* Section label */}
           <div className="flex items-center gap-2">
-            <span className="text-base font-['Syne'] font-bold text-[--ag-text]">
+            <span className="text-base font-semibold text-[--ag-text]">
               {pathInfo.emoji} {pathInfo.label}
             </span>
             <span className="text-[--ag-muted]">·</span>
@@ -192,9 +188,8 @@ const Events = () => {
               <p className="text-sm">No resources match this filter.</p>
             </div>
           )}
-        </main>
-      </div>
-    </div>
+        </div>
+  </StudentLayout>
   );
 };
 

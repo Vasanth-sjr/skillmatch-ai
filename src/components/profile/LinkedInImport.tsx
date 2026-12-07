@@ -77,7 +77,7 @@ export function LinkedInImportPanel({
         className="w-full flex items-center gap-2 p-4 text-left"
       >
         <Linkedin className="h-4 w-4 text-[#0A66C2]" />
-        <span className="font-['Syne'] font-bold text-[--ag-text] text-sm uppercase tracking-wide flex-1">
+        <span className="font-semibold text-[--ag-text] text-sm uppercase tracking-wide flex-1">
           Import from LinkedIn
         </span>
         <ChevronDown className={cn("h-4 w-4 text-[--ag-muted] transition-transform", open && "rotate-180")} />
@@ -95,9 +95,9 @@ export function LinkedInImportPanel({
                 </p>
                 <ol className="list-decimal list-inside space-y-0.5 pl-1">
                   <li>
-                    On LinkedIn: <span className="font-bold text-[--ag-text]">Settings → Data Privacy → Get a copy of your data</span>
+                    On LinkedIn: <span className="font-semibold text-[--ag-text]">Settings → Data Privacy → Get a copy of your data</span>
                   </li>
-                  <li>Pick <span className="font-bold text-[--ag-text]">"Want something in particular?"</span> and tick Positions, Education, Skills, Certifications, Projects</li>
+                  <li>Pick <span className="font-semibold text-[--ag-text]">"Want something in particular?"</span> and tick Positions, Education, Skills, Certifications, Projects</li>
                   <li>They email you a .zip — upload it below, still zipped</li>
                 </ol>
               </div>
@@ -177,7 +177,7 @@ export function LinkedInImportPanel({
                   size="sm"
                   onClick={() => onApply(plan)}
                   disabled={applying || countSelected(plan) === 0}
-                  className="rounded-none bg-[--ag-accent] text-white font-bold uppercase tracking-widest text-xs"
+                  className="rounded-none bg-[--ag-accent] text-white font-semibold uppercase tracking-widest text-xs"
                 >
                   {applying
                     ? <><Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" /> Importing…</>

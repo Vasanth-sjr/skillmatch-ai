@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
-import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
+import { StudentLayout } from "@/components/dashboard/StudentLayout";
 import { useAuth } from "@/components/AuthProvider";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -247,7 +246,7 @@ function ExpForm({ draft, onChange, saving, onSave, onDelete, onCancel }: {
         <div className="space-y-1">
           <Label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">End Date</Label>
           {draft.current ? (
-            <div className="h-10 flex items-center"><span className="text-sm font-bold text-[--ag-accent]">Present</span></div>
+            <div className="h-10 flex items-center"><span className="text-sm font-semibold text-[--ag-accent]">Present</span></div>
           ) : (
             <div className="flex gap-2">
               <Sel value={draft.endMonth} onChange={v => upd("endMonth", v)} options={MONTHS} placeholder="Month" className="flex-1" />
@@ -269,7 +268,7 @@ function ExpForm({ draft, onChange, saving, onSave, onDelete, onCancel }: {
       <div className="flex items-center justify-between pt-1">
         <div className="flex gap-2">
           <Button size="sm" onClick={onSave} disabled={saving || !draft.title.trim() || !draft.company.trim()}
-            className="rounded-none bg-[--ag-accent] text-white font-bold uppercase tracking-widest text-xs">
+            className="rounded-none bg-[--ag-accent] text-white font-semibold uppercase tracking-widest text-xs">
             {saving ? "Saving…" : <><Check className="h-3.5 w-3.5 mr-1" />Save</>}
           </Button>
           <Button size="sm" variant="ghost" onClick={onCancel} className="rounded-none text-[--ag-muted]">Cancel</Button>
@@ -320,7 +319,7 @@ function EduForm({ draft, onChange, saving, onSave, onDelete, onCancel }: {
       <div className="flex items-center justify-between pt-1">
         <div className="flex gap-2">
           <Button size="sm" onClick={onSave} disabled={saving || !draft.degree.trim() || !draft.institution.trim()}
-            className="rounded-none bg-[--ag-accent] text-white font-bold uppercase tracking-widest text-xs">
+            className="rounded-none bg-[--ag-accent] text-white font-semibold uppercase tracking-widest text-xs">
             {saving ? "Saving…" : <><Check className="h-3.5 w-3.5 mr-1" />Save</>}
           </Button>
           <Button size="sm" variant="ghost" onClick={onCancel} className="rounded-none text-[--ag-muted]">Cancel</Button>
@@ -376,7 +375,7 @@ function ProjectForm({ draft, onChange, saving, onSave, onDelete, onCancel }: {
       <div className="flex items-center justify-between pt-1">
         <div className="flex gap-2">
           <Button size="sm" onClick={onSave} disabled={saving || !draft.title.trim()}
-            className="rounded-none bg-[--ag-accent] text-white font-bold uppercase tracking-widest text-xs">
+            className="rounded-none bg-[--ag-accent] text-white font-semibold uppercase tracking-widest text-xs">
             {saving ? "Saving…" : <><Check className="h-3.5 w-3.5 mr-1" />Save</>}
           </Button>
           <Button size="sm" variant="ghost" onClick={onCancel} className="rounded-none text-[--ag-muted]">Cancel</Button>
@@ -479,7 +478,7 @@ function CertForm({
         <div className="flex items-center gap-2 p-2 border border-[--ag-border] bg-[--ag-surface]">
           <BadgeCheck className="h-4 w-4 text-[--ag-accent] shrink-0" />
           <a href={verifyUrl} target="_blank" rel="noreferrer"
-            className="text-xs font-bold text-[--ag-accent] hover:underline flex items-center gap-1">
+            className="text-xs font-semibold text-[--ag-accent] hover:underline flex items-center gap-1">
             Check for yourself on {issuer?.label ?? draft.issuer} <ExternalLink className="h-3 w-3" />
           </a>
         </div>
@@ -488,7 +487,7 @@ function CertForm({
         <div className="flex gap-2">
           <Button size="sm" onClick={onSave}
             disabled={saving || !draft.name.trim() || !draft.issuer || format.status === "bad_format"}
-            className="rounded-none bg-[--ag-accent] text-white font-bold uppercase tracking-widest text-xs">
+            className="rounded-none bg-[--ag-accent] text-white font-semibold uppercase tracking-widest text-xs">
             {saving ? "Saving…" : <><Check className="h-3.5 w-3.5 mr-1" />Save</>}
           </Button>
           <Button size="sm" variant="ghost" onClick={onCancel} className="rounded-none text-[--ag-muted]">Cancel</Button>
@@ -510,11 +509,11 @@ function SectionHeader({ icon: Icon, title, count, onEdit, editing }: {
 }) {
   return (
     <div className="flex items-center justify-between mb-4">
-      <h3 className="font-['Syne'] font-bold text-[--ag-text] text-sm flex items-center gap-2 uppercase tracking-wide">
+      <h3 className="font-semibold text-[--ag-text] text-sm flex items-center gap-2 uppercase tracking-wide">
         <Icon className="h-4 w-4 text-[--ag-accent]" />
         {title}
         {count !== undefined && (
-          <span className="text-[--ag-muted] font-['JetBrains_Mono'] normal-case tracking-normal font-normal text-xs">({count})</span>
+          <span className="text-[--ag-muted] font-mono normal-case tracking-normal font-normal text-xs">({count})</span>
         )}
       </h3>
       {onEdit && !editing && (
@@ -532,7 +531,7 @@ function SaveRow({ saving, onSave, onCancel }: { saving: boolean; onSave: () => 
   return (
     <div className="flex gap-2 mt-3">
       <Button size="sm" onClick={onSave} disabled={saving}
-        className="rounded-none bg-[--ag-accent] text-white font-bold uppercase tracking-widest text-xs">
+        className="rounded-none bg-[--ag-accent] text-white font-semibold uppercase tracking-widest text-xs">
         {saving ? "Saving…" : <><Check className="h-3.5 w-3.5 mr-1" />Save</>}
       </Button>
       <Button size="sm" variant="ghost" onClick={onCancel} className="rounded-none text-[--ag-muted]">Cancel</Button>
@@ -998,17 +997,14 @@ export default function Profile() {
   const initials = (fullName || user?.email || "U").charAt(0).toUpperCase();
 
   return (
-    <div className="min-h-screen bg-[--ag-bg]">
-      <DashboardSidebar />
-      <div className="pl-64 min-h-screen">
-        <DashboardHeader />
-        <main className="p-6 max-w-5xl mx-auto space-y-5 pb-12">
+    <StudentLayout>
+        <div className="max-w-5xl mx-auto space-y-5 pb-12">
 
           {/* Header card */}
           <div className="bg-[--ag-surface] border border-[--ag-border] p-6">
             <div className="flex items-start gap-5">
               <div className="h-20 w-20 bg-[--ag-accent] flex items-center justify-center shrink-0">
-                <span className="text-3xl font-['Syne'] font-extrabold text-white">{initials}</span>
+                <span className="text-3xl font-semibold text-white">{initials}</span>
               </div>
               <div className="flex-1 min-w-0">
                 {editSection === "header" ? (
@@ -1032,13 +1028,13 @@ export default function Profile() {
                   <div>
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <h1 className="text-2xl font-['Syne'] font-extrabold text-[--ag-text]">
+                        <h1 className="text-2xl font-semibold text-[--ag-text]">
                           {fullName || <span className="text-[--ag-muted]">Add your name</span>}
                         </h1>
                         {headline
                           ? <p className="text-[--ag-muted] text-sm mt-0.5">{headline}</p>
                           : <p className="text-[--ag-muted]/50 text-sm mt-0.5 italic">Add a headline…</p>}
-                        <p className="text-xs text-[--ag-muted] font-['JetBrains_Mono'] mt-1">{user?.email}</p>
+                        <p className="text-xs text-[--ag-muted] font-mono mt-1">{user?.email}</p>
                       </div>
                       <button onClick={() => setEditSection("header")}
                         className="flex items-center gap-1 text-xs text-[--ag-muted] hover:text-[--ag-accent] transition-colors shrink-0 mt-1">
@@ -1048,7 +1044,7 @@ export default function Profile() {
                     {goalPath ? (
                       <div className="mt-3 inline-flex items-center gap-2 px-3 py-1.5 border border-[--ag-accent]/30 bg-[--ag-accent-dim]">
                         <span>{goalPath.emoji}</span>
-                        <span className="text-xs font-bold text-[--ag-accent] uppercase tracking-wider">{goalPath.label}</span>
+                        <span className="text-xs font-semibold text-[--ag-accent] uppercase tracking-wider">{goalPath.label}</span>
                       </div>
                     ) : (
                       <p className="text-xs text-[--ag-muted] mt-2 italic">
@@ -1064,8 +1060,8 @@ export default function Profile() {
             {/* Completion bar */}
             <div className="mt-5 pt-5 border-t border-[--ag-border]">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-bold uppercase tracking-widest text-[--ag-muted]">Profile Strength</span>
-                <span className={cn("text-sm font-['JetBrains_Mono'] font-extrabold",
+                <span className="text-xs font-semibold uppercase tracking-widest text-[--ag-muted]">Profile Strength</span>
+                <span className={cn("text-sm font-mono font-semibold",
                   completionScore >= 80 ? "text-[--ag-success]" : completionScore >= 50 ? "text-[--ag-accent]" : "text-[--ag-muted]")}>
                   {completionScore}%
                 </span>
@@ -1136,7 +1132,7 @@ export default function Profile() {
                     )}
                     {profile?.career_status && (
                       <p className="text-xs text-[--ag-muted] mt-1">
-                        Status: <span className="font-bold text-[--ag-text]">{profile.career_status}</span>
+                        Status: <span className="font-semibold text-[--ag-text]">{profile.career_status}</span>
                       </p>
                     )}
                   </div>
@@ -1198,7 +1194,7 @@ export default function Profile() {
                     />
                     <div className="flex flex-wrap gap-2 min-h-8">
                       {skills.map(s => (
-                        <span key={s} className="flex items-center gap-1.5 px-2.5 py-1 bg-[--ag-accent-dim] border border-[--ag-accent]/30 text-[--ag-accent] text-xs font-bold">
+                        <span key={s} className="flex items-center gap-1.5 px-2.5 py-1 bg-[--ag-accent-dim] border border-[--ag-accent]/30 text-[--ag-accent] text-xs font-semibold">
                           {s}
                           <button onClick={() => setSkills(p => p.filter(x => x !== s))} className="hover:text-[--ag-danger] transition-colors">
                             <X className="h-3 w-3" />
@@ -1210,7 +1206,7 @@ export default function Profile() {
 
                     {domainSkills.length > 0 && (
                       <div>
-                        <p className="text-xs font-bold uppercase tracking-wider text-[--ag-muted] mb-2">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted] mb-2">
                           Suggested for {goalPath?.emoji} {goalPath?.label}
                         </p>
                         <div className="flex flex-wrap gap-1.5">
@@ -1266,7 +1262,7 @@ export default function Profile() {
                         const inDomain = domainSkills.includes(s);
                         return (
                           <span key={s} className={cn(
-                            "px-2.5 py-1 text-xs font-bold uppercase tracking-wider border",
+                            "px-2.5 py-1 text-xs font-semibold uppercase tracking-wider border",
                             inDomain
                               ? "text-[--ag-accent] bg-[--ag-accent-dim] border-[--ag-accent]/30"
                               : "text-[--ag-muted] bg-[--ag-bg] border-[--ag-border]"
@@ -1307,9 +1303,9 @@ export default function Profile() {
                       <div key={exp.id} className="border-l-2 border-[--ag-accent]/30 pl-4 group py-0.5">
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex-1 min-w-0">
-                            <p className="font-bold text-[--ag-text] text-sm">{exp.title || "Untitled"}</p>
+                            <p className="font-semibold text-[--ag-text] text-sm">{exp.title || "Untitled"}</p>
                             <p className="text-xs text-[--ag-accent] font-medium">{exp.company}</p>
-                            {expDuration(exp) && <p className="text-xs text-[--ag-muted] mt-0.5 font-['JetBrains_Mono']">{expDuration(exp)}</p>}
+                            {expDuration(exp) && <p className="text-xs text-[--ag-muted] mt-0.5 font-mono">{expDuration(exp)}</p>}
                             {exp.description && <p className="text-xs text-[--ag-muted] mt-1.5 leading-relaxed">{exp.description}</p>}
                           </div>
                           <button onClick={() => { setExpDraft({ ...exp }); setEditSection(`exp_${exp.id}`); }}
@@ -1371,12 +1367,12 @@ export default function Profile() {
                       <div key={edu.id} className="border-l-2 border-[--ag-accent]/30 pl-4 group py-0.5">
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex-1 min-w-0">
-                            <p className="font-bold text-[--ag-text] text-sm">
+                            <p className="font-semibold text-[--ag-text] text-sm">
                               {edu.degree}{edu.fieldOfStudy ? ` — ${edu.fieldOfStudy}` : ""}
                             </p>
                             <p className="text-xs text-[--ag-accent] font-medium">{edu.institution}</p>
                             {(edu.startYear || edu.endYear) && (
-                              <p className="text-xs text-[--ag-muted] mt-0.5 font-['JetBrains_Mono']">
+                              <p className="text-xs text-[--ag-muted] mt-0.5 font-mono">
                                 {[edu.startYear, edu.endYear].filter(Boolean).join(" – ")}
                               </p>
                             )}
@@ -1442,7 +1438,7 @@ export default function Profile() {
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 flex-wrap mb-0.5">
-                              <p className="font-bold text-[--ag-text] text-sm">{proj.title}</p>
+                              <p className="font-semibold text-[--ag-text] text-sm">{proj.title}</p>
                               {proj.url && (
                                 <a href={proj.url} target="_blank" rel="noreferrer"
                                   className="flex items-center gap-0.5 text-xs text-[--ag-accent] hover:underline">
@@ -1460,7 +1456,7 @@ export default function Profile() {
                             {stack.length > 0 && (
                               <div className="flex flex-wrap gap-1">
                                 {stack.map(t => (
-                                  <span key={t} className="text-xs px-1.5 py-0.5 bg-[--ag-bg] border border-[--ag-border] text-[--ag-muted] font-bold">{t}</span>
+                                  <span key={t} className="text-xs px-1.5 py-0.5 bg-[--ag-bg] border border-[--ag-border] text-[--ag-muted] font-semibold">{t}</span>
                                 ))}
                               </div>
                             )}
@@ -1539,9 +1535,9 @@ export default function Profile() {
                       <div key={cert.id} className="border-l-2 border-[--ag-accent]/30 pl-4 group py-0.5">
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex-1 min-w-0">
-                            <p className="font-bold text-[--ag-text] text-sm">{cert.name}</p>
+                            <p className="font-semibold text-[--ag-text] text-sm">{cert.name}</p>
                             <p className="text-xs text-[--ag-accent] font-medium">{cert.issuer}</p>
-                            <div className="flex items-center gap-3 mt-0.5 text-xs text-[--ag-muted] font-['JetBrains_Mono']">
+                            <div className="flex items-center gap-3 mt-0.5 text-xs text-[--ag-muted] font-mono">
                               {cert.issueDate && <span>Issued {cert.issueDate}</span>}
                               {cert.credentialId && <span>ID: {cert.credentialId}</span>}
                             </div>
@@ -1569,7 +1565,7 @@ export default function Profile() {
                               return (
                                 <div className="mt-1.5 flex items-center gap-2 flex-wrap">
                                   <span className={cn(
-                                    "inline-block px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider border",
+                                    "inline-block px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider border",
                                     trust.level === "verified"     ? "bg-[--ag-success]/10 border-[--ag-success]/40 text-[--ag-success]" :
                                     trust.level === "corroborated" ? "bg-[--ag-accent]/10  border-[--ag-accent]/40  text-[--ag-accent]"  :
                                     trust.level === "disputed"     ? "bg-[--ag-danger]/10  border-[--ag-danger]/40  text-[--ag-danger]"  :
@@ -1632,8 +1628,7 @@ export default function Profile() {
 
             </div>
           </div>
-        </main>
-      </div>
-    </div>
+        </div>
+  </StudentLayout>
   );
 }

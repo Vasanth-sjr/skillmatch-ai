@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
-import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
+import { StudentLayout } from "@/components/dashboard/StudentLayout";
 import { useAuth } from "@/components/AuthProvider";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -36,15 +35,12 @@ export default function Settings() {
   };
 
   return (
-    <div className="min-h-screen bg-[--ag-bg]">
-      <DashboardSidebar />
-      <div className="pl-64 min-h-screen">
-        <DashboardHeader />
-        <main className="p-6 max-w-3xl space-y-6 pb-12">
+    <StudentLayout>
+        <div className="max-w-3xl space-y-6 pb-12">
 
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-[--ag-muted] mb-1">Account</p>
-            <h1 className="text-3xl font-['Syne'] font-extrabold text-[--ag-text] tracking-tight flex items-center gap-3">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[--ag-muted] mb-1">Account</p>
+            <h1 className="text-3xl font-semibold text-[--ag-text] tracking-tight flex items-center gap-3">
               <SettingsIcon className="h-8 w-8 text-[--ag-accent]" />
               Settings
             </h1>
@@ -52,13 +48,13 @@ export default function Settings() {
 
           {/* Account */}
           <section className="bg-[--ag-surface] border border-[--ag-border] p-5 space-y-3">
-            <h2 className="font-['Syne'] font-bold text-[--ag-text] text-sm uppercase tracking-wide flex items-center gap-2">
+            <h2 className="font-semibold text-[--ag-text] text-sm uppercase tracking-wide flex items-center gap-2">
               <User className="h-4 w-4 text-[--ag-accent]" /> Account
             </h2>
             <dl className="space-y-2">
               <div className="flex justify-between gap-4 text-sm">
                 <dt className="text-[--ag-muted]">Email</dt>
-                <dd className="text-[--ag-text] font-['JetBrains_Mono'] truncate">{profile?.email ?? user?.email ?? "—"}</dd>
+                <dd className="text-[--ag-text] font-mono truncate">{profile?.email ?? user?.email ?? "—"}</dd>
               </div>
               <div className="flex justify-between gap-4 text-sm">
                 <dt className="text-[--ag-muted]">Name</dt>
@@ -71,7 +67,7 @@ export default function Settings() {
             </dl>
             <Link
               to="/profile"
-              className="inline-flex items-center gap-1 text-xs font-bold text-[--ag-accent] hover:underline pt-1"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[--ag-accent] hover:underline pt-1"
             >
               Edit your profile <ChevronRight className="h-3 w-3" />
             </Link>
@@ -79,7 +75,7 @@ export default function Settings() {
 
           {/* Privacy — this one is real */}
           <section className="space-y-3">
-            <h2 className="font-['Syne'] font-bold text-[--ag-text] text-sm uppercase tracking-wide flex items-center gap-2">
+            <h2 className="font-semibold text-[--ag-text] text-sm uppercase tracking-wide flex items-center gap-2">
               <Shield className="h-4 w-4 text-[--ag-accent]" /> Privacy
             </h2>
             <AnswerSharingConsent
@@ -99,13 +95,12 @@ export default function Settings() {
             <button
               onClick={async () => { setSigningOut(true); await signOut(); }}
               disabled={signingOut}
-              className="inline-flex items-center gap-2 px-3 py-2 text-xs font-bold uppercase tracking-widest border border-[--ag-border] text-[--ag-muted] hover:border-[--ag-danger]/40 hover:text-[--ag-danger] transition-colors disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold uppercase tracking-widest border border-[--ag-border] text-[--ag-muted] hover:border-[--ag-danger]/40 hover:text-[--ag-danger] transition-colors disabled:opacity-50"
             >
               <LogOut className="h-3.5 w-3.5" /> {signingOut ? "Signing out…" : "Sign out"}
             </button>
           </section>
-        </main>
-      </div>
-    </div>
+        </div>
+  </StudentLayout>
   );
 }

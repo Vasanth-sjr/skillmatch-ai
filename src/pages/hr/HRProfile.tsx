@@ -25,7 +25,7 @@ function SectionHeader({ icon: Icon, title, onEdit, editing }: {
 }) {
   return (
     <div className="flex items-center justify-between mb-5">
-      <h3 className="font-['Syne'] font-bold text-[--ag-text] flex items-center gap-2 uppercase tracking-wide text-sm">
+      <h3 className="font-semibold text-[--ag-text] flex items-center gap-2 uppercase tracking-wide text-sm">
         <Icon className="h-4 w-4 text-[--ag-accent]" />
         {title}
       </h3>
@@ -114,25 +114,25 @@ export default function HRProfile() {
 
         {/* Page header */}
         <div>
-          <h1 className="text-2xl font-['Syne'] font-extrabold text-[--ag-text]">My Profile</h1>
+          <h1 className="text-2xl font-semibold text-[--ag-text]">My Profile</h1>
           <p className="text-[--ag-muted] text-sm mt-0.5">Your company and personal information visible to candidates</p>
         </div>
 
         {/* Identity card */}
         <div className="bg-[--ag-surface] border border-[--ag-border] p-6 flex items-center gap-5">
           <div className="h-16 w-16 bg-[--ag-accent] flex items-center justify-center shrink-0">
-            <span className="text-2xl font-['Syne'] font-extrabold text-white">{initials}</span>
+            <span className="text-2xl font-semibold text-white">{initials}</span>
           </div>
           <div className="flex-1 min-w-0">
-            <p className="font-['Syne'] font-extrabold text-xl text-[--ag-text]">{fullName || <span className="text-[--ag-muted]">No name set</span>}</p>
+            <p className="font-semibold text-xl text-[--ag-text]">{fullName || <span className="text-[--ag-muted]">No name set</span>}</p>
             {headline && <p className="text-[--ag-muted] text-sm mt-0.5">{headline}</p>}
-            <p className="text-xs text-[--ag-muted] font-['JetBrains_Mono'] flex items-center gap-1.5 mt-1">
+            <p className="text-xs text-[--ag-muted] font-mono flex items-center gap-1.5 mt-1">
               <Mail className="h-3.5 w-3.5" /> {user?.email}
             </p>
           </div>
           {hasCompany && (
             <div className="text-right shrink-0">
-              <p className="font-bold text-[--ag-text] text-sm">{companyName}</p>
+              <p className="font-semibold text-[--ag-text] text-sm">{companyName}</p>
               {companyIndustry && <p className="text-xs text-[--ag-muted] mt-0.5">{companyIndustry}</p>}
               {companySize && <p className="text-xs text-[--ag-muted]">{companySize} employees</p>}
             </div>
@@ -179,7 +179,7 @@ export default function HRProfile() {
                   company_website: companyWebsite.trim() || null,
                   company_description: companyDescription.trim() || null,
                 })} disabled={saving || !companyName.trim()}
-                  className="rounded-none bg-[--ag-accent] text-white font-bold uppercase tracking-widest text-xs">
+                  className="rounded-none bg-[--ag-accent] text-white font-semibold uppercase tracking-widest text-xs">
                   {saving ? "Saving…" : <><Check className="h-3.5 w-3.5 mr-1" />Save Company Info</>}
                 </Button>
                 <Button size="sm" variant="ghost" onClick={() => setEditSection(null)} className="rounded-none text-[--ag-muted]">Cancel</Button>
@@ -191,24 +191,24 @@ export default function HRProfile() {
                 <>
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
-                      <p className="text-xs font-bold uppercase tracking-wider text-[--ag-muted] mb-1">Company</p>
-                      <p className="font-bold text-[--ag-text]">{companyName}</p>
+                      <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted] mb-1">Company</p>
+                      <p className="font-semibold text-[--ag-text]">{companyName}</p>
                     </div>
                     {companyIndustry && (
                       <div>
-                        <p className="text-xs font-bold uppercase tracking-wider text-[--ag-muted] mb-1">Industry</p>
+                        <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted] mb-1">Industry</p>
                         <p className="text-[--ag-text]">{companyIndustry}</p>
                       </div>
                     )}
                     {companySize && (
                       <div>
-                        <p className="text-xs font-bold uppercase tracking-wider text-[--ag-muted] mb-1">Team Size</p>
+                        <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted] mb-1">Team Size</p>
                         <p className="text-[--ag-text]">{companySize} employees</p>
                       </div>
                     )}
                     {companyWebsite && (
                       <div>
-                        <p className="text-xs font-bold uppercase tracking-wider text-[--ag-muted] mb-1">Website</p>
+                        <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted] mb-1">Website</p>
                         <a href={companyWebsite} target="_blank" rel="noreferrer"
                           className="flex items-center gap-1.5 text-[--ag-accent] hover:underline text-sm">
                           <Globe className="h-3.5 w-3.5" /> {companyWebsite}
@@ -218,7 +218,7 @@ export default function HRProfile() {
                   </div>
                   {companyDescription && (
                     <div>
-                      <p className="text-xs font-bold uppercase tracking-wider text-[--ag-muted] mb-2">About the company</p>
+                      <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted] mb-2">About the company</p>
                       <p className="text-sm text-[--ag-muted] leading-relaxed">{companyDescription}</p>
                     </div>
                   )}
@@ -271,7 +271,7 @@ export default function HRProfile() {
                   bio: bio.trim() || null,
                   location: location.trim() || null,
                 })} disabled={saving}
-                  className="rounded-none bg-[--ag-accent] text-white font-bold uppercase tracking-widest text-xs">
+                  className="rounded-none bg-[--ag-accent] text-white font-semibold uppercase tracking-widest text-xs">
                   {saving ? "Saving…" : <><Check className="h-3.5 w-3.5 mr-1" />Save Personal Info</>}
                 </Button>
                 <Button size="sm" variant="ghost" onClick={() => setEditSection(null)} className="rounded-none text-[--ag-muted]">Cancel</Button>
@@ -281,27 +281,27 @@ export default function HRProfile() {
             <div className="space-y-4">
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-[--ag-muted] mb-1">Name</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted] mb-1">Name</p>
                   <p className={cn("text-[--ag-text]", !fullName && "text-[--ag-muted] italic text-sm")}>{fullName || "Not set"}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-[--ag-muted] mb-1">Title</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted] mb-1">Title</p>
                   <p className={cn("text-[--ag-text]", !headline && "text-[--ag-muted] italic text-sm")}>{headline || "Not set"}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-[--ag-muted] mb-1">Email</p>
-                  <p className="text-[--ag-text] font-['JetBrains_Mono'] text-sm">{user?.email}</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted] mb-1">Email</p>
+                  <p className="text-[--ag-text] font-mono text-sm">{user?.email}</p>
                 </div>
                 {location && (
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-[--ag-muted] mb-1">Location</p>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted] mb-1">Location</p>
                     <p className="text-[--ag-text] flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5 text-[--ag-muted]" /> {location}</p>
                   </div>
                 )}
               </div>
               {bio && (
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-[--ag-muted] mb-2">Bio</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted] mb-2">Bio</p>
                   <p className="text-sm text-[--ag-muted] leading-relaxed">{bio}</p>
                 </div>
               )}

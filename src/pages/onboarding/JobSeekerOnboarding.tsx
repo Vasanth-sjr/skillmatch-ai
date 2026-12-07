@@ -69,8 +69,8 @@ export default function JobSeekerOnboarding() {
       <div className="hidden lg:flex lg:w-5/12 bg-[--ag-surface] border-r border-[--ag-border] flex-col justify-between p-12">
         <SkillMatchLogo size="md" />
         <div className="space-y-6">
-          <p className="text-xs font-bold uppercase tracking-widest text-[--ag-accent]">Job Seeker Setup</p>
-          <h2 className="text-4xl font-['Syne'] font-extrabold text-[--ag-text] leading-tight">{heading}</h2>
+          <p className="text-xs font-semibold uppercase tracking-widest text-[--ag-accent]">Job Seeker Setup</p>
+          <h2 className="text-4xl font-semibold text-[--ag-text] leading-tight">{heading}</h2>
           <p className="text-[--ag-muted] leading-relaxed">{body}</p>
 
           {stage !== "quiz" && (
@@ -95,8 +95,8 @@ export default function JobSeekerOnboarding() {
           {stage === "status" && (
             <div className="space-y-6">
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-[--ag-accent] mb-1">Step 1 of 2</p>
-                <h1 className="text-3xl font-['Syne'] font-extrabold text-[--ag-text]">What best describes you?</h1>
+                <p className="text-xs font-semibold uppercase tracking-widest text-[--ag-accent] mb-1">Step 1 of 2</p>
+                <h1 className="text-3xl font-semibold text-[--ag-text]">What best describes you?</h1>
               </div>
 
               <div className="space-y-3">
@@ -110,7 +110,7 @@ export default function JobSeekerOnboarding() {
                         : "border-[--ag-border] bg-[--ag-surface] hover:border-[--ag-accent]/50"
                     }`}
                   >
-                    <p className="font-bold text-[--ag-text]">{s.label}</p>
+                    <p className="font-semibold text-[--ag-text]">{s.label}</p>
                     <p className="text-sm text-[--ag-muted]">{s.sub}</p>
                   </button>
                 ))}
@@ -120,7 +120,7 @@ export default function JobSeekerOnboarding() {
                 <Button
                   onClick={() => setStage("path_choice")}
                   disabled={!careerStatus}
-                  className="gap-2 rounded-none bg-[--ag-accent] text-white font-bold uppercase tracking-widest hover:brightness-110 disabled:opacity-40"
+                  className="gap-2 rounded-none bg-[--ag-accent] text-white font-semibold uppercase tracking-widest hover:brightness-110 disabled:opacity-40"
                 >
                   Continue <ArrowRight className="h-4 w-4" />
                 </Button>
@@ -132,8 +132,8 @@ export default function JobSeekerOnboarding() {
           {stage === "path_choice" && (
             <div className="space-y-6">
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-[--ag-accent] mb-1">Step 2 of 2</p>
-                <h1 className="text-3xl font-['Syne'] font-extrabold text-[--ag-text]">Do you know your career path?</h1>
+                <p className="text-xs font-semibold uppercase tracking-widest text-[--ag-accent] mb-1">Step 2 of 2</p>
+                <h1 className="text-3xl font-semibold text-[--ag-text]">Do you know your career path?</h1>
                 <p className="text-sm text-[--ag-muted] mt-2">Be honest — it's completely okay not to know. That's what we're here for.</p>
               </div>
 
@@ -143,7 +143,7 @@ export default function JobSeekerOnboarding() {
                   className="p-6 border border-[--ag-border] bg-[--ag-surface] hover:border-[--ag-accent] hover:bg-[--ag-accent-dim] transition-all text-left"
                 >
                   <div className="text-4xl mb-4">🎯</div>
-                  <p className="font-bold text-[--ag-text] text-lg">Yes, I know</p>
+                  <p className="font-semibold text-[--ag-text] text-lg">Yes, I know</p>
                   <p className="text-sm text-[--ag-muted] mt-1">I have a clear role in mind — let me pick it</p>
                 </button>
                 <button
@@ -151,7 +151,7 @@ export default function JobSeekerOnboarding() {
                   className="p-6 border-2 border-[--ag-accent] bg-[--ag-accent-dim] hover:brightness-95 transition-all text-left"
                 >
                   <div className="text-4xl mb-4">🔍</div>
-                  <p className="font-bold text-[--ag-text] text-lg">I'm exploring</p>
+                  <p className="font-semibold text-[--ag-text] text-lg">I'm exploring</p>
                   <p className="text-sm text-[--ag-muted] mt-1">Help me find the right path with our 6-question quiz</p>
                 </button>
               </div>
@@ -169,7 +169,7 @@ export default function JobSeekerOnboarding() {
           {stage === "role_picker" && (
             <div className="space-y-6">
               <div>
-                <h1 className="text-3xl font-['Syne'] font-extrabold text-[--ag-text]">Pick your career path</h1>
+                <h1 className="text-3xl font-semibold text-[--ag-text]">Pick your career path</h1>
                 <p className="text-sm text-[--ag-muted] mt-2">You can always change this later from your profile.</p>
               </div>
 
@@ -182,7 +182,7 @@ export default function JobSeekerOnboarding() {
                     className="p-4 border border-[--ag-border] bg-[--ag-surface] hover:border-[--ag-accent] hover:bg-[--ag-accent-dim] transition-all text-left disabled:opacity-50 disabled:cursor-wait"
                   >
                     <div className="text-2xl mb-2">{path.emoji}</div>
-                    <p className="font-bold text-[--ag-text] text-sm leading-tight">{path.label}</p>
+                    <p className="font-semibold text-[--ag-text] text-sm leading-tight">{path.label}</p>
                     <p className="text-xs text-[--ag-muted] mt-1 leading-snug">{path.tagline}</p>
                     <div className="mt-2 flex items-center gap-1">
                       <span className={`text-xs font-semibold px-1.5 py-0.5 ${

@@ -31,7 +31,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[--ag-text] mb-4">Platform</h4>
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-[--ag-text] mb-4">Platform</h4>
             <ul className="space-y-2">
               <li>
                 <a href="#features" className="text-sm text-[--ag-muted] hover:text-[--ag-accent] transition-colors">
@@ -52,7 +52,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[--ag-text] mb-4">Account</h4>
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-[--ag-text] mb-4">Account</h4>
             <ul className="space-y-2">
               <li>
                 <Link to="/login" className="text-sm text-[--ag-muted] hover:text-[--ag-accent] transition-colors">
