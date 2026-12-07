@@ -25,6 +25,7 @@ import {
 } from "@/lib/certificates/certificateStorage";
 import { assessCredentialTrust } from "@/lib/certificates/credentialTrust";
 import { LinkedInImportPanel } from "@/components/profile/LinkedInImport";
+import { SkillDiscovery } from "@/components/profile/SkillDiscovery";
 import { MergePlan } from "@/lib/linkedin/mergePlan";
 import {
   User, MapPin, Briefcase, GraduationCap, Link2,
@@ -1153,6 +1154,18 @@ export default function Profile() {
                 <SectionHeader icon={Award} title="Skills" count={skills.length} onEdit={() => setEditSection("skills")} editing={editSection === "skills"} />
                 {editSection === "skills" ? (
                   <div className="space-y-4">
+                    <SkillDiscovery
+                      narrativeText={[
+                        ...experience.map(e => `${e.title} ${e.description}`),
+                        ...projects.map(p => `${p.title} ${p.description} ${p.techStack}`),
+                      ].join(" ")}
+                      currentSkills={skills}
+                      onAddSkills={async (added) => {
+                        const next = [...skills, ...added];
+                        setSkills(next);
+                        await save({ skills: next });
+                      }}
+                    />
                     <div className="flex flex-wrap gap-2 min-h-8">
                       {skills.map(s => (
                         <span key={s} className="flex items-center gap-1.5 px-2.5 py-1 bg-[--ag-accent-dim] border border-[--ag-accent]/30 text-[--ag-accent] text-xs font-bold">
