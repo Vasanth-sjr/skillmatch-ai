@@ -112,7 +112,7 @@ export default function HRDashboard() {
 
       <div className="space-y-md">
         <FeaturedCard
-          chip="Evidence-ranked · Live"
+          chip={activeJobs > 0 ? pluralize(activeJobs, "open role") : "No open roles"}
           headline={unreviewed > 0 ? "Candidates waiting on you" : "Your pipeline is up to date"}
           supporting={
             unreviewed > 0
@@ -162,9 +162,10 @@ export default function HRDashboard() {
         ) : (
           <ActivityChart
             title="Applicant activity"
-            subtitle={`${pluralize(totalApps, "application")} received in the last 12 weeks`}
+            noun="application"
             events={activity}
             emptyMessage="Applications appear here as candidates apply to your roles."
+            staleMessage="Every application you have received is older than 12 weeks, which is the window this chart covers."
           />
         )}
 

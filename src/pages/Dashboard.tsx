@@ -172,7 +172,7 @@ export default function Dashboard() {
       <div className="space-y-md">
         {/* ── The one gradient surface on this page ─────────────────── */}
         <FeaturedCard
-          chip="AI Toolkit · Live data"
+          chip={goalPath ? goalPath.label : "No career goal set"}
           headline={goalPath ? "Your next best step" : "Set your career goal"}
           supporting={
             goalPath
@@ -224,9 +224,10 @@ export default function Dashboard() {
         ) : (
           <ActivityChart
             title="Application activity"
-            subtitle={`${pluralize(totalApps, "application")} in the last 12 weeks`}
+            noun="application"
             events={activity}
             emptyMessage="Activity appears here once you start applying to roles."
+            staleMessage="Your applications are all older than 12 weeks, which is the window this chart covers."
           />
         )}
 

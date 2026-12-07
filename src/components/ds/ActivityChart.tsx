@@ -110,36 +110,58 @@ function buildGrid(events: ActivityEvent[], today: Date) {
 
 export function ActivityChart({
   title,
-  subtitle,
+  noun,
+  nounPlural,
   events,
   emptyMessage,
+  staleMessage,
   className,
 }: {
   title: string;
-  subtitle?: string;
+  /** Singular noun for the counted thing, e.g. "application". */
+  noun: string;
+  nounPlural?: string;
   events: ActivityEvent[];
+  /** Shown when there are no events at all. */
   emptyMessage: string;
+  /**
+   * Shown when events exist but all fall outside the window.
+   *
+   * Without this the page contradicted itself: the stat strip read
+   * "4 applications sent" while the chart below said "activity appears
+   * here once you start applying".
+   */
+  staleMessage?: string;
   className?: string;
 }) {
   const [mode, setMode] = useState<"2d" | "3d">("2d");
   const today = useMemo(() => startOfDay(new Date()), []);
   const grid = useMemo(() => buildGrid(events, today), [events, today]);
 
+  // Events exist, but none of them land inside the window.
+  const outsideWindow = grid.total === 0 && events.length > 0;
+
   if (grid.total === 0) {
     return (
       <div className={cn("bg-surface rounded-card border border-hairline p-lg", className)}>
         <h2 className="text-title-lg text-ink">{title}</h2>
-        <EmptyState title="Nothing to show yet" description={emptyMessage} />
+        <EmptyState
+          title={outsideWindow ? "Nothing in the last 12 weeks" : "Nothing to show yet"}
+          description={outsideWindow ? (staleMessage ?? emptyMessage) : emptyMessage}
+        />
       </div>
     );
   }
+
+  // Always the WINDOWED count, never the caller's total.
+  const subtitle = `${pluralize(grid.total, noun, nounPlural)} in the last 12 weeks`;
 
   return (
     <section className={cn("bg-surface rounded-card border border-hairline p-lg min-w-0", className)}>
       <div className="flex items-start justify-between gap-md flex-wrap">
         <div className="min-w-0">
           <h2 className="text-title-lg text-ink">{title}</h2>
-          {subtitle && <p className="mt-0.5 text-body-sm text-muted-foreground">{subtitle}</p>}
+          <p className="mt-0.5 text-body-sm text-muted-foreground">{subtitle}</p>
         </div>
 
         <div
