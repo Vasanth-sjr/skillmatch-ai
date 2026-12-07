@@ -376,9 +376,9 @@ export default function Reports() {
                       <div className="hidden sm:block text-[10px] text-[--ag-muted] space-y-0.5 font-['JetBrains_Mono']">
                         {app.breakdown && (
                           <>
-                            <div>Sk {app.breakdown.skillsScore}/40</div>
-                            <div>Do {app.breakdown.domainScore}/20</div>
-                            <div>Ex {app.breakdown.experienceScore}/20</div>
+                            <div>Sk {app.breakdown.skillsScore}/70</div>
+                            <div>Do {app.breakdown.domainScore}/15</div>
+                            <div>Cr {app.breakdown.credentialScore}/15</div>
                           </>
                         )}
                       </div>

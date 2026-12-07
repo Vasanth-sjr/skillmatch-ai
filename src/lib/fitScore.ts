@@ -1,4 +1,30 @@
-import { canonical } from "@/lib/skillVocabulary";
+import { canonical, textEvidencesTerm, canonicalTermsIn } from "@/lib/skillVocabulary";
+
+// ── WHAT THIS MEASURES, AND WHAT IT USED TO ──────────────────────────
+//
+// The previous model awarded 40 of its 100 points for things that said
+// nothing about whether a candidate could do the job:
+//
+//   completeness  10 pts  for filling in profile fields
+//   portfolio     10 pts  for having >=1 project and >=1 certificate ROW
+//   experience    20 pts  for having >=2 experience ROWS
+//
+// None of it read the content. Two internships at a chai stall scored
+// exactly as high as two at Google doing the required work, and a
+// candidate could lift their fit score by typing a bio. It also ignored
+// AMSCE entirely, so a verified certificate counted for nothing and a
+// claimed skill scored the same as a demonstrated one.
+//
+// Scoring is now tiered by how well each required skill is BACKED,
+// mirroring the distinction AMSCE already draws:
+//
+//   absent                               0.00
+//   claimed in the skills list           0.40
+//   also appears in experience/projects  0.70
+//   corroborated by AMSCE evidence       1.00
+//
+// That makes the verification pipeline worth something at the point of
+// ranking, which is the only place an employer actually acts on it.
 
 export interface CandidateProfile {
   full_name: string | null;
@@ -19,89 +45,127 @@ export interface JobRequirements {
   career_domain: string | null;
 }
 
-export interface FitBreakdown {
-  total: number;
-  skillsScore: number;      // 0–40
-  domainScore: number;      // 0–20
-  experienceScore: number;  // 0–20
-  portfolioScore: number;   // 0–10
-  completenessScore: number;// 0–10
-  matchedSkills: string[];
-  missingSkills: string[];
+/**
+ * Per-skill AMSCE corroboration, keyed by canonical skill term.
+ * Optional throughout: most candidates will not have used Skill Reviews,
+ * and their fit must still be computable. Absence costs a candidate the
+ * top tier but never breaks the ranking.
+ */
+export type EvidenceMap = Record<string, { sourcesWithEvidence: number }>;
+
+export type SkillBacking = "none" | "claimed" | "demonstrated" | "corroborated";
+
+export interface SkillAssessment {
+  skill: string;
+  backing: SkillBacking;
 }
 
-/**
- * Skill identity for matching, via the platform's shared canonicaliser.
- *
- * This used to normalise locally and then match with substring
- * containment (`a.includes(b) || b.includes(a)`), which produced severe
- * false positives — a role requiring Java matched every JavaScript
- * developer, SQL matched NoSQL, Go matched MongoDB, and C matched
- * almost everything. Fit scores were inflated across the board and the
- * "missing skills" list was wrong in the candidate's favour.
- *
- * `canonical()` resolves genuine aliases through the shared SYNONYMS map
- * (react.js → react, k8s → kubernetes, postgres → postgresql), so exact
- * comparison keeps the real matches while dropping the accidental ones.
- */
+export interface FitBreakdown {
+  total: number;
+  skillsScore: number;      // 0–70
+  domainScore: number;      // 0–15
+  credentialScore: number;  // 0–15
+  matchedSkills: string[];
+  missingSkills: string[];
+  /** How each required skill is backed, for an explainable breakdown. */
+  assessments: SkillAssessment[];
+  /** Count of required skills with AMSCE corroboration. */
+  corroboratedCount: number;
+}
+
+const WEIGHT = { skills: 70, domain: 15, credentials: 15 };
+
+const BACKING_CREDIT: Record<SkillBacking, number> = {
+  none: 0,
+  claimed: 0.4,
+  demonstrated: 0.7,
+  corroborated: 1.0,
+};
+
 function skillIdentity(s: string): string {
   return canonical(s);
 }
 
-export function calcFitScore(candidate: CandidateProfile, job: JobRequirements): FitBreakdown {
-  const candNorms = new Set((candidate.skills ?? []).map(skillIdentity));
+/** Experience and project free text, where a skill may be demonstrated. */
+function narrativeText(candidate: CandidateProfile): string {
+  const parts: string[] = [];
+  for (const e of candidate.experience ?? []) {
+    parts.push(`${e?.title ?? ""} ${e?.description ?? ""}`);
+  }
+  for (const p of candidate.projects ?? []) {
+    const stack = Array.isArray(p?.techStack) ? p.techStack.join(" ") : (p?.techStack ?? "");
+    parts.push(`${p?.title ?? ""} ${p?.description ?? ""} ${stack}`);
+  }
+  return parts.join(" ");
+}
 
-  // 1. Skills match — 40 pts
+export function calcFitScore(
+  candidate: CandidateProfile,
+  job: JobRequirements,
+  evidence: EvidenceMap = {},
+): FitBreakdown {
+  const claimed = new Set((candidate.skills ?? []).map(skillIdentity));
+  const narrative = narrativeText(candidate);
+  const narrativeTerms = canonicalTermsIn(narrative);
+
   const required = job.required_skills ?? [];
-  const matchedSkills = required.filter((s) => candNorms.has(skillIdentity(s)));
-  const missingSkills = required.filter((s) => !matchedSkills.includes(s));
-  const skillsScore = required.length > 0
-    ? Math.round((matchedSkills.length / required.length) * 40)
-    : 20; // no required skills defined → give partial
 
-  // 2. Career domain alignment — 20 pts
+  const assessments: SkillAssessment[] = required.map(skill => {
+    const id = skillIdentity(skill);
+
+    if (evidence[id]?.sourcesWithEvidence > 0) {
+      return { skill, backing: "corroborated" };
+    }
+    if (claimed.has(id) && textEvidencesTerm(narrative, id, narrativeTerms)) {
+      return { skill, backing: "demonstrated" };
+    }
+    if (claimed.has(id)) {
+      return { skill, backing: "claimed" };
+    }
+    return { skill, backing: "none" };
+  });
+
+  const matchedSkills = assessments.filter(a => a.backing !== "none").map(a => a.skill);
+  const missingSkills = assessments.filter(a => a.backing === "none").map(a => a.skill);
+  const corroboratedCount = assessments.filter(a => a.backing === "corroborated").length;
+
+  // A job with no listed requirements cannot be scored on skills. Award
+  // the midpoint rather than zero, so an under-specified posting does not
+  // rank every applicant as a bad fit.
+  const skillsScore = required.length === 0
+    ? Math.round(WEIGHT.skills / 2)
+    : Math.round(
+        (assessments.reduce((sum, a) => sum + BACKING_CREDIT[a.backing], 0) / required.length)
+        * WEIGHT.skills,
+      );
+
   const domainScore =
-    candidate.career_goal && job.career_domain &&
-    candidate.career_goal === job.career_domain
-      ? 20 : 0;
+    candidate.career_goal && job.career_domain && candidate.career_goal === job.career_domain
+      ? WEIGHT.domain : 0;
 
-  // 3. Experience depth — 20 pts
-  const expCount = (candidate.experience ?? []).length;
-  const experienceScore = expCount >= 2 ? 20 : expCount === 1 ? 12 : 0;
+  // Certificates relevant to the role. Relevance, not quantity: a stack
+  // of unrelated certificates says nothing about fit for this job.
+  const relevantCerts = (candidate.certifications ?? []).filter((c: any) => {
+    const text = `${c?.name ?? ""} ${c?.issuer ?? ""}`;
+    if (!text.trim()) return false;
+    const terms = canonicalTermsIn(text);
+    return required.some(s => textEvidencesTerm(text, skillIdentity(s), terms));
+  });
+  const credentialScore = relevantCerts.length === 0
+    ? 0
+    : Math.min(WEIGHT.credentials, relevantCerts.length * 8);
 
-  // 4. Projects + Certifications — 10 pts
-  const portfolioScore =
-    ((candidate.projects ?? []).length >= 1 ? 5 : 0) +
-    ((candidate.certifications ?? []).length >= 1 ? 5 : 0);
-
-  // 5. Profile completeness — 10 pts
-  const completenessChecks = [
-    !!candidate.full_name,
-    !!candidate.headline,
-    !!candidate.bio,
-    !!candidate.career_goal,
-    (candidate.skills?.length ?? 0) >= 3,
-    !!(candidate.linkedin_url || candidate.github_url || candidate.portfolio_url),
-  ];
-  const completenessScore = Math.round(
-    (completenessChecks.filter(Boolean).length / completenessChecks.length) * 10
-  );
-
-  const total = Math.min(
-    100,
-    skillsScore + domainScore + experienceScore + portfolioScore + completenessScore
-  );
+  const total = Math.min(100, skillsScore + domainScore + credentialScore);
 
   return {
-    total, skillsScore, domainScore, experienceScore,
-    portfolioScore, completenessScore, matchedSkills, missingSkills,
+    total, skillsScore, domainScore, credentialScore,
+    matchedSkills, missingSkills, assessments, corroboratedCount,
   };
 }
 
-export function getFitLabel(score: number): { label: string; color: string; bg: string } {
-  if (score >= 80) return { label: "Excellent", color: "#10B981", bg: "bg-emerald-950/60" };
-  if (score >= 65) return { label: "Strong",    color: "#0E7490", bg: "bg-cyan-950/60" };
-  if (score >= 50) return { label: "Good",      color: "#3B82F6", bg: "bg-blue-950/60" };
-  if (score >= 35) return { label: "Fair",      color: "#F59E0B", bg: "bg-amber-950/60" };
-  return             { label: "Weak",       color: "#EF4444", bg: "bg-red-950/60" };
+export function getFitLabel(score: number): { label: string; color: string } {
+  if (score >= 75) return { label: "Strong fit", color: "#10B981" };
+  if (score >= 55) return { label: "Good fit",   color: "#0E7490" };
+  if (score >= 35) return { label: "Partial fit", color: "#D97706" };
+  return { label: "Weak fit", color: "#DC2626" };
 }

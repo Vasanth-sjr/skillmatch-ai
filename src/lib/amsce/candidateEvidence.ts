@@ -142,6 +142,39 @@ export async function loadCandidateAnswers(candidateId: string): Promise<Candida
   }));
 }
 
+/**
+ * Per-candidate, per-skill corroboration, keyed by canonical skill term,
+ * for ranking candidates against a job's requirements.
+ *
+ * Batched in one query: a candidates list holds dozens of applicants and
+ * fetching evidence per row would be an easy N+1.
+ */
+export async function loadEvidenceMaps(
+  candidateIds: string[],
+): Promise<Record<string, Record<string, { sourcesWithEvidence: number }>>> {
+  const ids = Array.from(new Set(candidateIds.filter(Boolean)));
+  if (ids.length === 0) return {};
+
+  const { data, error } = await (supabase as any)
+    .from("skill_confidence_scores")
+    .select("user_id, skill, evidence_breakdown")
+    .in("user_id", ids);
+
+  if (error) {
+    console.error("Couldn't load evidence maps:", error);
+    return {};
+  }
+
+  const { canonical } = await import("@/lib/skillVocabulary");
+  const out: Record<string, Record<string, { sourcesWithEvidence: number }>> = {};
+
+  for (const row of data ?? []) {
+    const { withEvidence } = countSourcesWithEvidence(row.evidence_breakdown);
+    (out[row.user_id] ??= {})[canonical(row.skill)] = { sourcesWithEvidence: withEvidence };
+  }
+  return out;
+}
+
 export interface CandidateEvidenceSummary {
   corroboratedSkills: number;
   verifiedCertificates: number;

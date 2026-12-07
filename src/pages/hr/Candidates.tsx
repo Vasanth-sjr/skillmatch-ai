@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Users, Search, ChevronDown, ExternalLink, ArrowUpDown, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
-  loadCandidateEvidenceSummaries, CandidateEvidenceSummary,
+  loadCandidateEvidenceSummaries, loadEvidenceMaps, CandidateEvidenceSummary,
 } from "@/lib/amsce/candidateEvidence";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -47,6 +47,15 @@ interface JobOption { id: string; title: string; }
 
 const STATUSES = ["applied", "reviewing", "shortlisted", "rejected", "hired"] as const;
 type Status = typeof STATUSES[number];
+
+// Shown as tooltips on the skill chips, so a recruiter can tell why two
+// candidates claiming the same skill rank differently.
+const BACKING_LABEL: Record<string, string> = {
+  corroborated: "Backed by independent evidence on the platform",
+  demonstrated: "Appears in their experience or projects",
+  claimed: "Listed in their skills, nothing further",
+  none: "Not found in their profile",
+};
 
 const STATUS_STYLES: Record<Status, string> = {
   applied:     "bg-[--ag-accent]/10 text-[--ag-accent] border-[--ag-accent]/30",
@@ -137,6 +146,9 @@ export default function Candidates() {
   };
 
   const [evidenceSummaries, setEvidenceSummaries] = useState<Record<string, CandidateEvidenceSummary>>({});
+  // Per-skill corroboration, so a verified skill outranks a claimed one
+  // when candidates are ordered by fit.
+  const [evidenceMaps, setEvidenceMaps] = useState<Record<string, Record<string, { sourcesWithEvidence: number }>>>({});
 
   useEffect(() => { fetchData(); }, [user]);
 
@@ -146,6 +158,7 @@ export default function Candidates() {
     const ids = applicants.map((a: any) => a.applicant?.id).filter(Boolean);
     if (ids.length === 0) return;
     loadCandidateEvidenceSummaries(ids).then(setEvidenceSummaries);
+    loadEvidenceMaps(ids).then(setEvidenceMaps);
   }, [applicants]);
 
   // Auto-enable sort by score when a specific job is selected
@@ -191,12 +204,13 @@ export default function Candidates() {
             {
               required_skills: app.job.required_skills ?? [],
               career_domain: app.job.career_domain,
-            }
+            },
+            evidenceMaps[app.applicant.id] ?? {},
           )
         : null;
       return { ...app, breakdown };
     });
-  }, [applicants]);
+  }, [applicants, evidenceMaps]);
 
   const filtered = useMemo(() => {
     let list = scored.filter((a) => {
@@ -456,13 +470,11 @@ export default function Candidates() {
                           <div className="flex items-center gap-2 mb-1.5">
                             <span className="text-[10px] font-bold uppercase tracking-widest text-[--ag-muted]">Fit Score Breakdown</span>
                           </div>
-                          <div className="grid grid-cols-5 gap-1.5 text-center">
+                          <div className="grid grid-cols-3 gap-1.5 text-center">
                             {[
-                              { label: "Skills", score: app.breakdown.skillsScore, max: 40 },
-                              { label: "Domain", score: app.breakdown.domainScore, max: 20 },
-                              { label: "Exp", score: app.breakdown.experienceScore, max: 20 },
-                              { label: "Portfolio", score: app.breakdown.portfolioScore, max: 10 },
-                              { label: "Profile", score: app.breakdown.completenessScore, max: 10 },
+                              { label: "Skills", score: app.breakdown.skillsScore, max: 70 },
+                              { label: "Domain", score: app.breakdown.domainScore, max: 15 },
+                              { label: "Credentials", score: app.breakdown.credentialScore, max: 15 },
                             ].map(({ label, score, max }) => (
                               <div key={label} className="bg-[--ag-bg] border border-[--ag-border] px-1 py-1.5">
                                 <div className="text-[10px] text-[--ag-muted] mb-1">{label}</div>
@@ -472,6 +484,29 @@ export default function Candidates() {
                               </div>
                             ))}
                           </div>
+
+                          {/* How each required skill is backed. This is the
+                              point of the rework: a claimed skill and a
+                              corroborated one no longer score alike. */}
+                          {app.breakdown.assessments.length > 0 && (
+                            <div className="flex flex-wrap gap-1 mt-2">
+                              {app.breakdown.assessments.map((a: any) => (
+                                <span
+                                  key={a.skill}
+                                  title={BACKING_LABEL[a.backing]}
+                                  className={cn(
+                                    "text-[10px] px-1.5 py-0.5 border",
+                                    a.backing === "corroborated" ? "bg-[--ag-success]/10 border-[--ag-success]/40 text-[--ag-success]" :
+                                    a.backing === "demonstrated" ? "bg-[--ag-accent]/10  border-[--ag-accent]/40  text-[--ag-accent]" :
+                                    a.backing === "claimed"      ? "bg-[--ag-bg] border-[--ag-border] text-[--ag-muted]" :
+                                                                   "bg-[--ag-danger]/5 border-[--ag-danger]/30 text-[--ag-danger]/70 line-through",
+                                  )}
+                                >
+                                  {a.skill}
+                                </span>
+                              ))}
+                            </div>
+                          )}
                           {app.breakdown.missingSkills.length > 0 && (
                             <p className="text-[10px] text-[--ag-muted] mt-1.5">
                               Missing: {app.breakdown.missingSkills.slice(0, 4).join(", ")}
