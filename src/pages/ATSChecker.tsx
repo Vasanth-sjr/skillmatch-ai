@@ -1,12 +1,15 @@
-import { useState, useRef } from "react";
+import { useState, useRef, ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { StudentLayout } from "@/components/dashboard/StudentLayout";
 import { useAuth } from "@/components/AuthProvider";
 import { VOCAB, SYNONYMS, canonical } from "@/lib/skillVocabulary";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { PageHeader, Card, Inset, Tag, ProgressBar } from "@/components/ds/Primitives";
+import { EmptyState } from "@/components/ds/States";
 import {
-  ClipboardCheck, CheckCircle2, AlertCircle, XCircle, Upload,
-  FileText, Loader2, Scan, RefreshCw,
+  ClipboardCheck, AlertCircle, Upload, FileText,
+  Loader2, Scan, RefreshCw, Check, Plus,
 } from "lucide-react";
 
 // ─── PDF.js (lazy-imported inside async function to avoid SSR issues) ─────────
@@ -244,77 +247,108 @@ function isMatch(jdTerm: string, userSkills: string[]): boolean {
 
 // ─── UI sub-components ────────────────────────────────────────────────────────
 
-function GradeRing({ score, grade }: { score: number; grade: string }) {
-  const color =
-    score >= 85 ? "text-ink"  :
-    score >= 70 ? "text-portal-text"   :
-    score >= 55 ? "text-attention"  : "text-attention";
-  const label =
-    score >= 85 ? "Excellent" : score >= 70 ? "Strong" :
-    score >= 55 ? "Average"   : score >= 40 ? "Weak"   : "Poor";
+// One ladder, not two.
+//
+// The page used to compute a word for the score ("Excellent", "Average")
+// from its own set of thresholds, sitting right next to the letter grade
+// the engine computes from a different set. Two ladders for one number
+// drift the moment either is edited, so the word is now derived from the
+// engine's grade and the engine owns the cut-offs.
+const GRADE_LABEL: Record<ATSReport["grade"], string> = {
+  A: "Excellent",
+  B: "Strong",
+  C: "Average",
+  D: "Weak",
+  F: "Poor",
+};
 
+function ScoreReadout({ score, grade }: { score: number; grade: ATSReport["grade"] }) {
   return (
-    <div className="flex flex-col items-center gap-2">
-      <div className={cn("text-7xl font-mono font-semibold tracking-tight leading-none", color)}>
-        {score}
-      </div>
-      <div className="text-3xl font-mono font-semibold text-muted-foreground">/ 100</div>
-      <span className={cn(
-        "px-3 py-1 text-xs font-semibold  border",
-        score >= 85 ? "border-hairline bg-surface-subtle text-ink" :
-        score >= 70 ? "border-hairline bg-portal-tint text-portal-text" :
-        score >= 55 ? "border-attention-border bg-attention-bg text-attention" :
-        "border-attention-border bg-attention-bg text-attention"
-      )}>
-        Grade {grade} — {label}
-      </span>
+    <div className="flex flex-col items-center gap-md text-center">
+      <p className="font-mono tabular-nums text-ink leading-none">
+        <span className="text-[44px] sm:text-[56px] tracking-tight">{score}</span>
+        <span className="text-mono-kpi text-muted-foreground">/100</span>
+      </p>
+      <Tag>Grade {grade} · {GRADE_LABEL[grade]}</Tag>
     </div>
   );
 }
 
-function CategoryCard({ cat }: { cat: { name: string; score: number; max: number; items: CategoryItem[] } }) {
+function CategoryCard({ cat }: { cat: Category }) {
   const pct = Math.round((cat.score / cat.max) * 100);
+
   return (
-    <div className="bg-canvas border border-hairline p-4 space-y-3">
-      <div className="flex items-center justify-between">
-        <p className="text-xs font-semibold text-ink">{cat.name}</p>
-        <span className="text-sm font-mono font-semibold text-ink">
-          {cat.score}<span className="text-muted-foreground text-xs">/{cat.max}</span>
+    <Card className="space-y-md">
+      <div className="flex items-baseline justify-between gap-sm">
+        <h3 className="text-title-md text-ink">{cat.name}</h3>
+        <span className="font-mono text-mono-score tabular-nums text-ink shrink-0">
+          {cat.score}<span className="text-muted-foreground">/{cat.max}</span>
         </span>
       </div>
-      <div className="h-1.5 bg-surface border border-hairline overflow-hidden">
-        <div
-          className={cn("h-full transition-all duration-700",
-            pct >= 70 ? "bg-ink" : pct >= 40 ? "bg-attention" : "bg-attention"
-          )}
-          style={{ width: `${pct}%` }}
-        />
-      </div>
-      <div className="space-y-1.5">
-        {cat.items.map((item, i) => (
-          <div key={i} className="flex items-center gap-2">
+
+      <ProgressBar value={pct} label={`${cat.name}: ${cat.score} of ${cat.max} points`} />
+
+      <ul className="space-y-sm">
+        {cat.items.map(item => (
+          <li key={item.label} className="flex items-start gap-sm">
             {item.passed
-              ? <CheckCircle2 className="h-3.5 w-3.5 text-ink shrink-0" />
-              : <XCircle      className="h-3.5 w-3.5 text-attention shrink-0" />
-            }
-            <span className={cn("text-xs flex-1", item.passed ? "text-muted-foreground" : "text-ink font-semibold")}>
+              ? <Check aria-hidden="true" className="h-4 w-4 text-ink shrink-0 mt-0.5" />
+              : <AlertCircle aria-hidden="true" className="h-4 w-4 text-attention shrink-0 mt-0.5" />}
+            <span className="sr-only">{item.passed ? "Passed:" : "Not met:"}</span>
+            <span className={cn("flex-1 min-w-0 text-body-sm", item.passed ? "text-muted-foreground" : "text-ink")}>
               {item.label}
             </span>
-            <span className="text-[10px] text-muted-foreground font-mono shrink-0">{item.detail}</span>
-          </div>
+            <span className="font-mono text-body-sm text-muted-foreground tabular-nums shrink-0">
+              {item.detail}
+            </span>
+          </li>
         ))}
+      </ul>
+    </Card>
+  );
+}
+
+/** A labelled panel of chips, used for both skill lists and keyword lists. */
+function ChipPanel({
+  title, caption, chips, tone = "neutral",
+}: {
+  title: string;
+  caption?: ReactNode;
+  chips: string[];
+  tone?: "neutral" | "attention";
+}) {
+  return (
+    <Card className="space-y-md">
+      <div>
+        <h3 className="text-title-md text-ink">{title}</h3>
+        {caption && <p className="mt-1 text-body-sm text-muted-foreground">{caption}</p>}
       </div>
-    </div>
+      <ul className="flex flex-wrap gap-sm">
+        {chips.map(chip => (
+          <li key={chip}>
+            <Tag className={tone === "attention" ? "bg-attention-bg text-attention" : undefined}>
+              {chip}
+            </Tag>
+          </li>
+        ))}
+      </ul>
+    </Card>
   );
 }
 
 // ─── Main page ─────────────────────────────────────────────────────────────────
 
+const TABS = [
+  { key: "scanner",  label: "Resume scan",           icon: Scan },
+  { key: "jd_match", label: "Job description match", icon: ClipboardCheck },
+] as const;
+
+type TabKey = typeof TABS[number]["key"];
+
 export default function ATSChecker() {
   const { profile } = useAuth();
 
-  // Tabs
-  const [activeTab, setActiveTab] = useState<"scanner" | "jd_match">("scanner");
+  const [activeTab, setActiveTab] = useState<TabKey>("scanner");
 
   // ── Scanner state ──────────────────────────────────────────────────────────
   const [resumeFile, setResumeFile] = useState<File | null>(null);
@@ -331,7 +365,15 @@ export default function ATSChecker() {
   const [jdResult, setJdResult] = useState<{ score: number; matched: string[]; missing: string[]; total: number } | null>(null);
 
   const userSkills: string[] = profile?.skills ?? [];
-  const userName = profile?.full_name?.split(" ")[0] || "You";
+
+  // The paste box is the fallback for a PDF we could not read, so it is
+  // open whenever that happened — and otherwise only when asked for. It
+  // used to be rendered permanently with `pointer-events-none` and an
+  // opacity change that applied at `lg:` only, so on a phone it looked
+  // like a working textarea that silently swallowed every keystroke.
+  const pasteOpen = textMode || !!pdfError;
+
+  const extractedWords = resumeText.split(/\s+/).filter(Boolean).length;
 
   // ── PDF upload handler ─────────────────────────────────────────────────────
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -346,14 +388,14 @@ export default function ATSChecker() {
       try {
         const text = await extractTextFromPDF(file);
         if (text.trim().length < 50) {
-          setPdfError("Could not extract text from this PDF — it may be scanned/image-based. Use the paste option below.");
+          setPdfError("We could not get any text out of this PDF — it is probably a scan or an image. Paste the text instead.");
           setTextMode(true);
         } else {
           setResumeText(text);
           setPdfError("");
         }
       } catch {
-        setPdfError("Failed to read PDF. Please paste your resume text below instead.");
+        setPdfError("That PDF could not be read. Paste your resume text instead.");
         setTextMode(true);
       } finally {
         setExtracting(false);
@@ -368,10 +410,9 @@ export default function ATSChecker() {
   const runScan = async () => {
     if (!resumeText.trim()) return;
     setAnalyzing(true);
-    // Small delay so UI shows loading state
+    // Small delay so the loading state is visible rather than flashing.
     await new Promise(r => setTimeout(r, 400));
-    const result = analyzeResumeText(resumeText);
-    setReport(result);
+    setReport(analyzeResumeText(resumeText));
     setAnalyzing(false);
   };
 
@@ -399,388 +440,447 @@ export default function ATSChecker() {
 
   return (
     <StudentLayout>
-        <div className="space-y-6 pb-12">
+      <div className="pb-2xl">
+        <PageHeader
+          title="ATS checker"
+          subtitle="Score a resume against the rules an applicant tracking system parses by, or match your profile skills against a job description."
+        />
 
-          {/* Header */}
-          <div>
-            <p className="text-xs font-semibold text-muted-foreground mb-1">Career Tools</p>
-            <h1 className="text-3xl font-semibold text-ink tracking-tight flex items-center gap-3">
-              <ClipboardCheck className="h-8 w-8 text-portal-text" />
-              ATS Checker
-            </h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Upload your resume for AI analysis · Or check your profile against a job description
-            </p>
-          </div>
+        {/* Tabs */}
+        <div
+          role="tablist"
+          aria-label="ATS tools"
+          className="flex gap-sm overflow-x-auto pb-1 mb-lg [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {TABS.map(({ key, label, icon: Icon }) => (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              id={`tab-${key}`}
+              aria-selected={activeTab === key}
+              aria-controls={`panel-${key}`}
+              onClick={() => setActiveTab(key)}
+              className={cn(
+                "inline-flex items-center gap-2 h-10 px-4 rounded-full text-label-md whitespace-nowrap shrink-0",
+                "transition-colors duration-state-change ease-state-change",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2",
+                activeTab === key
+                  ? "bg-ink text-surface"
+                  : "bg-surface border border-hairline text-ink hover:bg-surface-subtle",
+              )}
+            >
+              <Icon aria-hidden="true" className="h-4 w-4" /> {label}
+            </button>
+          ))}
+        </div>
 
-          {/* Tabs */}
-          <div className="flex border-b border-hairline">
-            {[
-              { key: "scanner",  label: "Resume ATS Scanner",   icon: Scan },
-              { key: "jd_match", label: "JD Profile Match",     icon: ClipboardCheck },
-            ].map(({ key, label, icon: Icon }) => (
-              <button
-                key={key}
-                onClick={() => setActiveTab(key as "scanner" | "jd_match")}
-                className={cn(
-                  "flex items-center gap-2 px-5 py-3 text-sm font-semibold border-b-2 -mb-px transition-all",
-                  activeTab === key
-                    ? "border-ink text-portal-text"
-                    : "border-transparent text-muted-foreground hover:text-ink",
-                )}
-              >
-                <Icon className="h-4 w-4" /> {label}
-              </button>
-            ))}
-          </div>
+        {/* ── Tab: Resume scan ── */}
+        {activeTab === "scanner" && (
+          <div id="panel-scanner" role="tabpanel" aria-labelledby="tab-scanner" className="space-y-lg">
 
-          {/* ── Tab: Resume Scanner ── */}
-          {activeTab === "scanner" && (
-            <div className="space-y-6">
-              {/* What this does */}
-              <div className="bg-surface border border-hairline p-4">
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  <span className="font-semibold text-portal-text">AI Resume Analysis</span> —
-                  Goes beyond keyword matching: detects resume sections, measures impact language (action verbs + metrics),
-                  finds tech skills in context, and checks ATS formatting rules. Score is 0–100 across 4 categories.
-                </p>
-              </div>
+            {/* What the score is.
+                This panel used to be headed "AI Resume Analysis". Nothing
+                on this page is a model: it is section detection, a verb
+                list, seven quantification patterns and the shared skill
+                vocabulary. Saying otherwise oversells it and makes the
+                real explanation harder to trust. */}
+            <Inset>
+              <p className="text-body-sm text-muted-foreground">
+                <span className="text-ink">How this is scored.</span>{" "}
+                No model is involved. Your text is checked against four things: whether the
+                section headings an ATS looks for are present, whether your achievements carry
+                action verbs and real numbers, which tools from our skill vocabulary appear —
+                and whether they appear inside your experience rather than only in a list — and
+                whether your contact details can be parsed. 100 points, four categories.
+              </p>
+            </Inset>
 
-              {!report ? (
-                /* ── Upload UI ── */
-                <div className="grid lg:grid-cols-2 gap-6">
-                  {/* Upload zone */}
-                  <div className="space-y-4">
-                    <div
-                      onClick={() => fileInputRef.current?.click()}
-                      className="border-2 border-dashed border-hairline hover:border-hairline p-10 flex flex-col items-center gap-3 cursor-pointer transition-colors text-center"
-                    >
-                      {extracting ? (
-                        <Loader2 className="h-8 w-8 text-portal-text animate-spin" />
-                      ) : resumeFile ? (
-                        <FileText className="h-8 w-8 text-ink" />
-                      ) : (
-                        <Upload className="h-8 w-8 text-muted-foreground" />
-                      )}
-                      <div>
-                        <p className="text-sm font-semibold text-ink">
-                          {extracting ? "Extracting text from PDF…" :
-                           resumeFile ? resumeFile.name :
-                           "Click to upload your resume"}
-                        </p>
-                        <p className="text-xs text-muted-foreground mt-1">PDF or TXT · Max 10 MB</p>
-                      </div>
-                      {resumeFile && !extracting && (
-                        <span className="text-[10px] font-semibold text-ink border border-hairline px-2 py-0.5">
-                          ✓ {resumeText.split(/\s+/).filter(Boolean).length} words extracted
-                        </span>
-                      )}
-                    </div>
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept=".pdf,.txt"
-                      onChange={handleFileChange}
-                      className="hidden"
-                    />
-
-                    {pdfError && (
-                      <div className="p-3 bg-attention-bg border border-attention-border text-xs text-attention">
-                        <AlertCircle className="inline h-3.5 w-3.5 mr-1.5" />
-                        {pdfError}
-                      </div>
+            {!report && (
+              <div className="grid lg:grid-cols-2 gap-lg items-start">
+                {/* Upload zone. A button, not a clickable div: the old
+                    version could not be reached from the keyboard at all. */}
+                <div className="space-y-md">
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className={cn(
+                      "w-full rounded-card border border-dashed border-hairline bg-surface",
+                      "p-xl flex flex-col items-center gap-sm text-center",
+                      "transition-colors duration-state-change hover:border-ink",
+                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2",
                     )}
+                  >
+                    {extracting
+                      ? <Loader2 aria-hidden="true" className="h-7 w-7 text-portal-text animate-spin" />
+                      : resumeFile
+                        ? <FileText aria-hidden="true" className="h-7 w-7 text-ink" />
+                        : <Upload aria-hidden="true" className="h-7 w-7 text-muted-foreground" />}
+                    <span className="block text-title-md text-ink [overflow-wrap:anywhere]">
+                      {extracting ? "Reading the PDF…"
+                        : resumeFile ? resumeFile.name
+                        : "Choose your resume file"}
+                    </span>
+                    <span className="block text-body-sm text-muted-foreground">
+                      PDF or plain text
+                    </span>
+                    {resumeFile && !extracting && extractedWords > 0 && (
+                      <Tag className="mt-xs">
+                        <span className="font-mono tabular-nums">{extractedWords}</span> words read
+                      </Tag>
+                    )}
+                  </button>
 
-                    {/* Toggle paste mode */}
-                    <button
-                      onClick={() => setTextMode(m => !m)}
-                      className="text-xs font-semibold text-portal-text hover:underline"
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".pdf,.txt"
+                    onChange={handleFileChange}
+                    className="hidden"
+                  />
+
+                  {pdfError && (
+                    <div
+                      role="status"
+                      className="rounded-input border border-attention-border bg-attention-bg p-md flex items-start gap-sm"
                     >
-                      {textMode ? "↑ Hide text box" : "Or paste resume text instead →"}
-                    </button>
-                  </div>
+                      <AlertCircle aria-hidden="true" className="h-4 w-4 text-attention shrink-0 mt-0.5" />
+                      <p className="text-body-sm text-attention">{pdfError}</p>
+                    </div>
+                  )}
 
-                  {/* Text paste fallback */}
-                  <div className={cn("space-y-3", !textMode && !pdfError && "lg:opacity-40 pointer-events-none")}>
-                    <p className="text-xs font-semibold text-muted-foreground">Paste Resume Text</p>
+                  <button
+                    type="button"
+                    onClick={() => setTextMode(m => !m)}
+                    aria-expanded={pasteOpen}
+                    aria-controls="resume-paste"
+                    className="text-label-md text-ink underline underline-offset-4 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2"
+                  >
+                    {pasteOpen ? "Hide the paste box" : "Or paste the text instead"}
+                  </button>
+                </div>
+
+                {/* Paste fallback */}
+                {pasteOpen && (
+                  <div id="resume-paste" className="space-y-sm">
+                    <label htmlFor="resume-text" className="block text-label-md text-ink">
+                      Paste your resume text
+                    </label>
                     <textarea
+                      id="resume-text"
                       value={resumeText}
                       onChange={e => setResumeText(e.target.value)}
-                      placeholder="Paste your full resume text here (copy-paste from your Word/Google Docs resume)…"
+                      placeholder="Copy everything out of your resume document and paste it here…"
                       rows={14}
-                      className="w-full bg-canvas border border-hairline text-ink text-xs px-3 py-2.5 placeholder:text-muted-foreground focus:outline-none focus:border-ink resize-none font-mono"
+                      className={cn(
+                        "w-full rounded-input border border-hairline bg-canvas px-md py-sm",
+                        "font-mono text-body-sm text-ink placeholder:text-muted-foreground resize-y",
+                        "focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2",
+                      )}
                     />
+                    <p className="text-body-sm text-muted-foreground">
+                      <span className="font-mono tabular-nums">{extractedWords}</span> words ready to scan
+                    </p>
                   </div>
-                </div>
-              ) : null}
+                )}
+              </div>
+            )}
 
-              {/* Analyze / Reset buttons */}
-              {!report && (
-                <div className="flex gap-3">
-                  <button
-                    onClick={runScan}
-                    disabled={!resumeText.trim() || analyzing}
-                    className="flex items-center gap-2 px-6 py-3 bg-ink text-surface font-semibold text-sm hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-                  >
-                    {analyzing ? (
-                      <><Loader2 className="h-4 w-4 animate-spin" /> Analyzing…</>
-                    ) : (
-                      <><Scan className="h-4 w-4" /> Run ATS Analysis</>
-                    )}
-                  </button>
-                  {(resumeFile || resumeText) && (
-                    <button onClick={resetScan} className="flex items-center gap-2 px-4 py-3 text-sm font-semibold text-muted-foreground border border-hairline hover:border-attention-border hover:text-attention transition-colors">
-                      <RefreshCw className="h-4 w-4" /> Reset
-                    </button>
+            {/* Run / reset */}
+            {!report && (
+              <div className="flex flex-wrap gap-sm">
+                <Button onClick={runScan} disabled={!resumeText.trim() || analyzing}>
+                  {analyzing
+                    ? <><Loader2 aria-hidden="true" className="animate-spin" /> Scanning…</>
+                    : <><Scan aria-hidden="true" /> Run the scan</>}
+                </Button>
+                {(resumeFile || resumeText) && (
+                  <Button variant="outline" onClick={resetScan}>
+                    <RefreshCw aria-hidden="true" /> Clear
+                  </Button>
+                )}
+              </div>
+            )}
+
+            {/* ── Report ── */}
+            {report && (
+              <div className="space-y-lg">
+                <div className="flex flex-wrap gap-sm">
+                  <Button variant="outline" size="sm" onClick={resetScan}>
+                    <RefreshCw aria-hidden="true" /> Scan another resume
+                  </Button>
+                </div>
+
+                {/* The highest-intent moment in the app: they have just
+                    uploaded the resume we would otherwise ask them to
+                    retype. Scoring it and saying nothing about the
+                    profile is what left that work on the floor. */}
+                <Link
+                  to="/profile"
+                  className={cn(
+                    "flex items-start gap-sm rounded-card border border-hairline bg-surface-subtle p-md",
+                    "transition-colors duration-state-change hover:border-ink",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2",
                   )}
-                </div>
-              )}
-
-              {/* ── Report ── */}
-              {report && (
-                <div className="space-y-6 animate-in fade-in duration-400">
-                  {/* Reset button */}
-                  <button onClick={resetScan} className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-muted-foreground border border-hairline hover:border-hairline hover:text-ink transition-colors">
-                    <RefreshCw className="h-3.5 w-3.5" /> Scan Another Resume
-                  </button>
-
-                  {/* The highest-intent moment in the app: they have just
-                      uploaded the resume we would otherwise ask them to
-                      retype. Scoring it and saying nothing about the
-                      profile is what left that work on the floor. */}
-                  <Link
-                    to="/profile"
-                    className="flex items-start gap-2 p-3 mb-4 border border-hairline bg-surface-subtle hover:border-hairline transition-colors"
-                  >
-                    <Upload className="h-4 w-4 text-portal-text shrink-0 mt-0.5" />
-                    <span className="min-w-0">
-                      <span className="block text-xs font-semibold text-ink">
-                        Put this resume on your profile →
-                      </span>
-                      <span className="block text-[11px] text-muted-foreground mt-0.5">
-                        Import it under “Import from your resume” so employers and your
-                        skill scores can actually use it.
-                      </span>
+                >
+                  <Upload aria-hidden="true" className="h-4 w-4 text-portal-text shrink-0 mt-0.5" />
+                  <span className="min-w-0">
+                    <span className="block text-title-md text-ink">
+                      Put this resume on your profile
                     </span>
-                  </Link>
+                    <span className="block mt-1 text-body-sm text-muted-foreground">
+                      Import it under “Import from your resume” so employers, and your skill
+                      scores, can actually use what is in it.
+                    </span>
+                  </span>
+                </Link>
 
-                  <div className="grid lg:grid-cols-[280px_1fr] gap-6">
-                    {/* Score panel */}
-                    <div className="space-y-5">
-                      <div className="bg-surface border border-hairline p-6 flex flex-col items-center gap-4">
-                        <p className="text-xs font-semibold text-muted-foreground">ATS Score</p>
-                        <GradeRing score={report.overall} grade={report.grade} />
-                        <div className="w-full space-y-1.5 pt-3 border-t border-hairline">
-                          {[
-                            { label: "Words",           value: report.wordCount },
-                            { label: "Skills found",    value: report.foundSkills.length },
-                            { label: "In-context skills", value: report.experienceSkills.length },
-                            { label: "Action verbs",    value: report.actionVerbs.length },
-                          ].map(({ label, value }) => (
-                            <div key={label} className="flex justify-between text-xs">
-                              <span className="text-muted-foreground">{label}</span>
-                              <span className="font-mono font-semibold text-ink">{value}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Issues */}
-                      {report.issues.length > 0 && (
-                        <div className="bg-surface border border-attention-border p-4 space-y-2">
-                          <p className="text-[10px] font-semibold text-attention">Issues to Fix</p>
-                          {report.issues.map((issue, i) => (
-                            <div key={i} className="flex gap-2">
-                              <XCircle className="h-3.5 w-3.5 text-attention shrink-0 mt-0.5" />
-                              <p className="text-xs text-ink">{issue}</p>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-
-                      {/* Recommendations */}
-                      {report.recommendations.length > 0 && (
-                        <div className="bg-surface border border-attention-border p-4 space-y-2">
-                          <p className="text-[10px] font-semibold text-attention">Recommendations</p>
-                          {report.recommendations.map((rec, i) => (
-                            <div key={i} className="flex gap-2">
-                              <AlertCircle className="h-3.5 w-3.5 text-attention shrink-0 mt-0.5" />
-                              <p className="text-xs text-ink">{rec}</p>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Category breakdown */}
-                    <div className="space-y-4">
-                      {report.categories.map(cat => (
-                        <CategoryCard key={cat.name} cat={cat} />
-                      ))}
-
-                      {/* Found skills */}
-                      {report.foundSkills.length > 0 && (
-                        <div className="bg-canvas border border-hairline p-4">
-                          <p className="text-[10px] font-semibold text-muted-foreground mb-3">
-                            Skills Detected ({report.foundSkills.length})
-                            <span className="ml-2 text-ink">● in experience</span>
-                            <span className="ml-2 text-light-gray">○ skills section only</span>
-                          </p>
-                          <div className="flex flex-wrap gap-1.5">
-                            {report.foundSkills.map(skill => {
-                              const inExp = report.experienceSkills.includes(skill);
-                              return (
-                                <span key={skill} className={cn(
-                                  "text-[10px] px-2 py-0.5 font-semibold  border",
-                                  inExp
-                                    ? "bg-surface-subtle border-hairline text-ink"
-                                    : "bg-canvas border-hairline text-muted-foreground",
-                                )}>
-                                  {skill}
-                                </span>
-                              );
-                            })}
+                <div className="grid lg:grid-cols-[300px_1fr] gap-lg items-start">
+                  {/* Score column */}
+                  <div className="space-y-md">
+                    <Card className="space-y-lg">
+                      <p className="text-label-md text-muted-foreground text-center">ATS score</p>
+                      <ScoreReadout score={report.overall} grade={report.grade} />
+                      <dl className="space-y-sm pt-md border-t border-hairline">
+                        {[
+                          { label: "Words",                 value: report.wordCount },
+                          { label: "Skills found",          value: report.foundSkills.length },
+                          { label: "Used in experience",    value: report.experienceSkills.length },
+                          { label: "Action verbs",          value: report.actionVerbs.length },
+                        ].map(({ label, value }) => (
+                          <div key={label} className="flex items-baseline justify-between gap-sm">
+                            <dt className="text-body-sm text-muted-foreground">{label}</dt>
+                            <dd className="font-mono text-mono-score tabular-nums text-ink">{value}</dd>
                           </div>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* ── Tab: JD Match ── */}
-          {activeTab === "jd_match" && (
-            <div className="space-y-4">
-              <div className="bg-surface border border-hairline p-4">
-                <p className="text-xs text-muted-foreground">
-                  <span className="font-semibold text-portal-text">Profile vs JD</span> —
-                  Paste a job description. We extract only tech keywords (not noise like "team player") and match them against your profile skills with synonym awareness (JS = JavaScript, Node = Node.js).
-                </p>
-              </div>
-
-              {!userSkills.length && (
-                <div className="bg-attention-bg border border-attention-border p-4 flex items-center gap-3">
-                  <AlertCircle className="h-4 w-4 text-attention shrink-0" />
-                  <p className="text-sm text-ink">
-                    No skills in your profile yet.{" "}
-                    <a href="/profile" className="font-semibold text-portal-text hover:underline">Add skills first</a> for an accurate match.
-                  </p>
-                </div>
-              )}
-
-              <div className="grid lg:grid-cols-2 gap-6">
-                {/* JD input */}
-                <div className="bg-surface border border-hairline p-5 space-y-4">
-                  <h2 className="text-xs font-semibold text-muted-foreground">Paste Job Description</h2>
-                  <textarea
-                    value={jdText}
-                    onChange={e => { setJdText(e.target.value); setJdResult(null); }}
-                    placeholder="Paste the full job description here — requirements, tech stack, responsibilities…"
-                    rows={16}
-                    className="w-full border border-hairline bg-canvas px-3 py-2 text-sm text-ink focus:outline-none focus:border-ink resize-none font-mono"
-                  />
-                  <button
-                    onClick={runJdMatch}
-                    disabled={!jdText.trim()}
-                    className="w-full flex items-center justify-center gap-2 bg-ink text-surface py-3 font-semibold text-sm hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-                  >
-                    <ClipboardCheck className="h-4 w-4" /> Analyze Match
-                  </button>
-                </div>
-
-                {/* Results */}
-                <div className="space-y-4">
-                  {/* Profile skills */}
-                  <div className="bg-surface border border-hairline p-5">
-                    <h2 className="text-xs font-semibold text-muted-foreground mb-3">
-                      {userName}'s Profile Skills ({userSkills.length})
-                    </h2>
-                    {userSkills.length === 0 ? (
-                      <p className="text-xs text-muted-foreground italic">No skills added yet</p>
-                    ) : (
-                      <div className="flex flex-wrap gap-1.5">
-                        {userSkills.map(s => (
-                          <span key={s} className={cn(
-                            "text-xs px-2 py-0.5 border font-semibold  transition-all",
-                            matchedSkillSet.has(s)
-                              ? "bg-surface-subtle border-hairline text-ink"
-                              : "bg-canvas border-hairline text-muted-foreground",
-                          )}>{s}</span>
                         ))}
-                      </div>
+                      </dl>
+                    </Card>
+
+                    {report.issues.length > 0 && (
+                      <Card className="space-y-sm border-attention-border">
+                        <h3 className="text-title-md text-attention">
+                          Fix these ({report.issues.length})
+                        </h3>
+                        <ul className="space-y-sm">
+                          {report.issues.map(issue => (
+                            <li key={issue} className="flex items-start gap-sm">
+                              <AlertCircle aria-hidden="true" className="h-4 w-4 text-attention shrink-0 mt-0.5" />
+                              <p className="text-body-sm text-ink">{issue}</p>
+                            </li>
+                          ))}
+                        </ul>
+                      </Card>
+                    )}
+
+                    {/* Suggestions are not faults, so this panel is not
+                        amber. The two used to look identical. */}
+                    {report.recommendations.length > 0 && (
+                      <Card className="space-y-sm">
+                        <h3 className="text-title-md text-ink">
+                          Worth adding ({report.recommendations.length})
+                        </h3>
+                        <ul className="space-y-sm">
+                          {report.recommendations.map(rec => (
+                            <li key={rec} className="flex items-start gap-sm">
+                              <Plus aria-hidden="true" className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
+                              <p className="text-body-sm text-muted-foreground">{rec}</p>
+                            </li>
+                          ))}
+                        </ul>
+                      </Card>
                     )}
                   </div>
 
-                  {jdResult ? (
-                    jdResult.total === 0 ? (
-                      <div className="bg-surface border border-attention-border p-6 text-center">
-                        <AlertCircle className="h-8 w-8 text-attention mx-auto mb-3" />
-                        <p className="font-semibold text-ink mb-1">No tech keywords found</p>
-                        <p className="text-xs text-muted-foreground">Try pasting a more detailed JD with tech requirements.</p>
-                      </div>
-                    ) : (
-                      <>
-                        {/* Score */}
-                        <div className="bg-surface border border-hairline p-6 flex flex-col items-center gap-4">
-                          <p className="text-xs font-semibold text-muted-foreground">Profile Match Score</p>
-                          <div className={cn(
-                            "text-6xl font-mono font-semibold",
-                            jdResult.score >= 70 ? "text-ink" : jdResult.score >= 40 ? "text-attention" : "text-attention",
-                          )}>
-                            {jdResult.score}%
-                          </div>
-                          <div className="w-full h-2 bg-canvas border border-hairline">
-                            <div className={cn("h-full transition-all duration-700",
-                              jdResult.score >= 70 ? "bg-ink" : jdResult.score >= 40 ? "bg-attention" : "bg-attention"
-                            )} style={{ width: `${jdResult.score}%` }} />
-                          </div>
-                          <p className="text-xs text-muted-foreground font-mono">
-                            {jdResult.matched.length} of {jdResult.total} tech keywords matched
+                  {/* Category breakdown */}
+                  <div className="space-y-md">
+                    {report.categories.map(cat => (
+                      <CategoryCard key={cat.name} cat={cat} />
+                    ))}
+
+                    {/* Skills detected.
+                        Deliberately no evidence markers here. A word
+                        appearing in a PDF is not evidence of a skill —
+                        the markers elsewhere in the product stand for
+                        checked certificates and employer corroboration,
+                        and borrowing them for a regex hit would cheapen
+                        them. Weight and a written legend instead. */}
+                    {report.foundSkills.length > 0 && (
+                      <Card className="space-y-md">
+                        <div>
+                          <h3 className="text-title-md text-ink">
+                            Skills detected ({report.foundSkills.length})
+                          </h3>
+                          <p className="mt-1 text-body-sm text-muted-foreground">
+                            Filled chips appear inside your experience; outlined chips appear
+                            only in a list. Recruiters weigh the first kind far more heavily.
                           </p>
                         </div>
-                        {jdResult.missing.length > 0 && (
-                          <div className="bg-surface border border-hairline p-5">
-                            <h3 className="text-xs font-semibold text-attention mb-3 flex items-center gap-2">
-                              <XCircle className="h-4 w-4" /> Missing ({jdResult.missing.length})
-                            </h3>
-                            <div className="flex flex-wrap gap-1.5">
-                              {jdResult.missing.map(kw => (
-                                <span key={kw} className="text-xs px-2.5 py-1 border border-attention-border bg-attention-bg text-attention font-semibold">{kw}</span>
-                              ))}
-                            </div>
-                            <a href="/profile" className="mt-4 flex items-center gap-1 text-xs font-semibold text-portal-text hover:underline">
-                              Add missing skills to profile →
-                            </a>
-                          </div>
-                        )}
-                        {jdResult.matched.length > 0 && (
-                          <div className="bg-surface border border-hairline p-5">
-                            <h3 className="text-xs font-semibold text-ink mb-3 flex items-center gap-2">
-                              <CheckCircle2 className="h-4 w-4" /> Matched ({jdResult.matched.length})
-                            </h3>
-                            <div className="flex flex-wrap gap-1.5">
-                              {jdResult.matched.map(kw => (
-                                <span key={kw} className="text-xs px-2.5 py-1 border border-hairline bg-surface-subtle text-ink font-semibold">{kw}</span>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-                      </>
-                    )
-                  ) : (
-                    <div className="bg-surface border border-dashed border-hairline p-12 flex flex-col items-center gap-3 text-center">
-                      <ClipboardCheck className="h-10 w-10 text-light-gray" />
-                      <p className="font-semibold text-muted-foreground text-sm">Paste a JD and click Analyze</p>
-                      <p className="text-xs text-muted-foreground">Synonym-aware — JS = JavaScript, Node = Node.js, k8s = Kubernetes</p>
-                    </div>
-                  )}
+                        <ul className="flex flex-wrap gap-sm">
+                          {report.foundSkills.map(skill => {
+                            const inExp = report.experienceSkills.includes(skill);
+                            return (
+                              <li key={skill}>
+                                <Tag className={inExp ? undefined : "bg-surface border border-hairline text-muted-foreground"}>
+                                  {skill}
+                                  <span className="sr-only">
+                                    {inExp ? " — used in your experience" : " — listed only"}
+                                  </span>
+                                </Tag>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </Card>
+                    )}
+                  </div>
                 </div>
               </div>
+            )}
+          </div>
+        )}
+
+        {/* ── Tab: JD match ── */}
+        {activeTab === "jd_match" && (
+          <div id="panel-jd_match" role="tabpanel" aria-labelledby="tab-jd_match" className="space-y-lg">
+            <Inset>
+              <p className="text-body-sm text-muted-foreground">
+                <span className="text-ink">Your profile against a posting.</span>{" "}
+                Paste a job description and we pull out only the technical terms — "team player"
+                is not one — then match them against the skills on your profile, allowing for
+                synonyms: JS counts as JavaScript, Node as Node.js, k8s as Kubernetes.
+              </p>
+            </Inset>
+
+            {!userSkills.length && (
+              <Card className="border-attention-border flex items-start gap-sm">
+                <AlertCircle aria-hidden="true" className="h-4 w-4 text-attention shrink-0 mt-0.5" />
+                <p className="text-body-md text-ink">
+                  There are no skills on your profile yet, so every term will come back as
+                  missing.{" "}
+                  <Link to="/profile" className="text-ink underline underline-offset-4">
+                    Add your skills first
+                  </Link>.
+                </p>
+              </Card>
+            )}
+
+            <div className="grid lg:grid-cols-2 gap-lg items-start">
+              {/* JD input */}
+              <Card className="space-y-md">
+                <label htmlFor="jd-text" className="block text-title-md text-ink">
+                  Paste the job description
+                </label>
+                <textarea
+                  id="jd-text"
+                  value={jdText}
+                  onChange={e => { setJdText(e.target.value); setJdResult(null); }}
+                  placeholder="The whole posting — requirements, stack, responsibilities…"
+                  rows={14}
+                  className={cn(
+                    "w-full rounded-input border border-hairline bg-canvas px-md py-sm",
+                    "font-mono text-body-sm text-ink placeholder:text-muted-foreground resize-y",
+                    "focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2",
+                  )}
+                />
+                <Button onClick={runJdMatch} disabled={!jdText.trim()} className="w-full">
+                  <ClipboardCheck aria-hidden="true" /> Match it
+                </Button>
+              </Card>
+
+              {/* Results */}
+              <div className="space-y-md">
+                <Card className="space-y-md">
+                  <h3 className="text-title-md text-ink">
+                    Your profile skills ({userSkills.length})
+                  </h3>
+                  {userSkills.length === 0 ? (
+                    <p className="text-body-sm text-muted-foreground">Nothing added yet.</p>
+                  ) : (
+                    <ul className="flex flex-wrap gap-sm">
+                      {userSkills.map(s => (
+                        <li key={s}>
+                          <Tag className={matchedSkillSet.has(s) ? undefined : "bg-surface border border-hairline text-muted-foreground"}>
+                            {s}
+                            {jdResult && (
+                              <span className="sr-only">
+                                {matchedSkillSet.has(s) ? " — asked for in this posting" : " — not asked for"}
+                              </span>
+                            )}
+                          </Tag>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </Card>
+
+                {jdResult ? (
+                  jdResult.total === 0 ? (
+                    <Card>
+                      <EmptyState
+                        title="No technical terms in that text"
+                        description="We only match tools, languages and platforms we recognise. Try a posting that spells out its stack."
+                      />
+                    </Card>
+                  ) : (
+                    <>
+                      <Card className="space-y-md">
+                        <p className="text-label-md text-muted-foreground text-center">
+                          Profile match
+                        </p>
+                        <p className="font-mono tabular-nums text-ink text-center leading-none">
+                          <span className="text-[44px] sm:text-[56px] tracking-tight">{jdResult.score}</span>
+                          <span className="text-mono-kpi text-muted-foreground">%</span>
+                        </p>
+                        <ProgressBar
+                          value={jdResult.score}
+                          label={`${jdResult.matched.length} of ${jdResult.total} terms matched`}
+                        />
+                        <p className="text-body-sm text-muted-foreground text-center">
+                          <span className="font-mono tabular-nums">{jdResult.matched.length}</span>
+                          {" "}of{" "}
+                          <span className="font-mono tabular-nums">{jdResult.total}</span>
+                          {" "}technical terms in the posting are on your profile
+                        </p>
+                      </Card>
+
+                      {jdResult.missing.length > 0 && (
+                        <ChipPanel
+                          title={`Missing (${jdResult.missing.length})`}
+                          caption={
+                            <>
+                              Asked for in the posting, not on your profile.{" "}
+                              <Link to="/profile" className="text-ink underline underline-offset-4">
+                                Add the ones you actually have
+                              </Link>.
+                            </>
+                          }
+                          chips={jdResult.missing}
+                          tone="attention"
+                        />
+                      )}
+
+                      {jdResult.matched.length > 0 && (
+                        <ChipPanel
+                          title={`Matched (${jdResult.matched.length})`}
+                          caption="On your profile and asked for in the posting."
+                          chips={jdResult.matched}
+                        />
+                      )}
+                    </>
+                  )
+                ) : (
+                  <Card>
+                    <EmptyState
+                      title="Nothing matched yet"
+                      description="Paste a posting on the left and choose Match it."
+                    />
+                  </Card>
+                )}
+              </div>
             </div>
-          )}
-        </div>
-  </StudentLayout>
+          </div>
+        )}
+      </div>
+    </StudentLayout>
   );
 }
