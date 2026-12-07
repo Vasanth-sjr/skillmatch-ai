@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { useAuth } from "@/components/AuthProvider";
+import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import {
   BOARDS_10TH, STREAMS_12TH, DEGREES, BRANCHES, UNIVERSITIES,
@@ -72,13 +73,32 @@ function blank(): ResumeData {
   };
 }
 
-function lsKey(uid: string) { return `skillmatch_resume_builder_${uid}`; }
-function loadData(uid: string): ResumeData {
-  try { return { ...blank(), ...JSON.parse(localStorage.getItem(lsKey(uid)) || "{}") }; }
-  catch { return blank(); }
+// The draft persists to Supabase rather than localStorage, so a resume
+// started on one machine is still there on another. Saves are debounced:
+// the editor updates state on every keystroke, and writing each one
+// straight through would mean a network round trip per character.
+
+const DRAFT_SAVE_DEBOUNCE_MS = 1000;
+
+async function loadDraft(uid: string): Promise<ResumeData | null> {
+  const { data, error } = await (supabase as any)
+    .from("resume_drafts")
+    .select("data")
+    .eq("user_id", uid)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Couldn't load resume draft:", error);
+    return null;
+  }
+  if (!data?.data) return null;
+  return { ...blank(), ...(data.data as Partial<ResumeData>) };
 }
-function saveData(uid: string, d: ResumeData) {
-  localStorage.setItem(lsKey(uid), JSON.stringify(d));
+
+async function saveDraft(uid: string, d: ResumeData) {
+  return (supabase as any)
+    .from("resume_drafts")
+    .upsert({ user_id: uid, data: d, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
 }
 
 // ─── Tiny UI helpers ──────────────────────────────────────────────────────────
@@ -913,18 +933,27 @@ const ResumeBuilder = () => {
   const { user, profile } = useAuth();
   const navigate = useNavigate();
 
-  const [data, setDataRaw] = useState<ResumeData>(() =>
-    user ? loadData(user.id) : blank(),
-  );
+  const [data, setDataRaw] = useState<ResumeData>(blank());
+  // Guards the debounced save: without it the blank initial state would
+  // be written over a real stored draft before loading finishes.
+  const [draftLoaded, setDraftLoaded] = useState(false);
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [step, setStep] = useState(1);
   const [showPreview, setShowPreview] = useState(false);
   const topRef = useRef<HTMLDivElement>(null);
 
-  // Pre-fill from profile on first load
+  // Load any stored draft; if there is none, pre-fill from the profile.
   useEffect(() => {
-    if (user && profile) {
-      const saved = localStorage.getItem(lsKey(user.id));
-      if (!saved) {
+    if (!user || !profile) return;
+    let cancelled = false;
+
+    (async () => {
+      const stored = await loadDraft(user.id);
+      if (cancelled) return;
+
+      if (stored) {
+        setDataRaw(stored);
+      } else {
         setDataRaw(prev => ({
           ...prev,
           fullName:   profile.full_name || "",
@@ -938,23 +967,40 @@ const ResumeBuilder = () => {
           selectedSkills: profile.skills || [],
         }));
       }
-    }
+      setDraftLoaded(true);
+    })();
+
+    return () => { cancelled = true; };
   }, [user?.id, profile]);
 
+  // Debounced persistence. Every keystroke updates state; only the last
+  // change in a quiet second reaches the network.
+  useEffect(() => {
+    if (!user || !draftLoaded) return;
+
+    setSaveState("saving");
+    const timer = setTimeout(async () => {
+      const { error } = await saveDraft(user.id, data);
+      if (error) {
+        console.error("Couldn't save resume draft:", error);
+        setSaveState("error");
+      } else {
+        setSaveState("saved");
+      }
+    }, DRAFT_SAVE_DEBOUNCE_MS);
+
+    return () => clearTimeout(timer);
+  }, [data, user?.id, draftLoaded]);
+
   const set = (k: keyof ResumeData, v: unknown) => {
-    setDataRaw(prev => {
-      const next = { ...prev, [k]: v };
-      if (user) saveData(user.id, next);
-      return next;
-    });
+    setDataRaw(prev => ({ ...prev, [k]: v }));
   };
 
   const setEdu = (section: "edu10" | "edu12" | "eduDeg" | "eduPG", key: string, value: unknown) => {
-    setDataRaw(prev => {
-      const next = { ...prev, [section]: { ...(prev[section] as Record<string, unknown>), [key]: value } };
-      if (user) saveData(user.id, next);
-      return next;
-    });
+    setDataRaw(prev => ({
+      ...prev,
+      [section]: { ...(prev[section] as Record<string, unknown>), [key]: value },
+    }));
   };
 
   const goNext = () => {
@@ -984,8 +1030,19 @@ const ResumeBuilder = () => {
                 <FileText className="h-8 w-8 text-[--ag-accent]" />
                 Resume Builder
               </h1>
-              <p className="text-sm text-[--ag-muted] mt-1">
-                Build a professional resume step by step · Auto-saved to your browser
+              <p className="text-sm text-[--ag-muted] mt-1 flex items-center gap-2">
+                Build a professional resume step by step
+                <span className="text-[--ag-border]">·</span>
+                <span className={cn(
+                  "text-xs font-['JetBrains_Mono']",
+                  saveState === "error" ? "text-[--ag-danger]" :
+                  saveState === "saved" ? "text-[--ag-success]" : "text-[--ag-muted]",
+                )}>
+                  {saveState === "saving" ? "saving…"
+                    : saveState === "saved" ? "saved to your account"
+                    : saveState === "error" ? "not saved — check your connection"
+                    : "saved to your account"}
+                </span>
               </p>
             </div>
             <div className="flex gap-2">

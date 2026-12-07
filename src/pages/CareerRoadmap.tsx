@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { useAuth } from "@/components/AuthProvider";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 import { CAREER_PATHS, CareerPathKey } from "@/data/careerPaths";
 import { CAREER_ROADMAPS } from "@/data/careerRoadmaps";
 import { cn } from "@/lib/utils";
@@ -402,6 +404,7 @@ function NoCareerGoal() {
 
 export default function CareerRoadmap() {
   const { profile } = useAuth();
+  const { toast } = useToast();
   const navigate = useNavigate();
   const pathKey = profile?.career_goal as CareerPathKey | null | undefined;
   const roadmap = pathKey ? CAREER_ROADMAPS[pathKey] : null;
@@ -413,17 +416,11 @@ export default function CareerRoadmap() {
     return new Set(skills.map(normSkill));
   }, [profile]);
 
-  // ─ Manually checked skills (localStorage) ─
-  const storageKey = `skillmatch_roadmap_${profile?.id ?? "guest"}_${pathKey ?? "none"}`;
-
-  const [checked, setChecked] = useState<Set<string>>(() => {
-    try {
-      const raw = localStorage.getItem(storageKey);
-      return raw ? new Set(JSON.parse(raw)) : new Set<string>();
-    } catch {
-      return new Set<string>();
-    }
-  });
+  // ─ Manually checked skills ─
+  // Persisted per user and path. This used to live in localStorage, so a
+  // learner's roadmap progress disappeared whenever they opened the site
+  // on another device.
+  const [checked, setChecked] = useState<Set<string>>(new Set());
 
   const checkedNorms = useMemo(
     () => new Set([...checked].map(normSkill)),
@@ -431,22 +428,74 @@ export default function CareerRoadmap() {
   );
 
   useEffect(() => {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify([...checked]));
-    } catch {}
-  }, [checked, storageKey]);
+    if (!profile?.id || !pathKey) { setChecked(new Set()); return; }
+    let cancelled = false;
 
-  function toggleSkill(skill: string) {
-    setChecked((prev) => {
-      const next = new Set(prev);
-      if (next.has(skill)) next.delete(skill);
-      else next.add(skill);
-      return next;
-    });
+    (async () => {
+      const { data, error } = await (supabase as any)
+        .from("roadmap_progress")
+        .select("skill")
+        .eq("user_id", profile.id)
+        .eq("career_path", pathKey);
+
+      if (cancelled) return;
+      if (error) {
+        console.error("Couldn't load roadmap progress:", error);
+        return;
+      }
+      setChecked(new Set((data ?? []).map((r: any) => r.skill)));
+    })();
+
+    return () => { cancelled = true; };
+  }, [profile?.id, pathKey]);
+
+  async function toggleSkill(skill: string) {
+    if (!profile?.id || !pathKey) return;
+
+    const wasChecked = checked.has(skill);
+    const next = new Set(checked);
+    wasChecked ? next.delete(skill) : next.add(skill);
+    setChecked(next); // optimistic: ticking a skill should feel instant
+
+    const { error } = wasChecked
+      ? await (supabase as any)
+          .from("roadmap_progress")
+          .delete()
+          .eq("user_id", profile.id)
+          .eq("career_path", pathKey)
+          .eq("skill", skill)
+      : await (supabase as any)
+          .from("roadmap_progress")
+          .upsert({
+            user_id: profile.id,
+            career_path: pathKey,
+            skill,
+            checked_at: new Date().toISOString(),
+          }, { onConflict: "user_id,career_path,skill" });
+
+    if (error) {
+      console.error("Couldn't save roadmap progress:", error);
+      setChecked(checked); // roll back rather than show progress that didn't save
+      toast({ title: "Progress not saved", description: error.message, variant: "destructive" });
+    }
   }
 
-  function resetProgress() {
+  async function resetProgress() {
+    if (!profile?.id || !pathKey) return;
+    const previous = checked;
     setChecked(new Set());
+
+    const { error } = await (supabase as any)
+      .from("roadmap_progress")
+      .delete()
+      .eq("user_id", profile.id)
+      .eq("career_path", pathKey);
+
+    if (error) {
+      console.error("Couldn't reset roadmap progress:", error);
+      setChecked(previous);
+      toast({ title: "Reset failed", description: error.message, variant: "destructive" });
+    }
   }
 
   // ─ Computed data ─

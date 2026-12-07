@@ -38,15 +38,45 @@ const RATING_BTN: Record<Rating, string> = {
   nailed:        "border-[--ag-success]/40 text-[--ag-success] bg-[--ag-success]/10",
 };
 
-function lsKey(userId: string, path: CareerPathKey) {
-  return `skillmatch_interview_${userId}_${path}`;
+// Self-ratings persist to Supabase rather than localStorage. They used to
+// live in the browser, which meant a candidate lost their practice record
+// on any other device — and kept it out of reach of the server, which
+// already holds the analysed answers these ratings sit beside.
+
+async function loadRatings(userId: string, path: CareerPathKey): Promise<Record<string, Rating>> {
+  const { data, error } = await (supabase as any)
+    .from("interview_question_ratings")
+    .select("question_id, rating")
+    .eq("user_id", userId)
+    .eq("career_path", path);
+
+  if (error) {
+    console.error("Couldn't load interview ratings:", error);
+    return {};
+  }
+  const out: Record<string, Rating> = {};
+  for (const row of data ?? []) out[row.question_id] = row.rating;
+  return out;
 }
-function loadRatings(userId: string, path: CareerPathKey): Record<string, Rating> {
-  try { return JSON.parse(localStorage.getItem(lsKey(userId, path)) || "{}"); }
-  catch { return {}; }
+
+async function saveRating(userId: string, path: CareerPathKey, questionId: string, rating: Rating) {
+  return (supabase as any)
+    .from("interview_question_ratings")
+    .upsert({
+      user_id: userId,
+      career_path: path,
+      question_id: questionId,
+      rating,
+      rated_at: new Date().toISOString(),
+    }, { onConflict: "user_id,question_id" });
 }
-function saveRatings(userId: string, path: CareerPathKey, r: Record<string, Rating>) {
-  localStorage.setItem(lsKey(userId, path), JSON.stringify(r));
+
+async function clearRatings(userId: string, path: CareerPathKey) {
+  return (supabase as any)
+    .from("interview_question_ratings")
+    .delete()
+    .eq("user_id", userId)
+    .eq("career_path", path);
 }
 
 // ─── Question card ────────────────────────────────────────────────────────────
@@ -200,8 +230,11 @@ const Interviews = () => {
   const [submittedAnswers, setSubmittedAnswers] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    if (user) setRatings(loadRatings(user.id, selectedPath));
     setSubmittedAnswers({});
+    if (!user) { setRatings({}); return; }
+    let cancelled = false;
+    loadRatings(user.id, selectedPath).then(r => { if (!cancelled) setRatings(r); });
+    return () => { cancelled = true; };
   }, [selectedPath, user?.id]);
 
   useEffect(() => {
@@ -215,10 +248,17 @@ const Interviews = () => {
     [questions, diffFilter],
   );
 
-  const rateQuestion = (qId: string, r: Rating) => {
-    const next = { ...ratings, [qId]: r };
-    setRatings(next);
-    if (user) saveRatings(user.id, selectedPath, next);
+  const rateQuestion = async (qId: string, r: Rating) => {
+    const previous = ratings;
+    setRatings({ ...ratings, [qId]: r }); // optimistic: rating should feel instant
+    if (!user) return;
+
+    const { error } = await saveRating(user.id, selectedPath, qId, r);
+    if (error) {
+      console.error("Couldn't save interview rating:", error);
+      setRatings(previous); // roll back rather than show a rating that didn't persist
+      toast({ title: "Rating not saved", description: error.message, variant: "destructive" });
+    }
   };
 
   const setAnswerSharing = async (next: boolean) => {
@@ -291,10 +331,18 @@ const Interviews = () => {
   const readinessPct =
     total === 0 ? 0 : Math.round((nailed * 100 + good * 60 + needs * 10) / total);
 
-  const resetAll = () => {
+  const resetAll = async () => {
+    const previous = ratings;
     setRatings({});
     setSubmittedAnswers({});
-    if (user) saveRatings(user.id, selectedPath, {});
+    if (!user) return;
+
+    const { error } = await clearRatings(user.id, selectedPath);
+    if (error) {
+      console.error("Couldn't reset interview ratings:", error);
+      setRatings(previous);
+      toast({ title: "Reset failed", description: error.message, variant: "destructive" });
+    }
   };
 
   const pathInfo = CAREER_PATHS[selectedPath];
