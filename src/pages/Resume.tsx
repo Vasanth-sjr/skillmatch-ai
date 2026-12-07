@@ -52,24 +52,30 @@ export default function Resume() {
   const certifications: any[] = (profile as any).certifications ?? [];
 
   return (
-    <div className="min-h-screen bg-gray-100">
+    <div className="min-h-screen bg-canvas">
       {/* Toolbar — hidden on print */}
-      <div className="no-print bg-white border-b px-6 py-3 flex items-center justify-between sticky top-0 z-10 shadow-sm">
-        <button onClick={() => navigate(-1)}
-          className="flex items-center gap-2 text-sm font-semibold text-gray-600 hover:text-gray-900">
-          <ArrowLeft className="h-4 w-4" /> Back
+      <div className="no-print bg-surface border-b border-hairline px-lg py-sm flex items-center justify-between gap-sm flex-wrap sticky top-0 z-topbar">
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          className="inline-flex items-center gap-2 text-label-md text-muted-foreground hover:text-ink transition-colors duration-state-change"
+        >
+          <ArrowLeft aria-hidden="true" className="h-4 w-4" /> Back
         </button>
-        <div className="text-sm font-semibold text-gray-700">Profile Resume — A4</div>
-        <div className="flex items-center gap-2">
+        <p className="text-label-lg text-ink">Profile resume — A4</p>
+        <div className="flex items-center gap-sm">
           <Link
             to="/resume-builder"
-            className="flex items-center gap-2 border border-[#0E7490] text-[#0E7490] px-4 py-2 text-sm font-semibold hover:bg-[#0E7490]/10 transition-all"
+            className="inline-flex items-center gap-2 h-10 px-4 rounded-cta border border-hairline bg-surface text-label-lg text-ink hover:bg-surface-subtle transition-colors duration-state-change"
           >
-            <FileText className="h-4 w-4" /> Build Custom Resume
+            <FileText aria-hidden="true" className="h-4 w-4" /> Build a custom resume
           </Link>
-          <button onClick={() => window.print()}
-            className="flex items-center gap-2 bg-[#0E7490] text-white px-5 py-2 text-sm font-semibold hover:brightness-110 transition-all">
-            <Printer className="h-4 w-4" /> Print / Download PDF
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex items-center gap-2 h-10 px-5 rounded-cta bg-ink text-surface text-label-lg hover:brightness-125 transition-[filter] duration-state-change"
+          >
+            <Printer aria-hidden="true" className="h-4 w-4" /> Print or save as PDF
           </button>
         </div>
       </div>

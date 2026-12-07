@@ -1,12 +1,12 @@
 // Small shared pieces: tags, stat blocks, progress, filter pills,
-// pagination, selects and the page header.
+// pagination, selects, definition lists and the page header.
 //
 // These are here rather than inlined on pages because the first pass of
 // this design drifted — the same stat block was hand-rolled on four
 // screens with four different label sizes. One definition each.
 
 import { ReactNode } from "react";
-import { ArrowUp, ChevronDown } from "lucide-react";
+import { ArrowUp, ChevronDown, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { EvidenceSquare } from "@/components/ds/EvidenceMarker";
 import { EvidenceTier } from "@/lib/design/presentation";
@@ -357,5 +357,77 @@ export function Select({
         )}
       />
     </div>
+  );
+}
+
+/**
+ * Label/value rows, for the read-only facts on settings and profile
+ * screens.
+ *
+ * A value of `null` renders "Not set" in muted text rather than an empty
+ * cell, so a missing field reads as missing rather than as a layout
+ * glitch. `mono` is for values that are data — emails, IDs, counts.
+ */
+export function DefinitionList({
+  rows,
+  className,
+}: {
+  rows: { label: string; value: ReactNode; mono?: boolean }[];
+  className?: string;
+}) {
+  return (
+    <dl className={cn("space-y-sm", className)}>
+      {rows.map(row => (
+        <div key={row.label} className="flex justify-between gap-md min-w-0">
+          <dt className="text-body-md text-muted-foreground shrink-0">{row.label}</dt>
+          <dd
+            className={cn(
+              "min-w-0 text-right truncate",
+              row.mono ? "font-mono text-mono-score text-ink" : "text-body-md text-ink",
+            )}
+          >
+            {row.value ?? <span className="text-muted-foreground">Not set</span>}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/**
+ * The sign-out control, identical in both portals.
+ *
+ * It carries the attention colour on hover only. A permanently amber
+ * button would read as a warning about the account rather than as the
+ * ordinary end of a session.
+ */
+export function SignOutButton({
+  onSignOut,
+  pending = false,
+  className,
+}: {
+  onSignOut: () => void | Promise<void>;
+  /** Signing out can take a round trip; say so rather than sit inert. */
+  pending?: boolean;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={() => { void onSignOut(); }}
+      disabled={pending}
+      className={cn(
+        "inline-flex items-center gap-2 h-10 px-4 rounded-cta",
+        "border border-hairline bg-surface text-label-lg text-ink",
+        "hover:border-attention-border hover:text-attention",
+        "transition-colors duration-state-change",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2",
+        "disabled:opacity-50",
+        className,
+      )}
+    >
+      <LogOut aria-hidden="true" className="h-4 w-4" />
+      {pending ? "Signing out…" : "Sign out"}
+    </button>
   );
 }

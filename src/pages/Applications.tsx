@@ -1,10 +1,22 @@
+// The student's own applications.
+//
+// Every row is a real application against a real posting. The page shows
+// a status and a date and nothing else, because nothing else is known:
+// this app has no interview scheduling, so a "next step" column would be
+// invention.
+
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { StudentLayout } from "@/components/dashboard/StudentLayout";
 import { useAuth } from "@/components/AuthProvider";
 import { supabase } from "@/integrations/supabase/client";
-import { Briefcase, Building2, MapPin, ChevronRight, Filter } from "lucide-react";
+import { Building2, MapPin } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { PageHeader, Card, FilterPill, Tag } from "@/components/ds/Primitives";
+import { StatusPill } from "@/components/ds/StatusPill";
+import { EmptyState, SkeletonBlock, LoadingRegion } from "@/components/ds/States";
+import { pluralize } from "@/lib/design/presentation";
 
 interface ApplicationRow {
   id: string;
@@ -24,17 +36,11 @@ interface ApplicationRow {
   } | null;
 }
 
-const STATUS_STYLES: Record<string, string> = {
-  applied:     "bg-surface-subtle text-portal-text border-hairline",
-  reviewing:   "bg-yellow-50 text-yellow-700 border-yellow-200",
-  shortlisted: "bg-green-50 text-green-700 border-green-200",
-  rejected:    "bg-red-50 text-red-600 border-red-200",
-  hired:       "bg-purple-50 text-purple-700 border-purple-200",
-};
-
 function relativeDate(iso: string) {
-  const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
-  if (days === 0) return "Today";
+  const t = new Date(iso).getTime();
+  if (Number.isNaN(t)) return "—";
+  const days = Math.floor((Date.now() - t) / 86400000);
+  if (days <= 0) return "Today";
   if (days === 1) return "Yesterday";
   if (days < 7) return `${days}d ago`;
   if (days < 30) return `${Math.floor(days / 7)}w ago`;
@@ -42,10 +48,10 @@ function relativeDate(iso: string) {
 }
 
 const ALL_STATUSES = ["all", "applied", "reviewing", "shortlisted", "hired", "rejected"];
+const sentenceCase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export default function Applications() {
   const { user } = useAuth();
-  const navigate = useNavigate();
   const [applications, setApplications] = useState<ApplicationRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("all");
@@ -78,113 +84,125 @@ export default function Applications() {
 
   return (
     <StudentLayout>
-        <div className="max-w-4xl mx-auto space-y-6 pb-12">
+      <PageHeader
+        title="My applications"
+        subtitle={
+          loading
+            ? undefined
+            : applications.length === 0
+              ? "Nothing yet"
+              : `${pluralize(applications.length, "application")} to date`
+        }
+        actions={
+          <Button variant="outline" size="sm" asChild>
+            <Link to="/careers">Browse roles</Link>
+          </Button>
+        }
+      />
 
-          {/* Header */}
-          <div>
-            <p className="text-xs font-semibold text-muted-foreground mb-1">Job Seeker</p>
-            <h1 className="text-3xl font-semibold text-ink tracking-tight">My Applications</h1>
-          </div>
-
-          {/* Status filter tabs */}
-          <div className="flex items-center gap-1 flex-wrap">
-            <Filter className="h-3.5 w-3.5 text-muted-foreground mr-1" />
-            {ALL_STATUSES.map(s => (
-              <button
-                key={s}
-                onClick={() => setFilter(s)}
-                className={cn(
-                  "px-3 py-1.5 text-xs font-semibold  border transition-all",
-                  filter === s
-                    ? "bg-ink text-white border-ink"
-                    : "bg-surface text-muted-foreground border-hairline hover:border-hairline hover:text-ink"
-                )}>
-                {s} {counts[s] > 0 && <span className="ml-1 opacity-70">({counts[s]})</span>}
-              </button>
+      <div className="space-y-md">
+        {/* Only offer a filter once there is something to filter, and only
+            for statuses this student actually has. */}
+        {!loading && applications.length > 0 && (
+          <div className="flex items-center gap-2 flex-wrap">
+            {ALL_STATUSES.filter(s => s === "all" || counts[s] > 0).map(s => (
+              <FilterPill key={s} selected={filter === s} onClick={() => setFilter(s)}>
+                {s === "all" ? "All" : sentenceCase(s)}
+                <span className="ml-1.5 font-mono tabular-nums opacity-70">{counts[s] ?? 0}</span>
+              </FilterPill>
             ))}
           </div>
+        )}
 
-          {/* List */}
-          {loading ? (
-            <div className="space-y-3">
-              {[1, 2, 3, 4].map(i => (
-                <div key={i} className="h-24 bg-surface border border-hairline animate-pulse" />
-              ))}
+        {loading ? (
+          <LoadingRegion label="Loading your applications">
+            <div className="space-y-sm">
+              {[0, 1, 2, 3].map(i => <SkeletonBlock key={i} className="h-24 w-full rounded-card" />)}
             </div>
-          ) : filtered.length === 0 ? (
-            <div className="text-center py-20 border border-dashed border-hairline">
-              <Briefcase className="h-10 w-10 text-light-gray mx-auto mb-4" />
-              {filter === "all" ? (
-                <>
-                  <p className="font-semibold text-muted-foreground mb-3">You haven't applied to any jobs yet</p>
-                  <button onClick={() => navigate("/careers")}
-                    className="text-sm font-semibold text-white bg-ink px-5 py-2.5 hover:brightness-110 transition-all">
-                    Browse Open Jobs
-                  </button>
-                </>
-              ) : (
-                <p className="font-semibold text-muted-foreground">No {filter} applications</p>
-              )}
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {filtered.map(app => {
-                const company = app.job?.employer?.company_name || app.job?.employer?.full_name || "Company";
-                const isActive = app.job?.is_active !== false;
-                return (
-                  <div key={app.id}
-                    className={cn(
-                      "bg-surface border p-5 flex items-center justify-between gap-4 transition-all",
-                      isActive ? "border-hairline hover:border-hairline" : "border-hairline opacity-70"
-                    )}>
+          </LoadingRegion>
+        ) : filtered.length === 0 ? (
+          <Card>
+            <EmptyState
+              title={filter === "all" ? "No applications yet" : `No ${filter} applications`}
+              description={
+                filter === "all"
+                  ? "Roles you apply to appear here, with the employer's current status on each one."
+                  : "Your other applications are still listed under the remaining filters."
+              }
+              action={
+                filter === "all"
+                  ? <Button asChild><Link to="/careers">Browse open roles</Link></Button>
+                  : <Button variant="outline" onClick={() => setFilter("all")}>Show all</Button>
+              }
+            />
+          </Card>
+        ) : (
+          <ul className="space-y-sm">
+            {filtered.map(app => {
+              const company = app.job?.employer?.company_name || app.job?.employer?.full_name || "Employer not named";
+              const isActive = app.job?.is_active !== false;
+
+              return (
+                <li key={app.id}>
+                  <Card className={cn("flex items-start justify-between gap-md", !isActive && "opacity-70")}>
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap mb-1">
-                        <h3 className="font-semibold text-ink">{app.job?.title ?? "Unknown Position"}</h3>
+                      <div className="flex items-center gap-sm flex-wrap">
+                        <h2 className="text-title-lg text-ink">{app.job?.title ?? "A removed posting"}</h2>
                         {!isActive && (
-                          <span className="text-xs font-semibold text-muted-foreground border border-hairline px-1.5 py-0.5">Closed</span>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-3 text-xs text-muted-foreground flex-wrap">
-                        <span className="flex items-center gap-1">
-                          <Building2 className="h-3 w-3" /> {company}
-                        </span>
-                        {app.job?.location && (
-                          <span className="flex items-center gap-1">
-                            <MapPin className="h-3 w-3" /> {app.job.location}
+                          <span className="text-label-md text-muted-foreground border border-hairline rounded-full px-2 py-0.5">
+                            Closed
                           </span>
                         )}
-                        {app.job?.job_type && (
-                          <span className="font-medium">{app.job.job_type}</span>
-                        )}
-                        {app.job?.work_mode && (
-                          <span>{app.job.work_mode}</span>
+                      </div>
+
+                      <div className="mt-1 flex items-center gap-x-lg gap-y-1 text-body-sm text-muted-foreground flex-wrap">
+                        <span className="inline-flex items-center gap-1.5 min-w-0">
+                          <Building2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                          <span className="truncate" title={company}>{company}</span>
+                        </span>
+                        {app.job?.location && (
+                          <span className="inline-flex items-center gap-1.5">
+                            <MapPin aria-hidden="true" className="h-3.5 w-3.5" /> {app.job.location}
+                          </span>
                         )}
                         {app.job?.salary_range && (
-                          <span className="font-mono text-ink">{app.job.salary_range}</span>
+                          <span className="font-mono text-mono-score text-ink">{app.job.salary_range}</span>
                         )}
                       </div>
+
+                      {(app.job?.job_type || app.job?.work_mode) && (
+                        <div className="mt-sm flex flex-wrap gap-1.5">
+                          {app.job?.job_type && <Tag>{app.job.job_type}</Tag>}
+                          {app.job?.work_mode && <Tag>{app.job.work_mode}</Tag>}
+                        </div>
+                      )}
+
                       {app.cover_note && (
-                        <p className="text-xs text-muted-foreground mt-2 line-clamp-1 italic">"{app.cover_note}"</p>
+                        <blockquote className="mt-sm border-l-2 border-portal pl-md text-body-sm text-muted-foreground line-clamp-2">
+                          {app.cover_note}
+                        </blockquote>
                       )}
                     </div>
-                    <div className="flex flex-col items-end gap-2 shrink-0">
-                      <span className={cn("text-xs font-semibold px-2.5 py-1 border capitalize", STATUS_STYLES[app.status] ?? STATUS_STYLES.applied)}>
-                        {app.status}
-                      </span>
-                      <span className="text-xs font-mono text-muted-foreground">{relativeDate(app.applied_at)}</span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
 
-          {!loading && applications.length > 0 && (
-            <p className="text-center text-xs text-muted-foreground font-mono">
-              {filtered.length} of {applications.length} applications
-            </p>
-          )}
-        </div>
-  </StudentLayout>
+                    <div className="shrink-0 flex flex-col items-end gap-2">
+                      <StatusPill status={app.status} />
+                      <span className="font-mono text-mono-score text-muted-foreground whitespace-nowrap">
+                        {relativeDate(app.applied_at)}
+                      </span>
+                    </div>
+                  </Card>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+
+        {!loading && applications.length > 0 && filter !== "all" && (
+          <p className="text-body-sm text-muted-foreground">
+            Showing {filtered.length} of {pluralize(applications.length, "application")}.
+          </p>
+        )}
+      </div>
+    </StudentLayout>
   );
 }

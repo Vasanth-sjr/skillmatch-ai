@@ -1,5 +1,7 @@
-import { useLocation } from "react-router-dom";
+import { useLocation, Link } from "react-router-dom";
 import { useEffect } from "react";
+import { SkillMatchLogo } from "@/components/SkillMatchLogo";
+import { Button } from "@/components/ui/button";
 
 const NotFound = () => {
   const location = useLocation();
@@ -9,13 +11,27 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-canvas">
-      <div className="text-center">
-        <h1 className="mb-4 text-6xl font-semibold text-ink">404</h1>
-        <p className="mb-6 text-xl text-muted-foreground">Oops! Page not found</p>
-        <a href="/" className="px-6 py-3 border border-ink text-portal-text hover:bg-portal-tint font-semibold text-sm transition-colors">
-          Return to Home
-        </a>
+    <div className="flex min-h-screen items-center justify-center bg-canvas p-lg">
+      <div className="w-full max-w-md text-center">
+        <Link to="/" className="inline-block mb-xl" aria-label="SkillMatch AI home">
+          <SkillMatchLogo className="h-8 mx-auto" />
+        </Link>
+
+        <p className="font-mono text-mono-kpi-mobile text-muted-foreground">404</p>
+        <h1 className="mt-sm text-page-title-mobile sm:text-page-title text-ink">
+          This page doesn't exist
+        </h1>
+        {/* Says which path failed. The old copy was "Oops! Page not
+            found", which tells someone who mistyped a URL nothing about
+            what they mistyped. */}
+        <p className="mt-sm text-body-md text-muted-foreground [overflow-wrap:anywhere]">
+          Nothing is served at <span className="font-mono text-mono-score text-ink">{location.pathname}</span>.
+        </p>
+
+        <div className="mt-lg flex items-center justify-center gap-sm flex-wrap">
+          <Button asChild><Link to="/">Back to home</Link></Button>
+          <Button variant="outline" asChild><Link to="/dashboard">Go to dashboard</Link></Button>
+        </div>
       </div>
     </div>
   );

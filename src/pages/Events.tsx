@@ -8,6 +8,9 @@ import { cn } from "@/lib/utils";
 import {
   GraduationCap, Youtube, Users, Code2, Wrench, BookOpen, ExternalLink,
 } from "lucide-react";
+import { PageHeader, Card, FilterPill, Tag, Select } from "@/components/ds/Primitives";
+import { EmptyState } from "@/components/ds/States";
+import { pluralize } from "@/lib/design/presentation";
 
 const TYPE_ICONS: Record<ResourceType, typeof BookOpen> = {
   Course:    GraduationCap,
@@ -18,68 +21,53 @@ const TYPE_ICONS: Record<ResourceType, typeof BookOpen> = {
   Tool:      Wrench,
 };
 
-const TYPE_STYLES: Record<ResourceType, string> = {
-  Course:    "bg-portal-tint text-portal-text border-hairline",
-  YouTube:   "bg-red-950/30 text-red-400 border-red-900/30",
-  Community: "bg-purple-950/30 text-purple-400 border-purple-900/30",
-  Practice:  "bg-surface-subtle text-ink border-hairline",
-  Book:      "bg-amber-950/30 text-amber-400 border-amber-900/30",
-  Tool:      "bg-surface-subtle text-muted-foreground border-hairline",
-};
+// One treatment for all six types. The icon and the word already name
+// the kind of resource; the old per-type colours were brand colours
+// (YouTube red, a purple for communities) carried over from a dark theme
+// — on white they rendered as near-black blocks.
 
 function ResourceCard({ r, onOpen }: { r: LearningResource; onOpen: (r: LearningResource) => void }) {
   const Icon = TYPE_ICONS[r.type];
   return (
-    <div className="bg-surface border border-hairline p-5 flex flex-col gap-3 hover:shadow-[0_4px_20px_-5px_rgba(0,216,255,0.12)] hover:border-hairline transition-all duration-200">
-      {/* Badges */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className={cn("flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold  border", TYPE_STYLES[r.type])}>
-            <Icon className="h-3 w-3" /> {r.type}
-          </span>
-          <span
-            className={cn(
-              "px-2 py-0.5 text-[10px] font-semibold  border",
-              r.free
-                ? "bg-surface-subtle text-ink border-hairline"
-                : "bg-canvas text-muted-foreground border-hairline",
-            )}
-          >
+    <Card className="flex flex-col gap-sm hover:border-portal transition-colors duration-state-change">
+      <div className="flex items-center justify-between gap-sm">
+        <div className="flex items-center gap-2 flex-wrap">
+          <Tag>
+            <Icon aria-hidden="true" className="h-3 w-3" /> {r.type}
+          </Tag>
+          <Tag className={r.free ? "bg-portal-tint" : undefined}>
             {r.free ? "Free" : "Paid"}
-          </span>
+          </Tag>
         </div>
-        <span className="text-[10px] text-muted-foreground font-mono">{r.level}</span>
+        <span className="shrink-0 font-mono text-mono-score text-muted-foreground">{r.level}</span>
       </div>
 
-      {/* Title + platform */}
       <div>
-        <h3 className="text-sm font-semibold text-ink leading-snug">{r.title}</h3>
-        <p className="text-[10px] text-muted-foreground font-mono mt-0.5">{r.platform}</p>
+        <h3 className="text-title-lg text-ink leading-snug">{r.title}</h3>
+        <p className="mt-0.5 font-mono text-mono-score text-muted-foreground">{r.platform}</p>
       </div>
 
-      {/* Description */}
-      <p className="text-xs text-muted-foreground leading-relaxed flex-1">{r.description}</p>
+      <p className="flex-1 text-body-sm text-muted-foreground leading-relaxed">{r.description}</p>
 
-      {/* Tags */}
       <div className="flex flex-wrap gap-1.5">
-        {r.tags.slice(0, 4).map(tag => (
-          <span key={tag} className="px-1.5 py-0.5 text-[10px] text-muted-foreground bg-canvas border border-hairline">
-            {tag}
-          </span>
-        ))}
+        {r.tags.slice(0, 4).map(tag => <Tag key={tag}>{tag}</Tag>)}
       </div>
 
-      {/* Link */}
       <a
         href={r.url}
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => onOpen(r)}
-        className="flex items-center justify-center gap-2 py-2 text-xs font-semibold bg-portal-tint text-portal-text border border-hairline hover:bg-surface-subtle transition-colors"
+        className={cn(
+          "flex items-center justify-center gap-2 h-10 rounded-cta",
+          "bg-ink text-surface text-label-lg",
+          "hover:brightness-125 transition-[filter] duration-state-change",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2",
+        )}
       >
-        Open Resource <ExternalLink className="h-3.5 w-3.5" />
+        Open resource <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
       </a>
-    </div>
+    </Card>
   );
 }
 
@@ -122,74 +110,60 @@ const Events = () => {
 
   return (
     <StudentLayout>
-        <div className="space-y-6">
+      <PageHeader
+        title="Learning resources"
+        subtitle={`${freeCount} of ${pluralize(resources.length, "resource")} are free`}
+      />
 
-          {/* Header */}
-          <div>
-            <h1 className="text-3xl font-semibold text-ink tracking-tight flex items-center gap-3">
-              <GraduationCap className="h-8 w-8 text-portal-text" />
-              Learning Resources
-            </h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Curated, high-quality resources per career path ·{" "}
-              <span className="text-ink font-semibold">{freeCount}</span>/{resources.length} free
-            </p>
-          </div>
-
-          {/* Controls */}
-          <div className="flex items-center gap-4 flex-wrap">
-            <div className="flex items-center gap-2">
-              <label className="text-xs font-semibold text-muted-foreground">Path</label>
-              <select
+      <div className="space-y-md">
+        <Card className="space-y-md">
+          <div className="flex items-end gap-sm flex-wrap">
+            <div className="min-w-0 flex-1 sm:max-w-xs">
+              {/* The Select carries its own aria-label, so this is a
+                  visible caption rather than a <label for>. */}
+              <p className="text-label-md text-ink mb-1">Career path</p>
+              <Select
+                label="Career path"
                 value={selectedPath}
-                onChange={e => setSelectedPath(e.target.value as CareerPathKey)}
-                className="bg-surface border border-hairline text-ink text-sm px-3 py-1.5 focus:outline-none focus:border-ink cursor-pointer"
-              >
-                {Object.entries(CAREER_PATHS).map(([key, path]) => (
-                  <option key={key} value={key}>{path.emoji} {path.label}</option>
-                ))}
-              </select>
-            </div>
-
-            <div className="flex items-center gap-1 flex-wrap">
-              {ALL_FILTERS.map(f => (
-                <button
-                  key={f}
-                  onClick={() => setTypeFilter(f)}
-                  className={cn(
-                    "px-3 py-1.5 text-xs font-semibold  border transition-all",
-                    typeFilter === f
-                      ? "bg-ink text-surface border-ink"
-                      : "bg-surface border-hairline text-muted-foreground hover:border-hairline",
-                  )}
-                >
-                  {f}
-                </button>
-              ))}
+                onChange={v => setSelectedPath(v as CareerPathKey)}
+                options={Object.entries(CAREER_PATHS).map(([key, path]) => ({
+                  value: key,
+                  label: path.label,
+                }))}
+              />
             </div>
           </div>
 
-          {/* Section label */}
-          <div className="flex items-center gap-2">
-            <span className="text-base font-semibold text-ink">
-              {pathInfo.emoji} {pathInfo.label}
-            </span>
-            <span className="text-muted-foreground">·</span>
-            <span className="text-xs text-muted-foreground">{filtered.length} resources</span>
+          <div className="flex items-center gap-2 flex-wrap">
+            {ALL_FILTERS.map(f => (
+              <FilterPill key={f} selected={typeFilter === f} onClick={() => setTypeFilter(f)}>
+                {f}
+              </FilterPill>
+            ))}
           </div>
+        </Card>
 
-          {/* Grid */}
-          {filtered.length > 0 ? (
-            <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
-              {filtered.map(r => <ResourceCard key={r.id} r={r} onOpen={logEngagement} />)}
-            </div>
-          ) : (
-            <div className="text-center py-16 text-muted-foreground">
-              <p className="text-sm">No resources match this filter.</p>
-            </div>
-          )}
+        <div className="flex items-baseline gap-sm flex-wrap">
+          <h2 className="text-section-title text-ink">{pathInfo.label}</h2>
+          <span className="text-body-sm text-muted-foreground">
+            {pluralize(filtered.length, "resource")}
+          </span>
         </div>
-  </StudentLayout>
+
+        {filtered.length > 0 ? (
+          <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-md">
+            {filtered.map(r => <ResourceCard key={r.id} r={r} onOpen={logEngagement} />)}
+          </div>
+        ) : (
+          <Card>
+            <EmptyState
+              title="Nothing of that kind here"
+              description={`This path has no ${typeFilter.toLowerCase()} resources listed. The other filters still have results.`}
+            />
+          </Card>
+        )}
+      </div>
+    </StudentLayout>
   );
 };
 
