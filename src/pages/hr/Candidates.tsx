@@ -70,7 +70,7 @@ const STATUS_OPTIONS = STATUSES.map(s => ({ value: s, label: sentenceCase(s) }))
 // Shown as tooltips on the required-skill chips, so a recruiter can tell
 // why two candidates claiming the same skill rank differently.
 const BACKING_LABEL: Record<string, string> = {
-  corroborated: "Backed by independent evidence on the platform",
+  corroborated: "We checked this one — it isn't only their word",
   demonstrated: "Appears in their experience or projects",
   claimed: "Listed in their skills, nothing further",
   none: "Not found in their profile",
@@ -319,7 +319,7 @@ export default function Candidates() {
             <div className="flex flex-wrap gap-2">
               {([
                 ["all", "All candidates"],
-                ["any", "Has corroborated skills"],
+                ["any", "Has skills we checked"],
                 ["verified", "Has a verified certificate"],
               ] as const).map(([key, label]) => (
                 <FilterPill

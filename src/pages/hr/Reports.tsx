@@ -64,11 +64,15 @@ interface ApplicationRow {
 interface JobOption { id: string; title: string; required_skills: string[]; career_domain: string | null; }
 
 /** The weights the scorer actually applies, stated once. */
+// Named the way a hiring manager would name them. "Domain" meant
+// nothing to anybody outside the team that wrote the scorer: what it
+// actually checks is whether the candidate says they are aiming at the
+// kind of role this posting is for.
 const FIT_WEIGHTS = [
-  { label: "Skills", max: 70 },
-  { label: "Domain", max: 15 },
-  { label: "Credentials", max: 15 },
-];
+  { label: "Skills you asked for", max: 70, key: "skillsScore" },
+  { label: "Career direction", max: 15, key: "domainScore" },
+  { label: "Relevant certificates", max: 15, key: "credentialScore" },
+] as const;
 
 /**
  * The tier legend, read off the same function `FitScore` uses.
@@ -210,8 +214,13 @@ export default function Reports() {
       />
 
       <div className="space-y-md">
-        <CalibrationPanel employerId={user?.id} />
-
+        {/* Order matters here. The calibration panel used to open the
+            page, so the first thing a hiring manager met was a
+            methodological disclosure about a score, with their own
+            application counts pushed below the fold. Their numbers come
+            first now; the question of how far to trust the score sits
+            at the bottom, where someone who has just read a ranking is
+            ready for it. */}
         <Card>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-lg">
             <StatBlock
@@ -370,9 +379,11 @@ export default function Reports() {
                           <td className="px-3 py-3 font-mono text-mono-score text-muted-foreground whitespace-nowrap">
                             {app.breakdown && (
                               <>
-                                <div>Skills {app.breakdown.skillsScore}/70</div>
-                                <div>Domain {app.breakdown.domainScore}/15</div>
-                                <div>Creds {app.breakdown.credentialScore}/15</div>
+                                {FIT_WEIGHTS.map(w => (
+                                  <div key={w.key}>
+                                    {w.label} {app.breakdown![w.key]}/{w.max}
+                                  </div>
+                                ))}
                               </>
                             )}
                           </td>
@@ -405,9 +416,9 @@ export default function Reports() {
                   scorer the way the hand-typed footnote did. */}
               <p className="mt-md text-body-sm text-muted-foreground">
                 Fit is out of {formatScore(100)}:{" "}
-                {FIT_WEIGHTS.map(w => `${w.label} ${w.max}`).join(" + ")}. Each required
-                skill counts for more when the platform can corroborate it than when it
-                is only claimed.
+                {FIT_WEIGHTS.map(w => `${w.label} ${w.max}`).join(" + ")}. A skill the
+                candidate has shown evidence for — a checked certificate, work we can
+                see — counts for more than one they have only listed.
               </p>
               <p className="mt-1 text-body-sm text-muted-foreground">
                 {pluralize(ranked.length, "candidate")} ranked.
@@ -415,6 +426,8 @@ export default function Reports() {
             </>
           )}
         </Card>
+
+        <CalibrationPanel employerId={user?.id} />
       </div>
     </DashboardLayout>
   );

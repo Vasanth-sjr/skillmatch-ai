@@ -123,7 +123,12 @@ describe("calibration reporting", () => {
     const r = await buildCalibrationReport("emp-1");
     expect(r.sampleSize).toBe(2);
     expect(r.interpretable).toBe(false);
-    expect(r.note).toMatch(/Not enough decisions/);
+    expect(r.failed).toBe(false);
+    // The wording is written for a recruiter and may be reworded again.
+    // What has to hold is that the note names how many decisions there
+    // are and how many are needed, rather than implying a verdict.
+    expect(r.note).toContain("2 decisions");
+    expect(r.note).toContain("30");
   });
 
   it("still computes the comparison for transparency", async () => {

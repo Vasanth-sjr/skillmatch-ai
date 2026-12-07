@@ -96,9 +96,12 @@ function SkillRow({ evidence }: { evidence: CandidateSkillEvidence }) {
           <div className="flex items-center gap-sm mt-1 flex-wrap">
             <EvidenceBar withEvidence={evidence.sourcesWithEvidence} total={evidence.totalSources} />
             <span className="text-body-sm text-muted-foreground">
+              {/* The count used to be dropped on the floor: this read
+                  "sources corroborating" with no number in front of it,
+                  beside a bar whose fill was the only clue how many. */}
               {evidence.sourcesWithEvidence === 0
-                ? "no independent evidence yet"
-                : `${evidence.sourcesWithEvidence === 1 ? "source" : "sources"} corroborating`}
+                ? "nothing backing this up yet"
+                : `${evidence.sourcesWithEvidence} of ${evidence.totalSources} back this up`}
             </span>
           </div>
         </div>
@@ -178,9 +181,9 @@ export function VerifiedEvidence({
         </h2>
         <p className="mt-1 text-body-sm text-muted-foreground flex items-start gap-1.5">
           <Info aria-hidden="true" className="h-3.5 w-3.5 mt-0.5 shrink-0" />
-          Shows what this platform could independently corroborate. Sparse evidence
-          usually means a candidate hasn't completed those activities yet — it isn't
-          a judgement about them.
+          This is what we could check ourselves, rather than take on the candidate's
+          word. A thin row usually just means they haven't done that work here yet —
+          it isn't a mark against them.
         </p>
       </div>
 
@@ -192,7 +195,7 @@ export function VerifiedEvidence({
             : "bg-surface-subtle text-muted-foreground",
         )}>
           <Clock aria-hidden="true" className="h-3.5 w-3.5 mt-0.5 shrink-0" />
-          Last assessed {staleness.label}. Skills and evidence may have moved on since.
+          Last assessed {staleness.label}, so this may be out of date.
         </p>
       )}
 
@@ -240,8 +243,8 @@ export function VerifiedEvidence({
 
       {corroborated.length === 0 && unevidenced.length > 0 && !showAll && (
         <p className="text-body-sm text-muted-foreground">
-          This candidate has self-assessed {pluralize(unevidenced.length, "skill")}, but hasn't yet
-          completed activities the platform can corroborate against.
+          This candidate has rated themselves on {pluralize(unevidenced.length, "skill")}, but
+          hasn't done anything here we can check those ratings against yet.
         </p>
       )}
 
