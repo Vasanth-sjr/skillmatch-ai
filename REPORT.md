@@ -262,7 +262,7 @@ a fault. The explainer no longer calls the page "AI Resume Analysis":
 it is section detection, a verb list, seven regexes and the shared
 skill vocabulary, and it says so.
 
-### Phase 6 — Legibility and cleanup ⏳
+### Phase 6 — Legibility and cleanup ✅
 
 **6a — the employer portal in plain language.** Raised by the project
 owner against the Reports screen. The employer pages were written in
@@ -312,10 +312,50 @@ from the deployed preview.
   date; and the streak figures measured a habit the employer does not
   have, since they do not choose when applications arrive.
 
+**6c — cleanup.**
+
+*Dead code.* Eight components had no importer anywhere in `src`:
+`IntegrityAlerts`, `MetricCard`, `QuickSearchPanel`, `UploadProgress`,
+`AISuggestions`, `DashboardStats`, `NavLink` and `ApplicantCard`. Three
+of them carried invented data — `QuickSearchPanel` offered "Courses 24
+available", "Assessments 12 available" and three more hardcoded
+figures, and `IntegrityAlerts` listed "Plagiarism risk detected in
+assignment · 5 hours ago". None of it rendered, but all of it was one
+import away from rendering. Deleted.
+
+*Legacy CSS.* The utilities layer held twenty-nine classes; twenty-two
+had no caller. Among them were `.text-success`, `.bg-danger`,
+`.text-flagged` and their siblings — the last red and green in the
+product, whose only consumer was `ApplicantCard`. `src/index.css` went
+from 396 lines to 288. The `warning` / `success` / `danger` /
+`authentic` / `suspicious` / `flagged` colour families came out of
+`tailwind.config.ts` with them: Phase 1 had already repointed them at
+amber and black, which left six colour names promising a hue they
+could not deliver, and a `text-success` that renders black is a worse
+trap than no `text-success` at all.
+
+*One off-palette colour was still shipping.* `.animate-shimmer`, on the
+sign-in screen, was built from `rgba(0, 153, 187, …)` — the cyan this
+design retired. It reads `--portal-tint` now.
+
+*Sidebar badges.* Three were declared in the nav config and none was
+ever supplied, so none had rendered since the shell was built. Only one
+of the three has an honest definition: an application still sitting at
+"applied" has not been looked at by anyone. That one is now wired to a
+real count. The student's "applications needing your attention" and the
+employer's "reviews awaiting your verdict" were removed — nothing
+records whether a student has seen a status change, and a review is
+either written or it is not, so either badge could only have shown an
+invented number.
+
+*The nav lied about one page.* "Events" was a library of courses,
+videos, communities, practice sites, books and tools — the page header
+had always said "Learning resources" — but the row and the route both
+promised dated happenings this app has never had. It is "Learning" at
+`/learning`, with `/events` redirecting so existing links still work.
+
 §14 ban-list greps are clean across `src` for every banned colour
-family, outside the A4 resume document. Remaining: delete provably
-unused legacy CSS, wire sidebar sublines only where a real number
-exists, open the PR.
+family, outside the A4 resume document.
 
 ---
 

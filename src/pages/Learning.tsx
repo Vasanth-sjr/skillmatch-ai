@@ -75,7 +75,7 @@ const ALL_FILTERS: (ResourceType | "All")[] = [
   "All", "Course", "YouTube", "Practice", "Community", "Tool", "Book",
 ];
 
-const Events = () => {
+const Learning = () => {
   const { user, profile } = useAuth();
   const [selectedPath, setSelectedPath] = useState<CareerPathKey>(
     (profile?.career_goal as CareerPathKey) || "frontend_dev",
@@ -167,4 +167,4 @@ const Events = () => {
   );
 };
 
-export default Events;
+export default Learning;

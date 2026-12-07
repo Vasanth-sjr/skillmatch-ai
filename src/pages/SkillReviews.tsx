@@ -758,7 +758,7 @@ export default function SkillReviews() {
                     ))}
                   </ul>
                   <Link
-                    to="/events"
+                    to="/learning"
                     className="mt-md inline-flex items-center gap-1.5 text-label-md text-ink underline underline-offset-4"
                   >
                     <TrendingUp aria-hidden="true" className="h-3.5 w-3.5" /> Find learning resources

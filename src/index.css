@@ -108,21 +108,9 @@
        colour the system reserves for things needing attention. Success
        states carry no colour of their own: they read as ordinary ink,
        because a green tick would be the only green in the product. */
-    --warning: 32 95% 37%;
-    --warning-foreground: 0 0% 100%;
-    --warning-light: 48 96% 89%;
 
-    --success: 0 0% 0%;
-    --success-foreground: 0 0% 100%;
-    --success-light: 0 0% 95.7%;
 
-    --danger: 32 95% 37%;
-    --danger-foreground: 0 0% 100%;
-    --danger-light: 48 96% 89%;
 
-    --authentic: 0 0% 0%;
-    --suspicious: 32 95% 37%;
-    --flagged: 32 95% 37%;
 
     /* ── Decorative ──────────────────────────────────────────────────
        Shadows appear only on the active sidebar pill, the mobile bottom
@@ -134,7 +122,6 @@
     --metric-orange: 32 95% 37%;
     --metric-purple: 0 0% 20%;
     --metric-cyan: 0 0% 39.2%;
-    --score-glow: none;
 
     /* ── Legacy --ag-* tokens, repointed at the new palette ───────────
        Kept alive so pages not yet migrated stay coherent instead of
@@ -232,6 +219,17 @@
 }
 
 @layer utilities {
+  /* ── WHAT WAS HERE ────────────────────────────────────────────────
+     This block held twenty-nine utilities. Twenty-two of them had no
+     caller left anywhere in `src`, and the status colours among them
+     (`.text-success`, `.bg-danger`, `.text-flagged` and the rest) were
+     the last red and green in the product — the palette has neither.
+     Their only consumer was a candidate card that had itself gone
+     unreferenced. Deleted rather than kept "just in case": a utility
+     nothing calls is not a resource, it is a trap for whoever reaches
+     for it next.
+     ──────────────────────────────────────────────────────────────── */
+
   .card-shadow {
     box-shadow: var(--card-shadow);
   }
@@ -240,83 +238,25 @@
     box-shadow: var(--card-shadow-hover);
   }
 
-  .score-glow {
-    box-shadow: var(--score-glow);
-  }
-
-  /* ── Status colour utilities (Tailwind can't auto-generate from CSS vars) ── */
-  .text-warning   { color: hsl(var(--warning)); }
-  .text-success   { color: hsl(var(--success)); }
-  .text-danger    { color: hsl(var(--danger)); }
-  .text-authentic { color: hsl(var(--authentic)); }
-  .text-suspicious{ color: hsl(var(--suspicious)); }
-  .text-flagged   { color: hsl(var(--flagged)); }
-
-  .bg-warning     { background-color: hsl(var(--warning)); }
-  .bg-success     { background-color: hsl(var(--success)); }
-  .bg-danger      { background-color: hsl(var(--danger)); }
-  .bg-warning-light { background-color: hsl(var(--warning-light)); }
-  .bg-success-light { background-color: hsl(var(--success-light)); }
-  .bg-danger-light  { background-color: hsl(var(--danger-light)); }
-
-  /* ── Gradient card utilities ── */
-  .bg-gradient-card {
-    background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
-    box-shadow: var(--card-shadow);
-  }
-  .bg-gradient-primary {
-    background: linear-gradient(90deg, hsl(var(--primary)) 0%, hsl(193 82% 42%) 100%);
-  }
-  .bg-gradient-success {
-    background: linear-gradient(90deg, hsl(var(--success)) 0%, hsl(142 71% 58%) 100%);
-  }
-
-  .shadow-card-custom { box-shadow: var(--card-shadow-hover); }
-
   .geometric-pattern {
-    background-image: url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='2' cy='2' r='1' fill='%230099BB' fill-opacity='0.08'/%3E%3C/svg%3E");
-  }
-
-  .geometric-pattern-light {
-    background-image: url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='2' cy='2' r='1' fill='%230099BB' fill-opacity='0.1'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='2' cy='2' r='1' fill='%23000000' fill-opacity='0.06'/%3E%3C/svg%3E");
   }
 
   .animate-float {
     animation: float 6s ease-in-out infinite;
   }
 
-  .animate-fade-in {
-    animation: fadeIn 0.5s ease-out forwards;
-  }
-
-  .animate-slide-up {
-    animation: slideUp 0.6s cubic-bezier(0.25, 1, 0.5, 1) forwards;
-  }
-
-  .animate-scale-in {
-    animation: scaleIn 0.4s cubic-bezier(0.25, 1, 0.5, 1) forwards;
-  }
-
-  .animate-score-reveal {
-    animation: scoreReveal 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards;
-  }
-
-  .animate-stagger-in {
-    animation: staggerIn 0.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
-    opacity: 0;
-  }
-
-  .animate-count-up {
-    animation: countUp 1.2s cubic-bezier(0.25, 1, 0.5, 1) forwards;
-  }
-
+  /* The sweep used to be built from rgba(0, 153, 187, …) — the cyan
+     this design retired, still shipping on the sign-in screen. It
+     reads the portal accent now, so it is orange for a student and
+     azure for an employer without this file knowing which. */
   .animate-shimmer {
     animation: shimmer 2s infinite linear;
     background: linear-gradient(
       90deg,
-      rgba(0, 153, 187, 0) 0%,
-      rgba(0, 153, 187, 0.6) 50%,
-      rgba(0, 153, 187, 0) 100%
+      transparent 0%,
+      var(--portal-tint) 50%,
+      transparent 100%
     );
     background-size: 200% 100%;
   }
@@ -327,62 +267,17 @@
   50% { transform: translateY(-10px); }
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(24px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes scaleIn {
-  from { opacity: 0; transform: scale(0.95); }
-  to { opacity: 1; transform: scale(1); }
-}
-
-@keyframes scoreReveal {
-  from { opacity: 0; transform: scale(0.8); }
-  to { opacity: 1; transform: scale(1); }
-}
-
-@keyframes staggerIn {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes countUp {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
 @keyframes shimmer {
   0% { background-position: -100% 0; }
   100% { background-position: 100% 0; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .animate-float,
-  .animate-fade-in,
-  .animate-slide-up,
-  .animate-scale-in,
-  .animate-score-reveal,
-  .animate-stagger-in,
-  .animate-count-up,
-  .animate-shimmer {
-    animation: none !important;
-    opacity: 1 !important;
-    transform: none !important;
-  }
-}
 /* ──────────────────────────────────────────────────────────────────────
    Reduced motion.
 
-   The design system allows only 150ms colour and opacity fades, but the
-   rules below also cover the legacy animations still in the codebase.
-   Broader than the per-animation list further up, and deliberately so:
-   anything added later is covered without having to remember to add it.
+   The design system allows only 150ms colour and opacity fades. This
+   rule covers everything, including the two legacy animations above,
+   so anything added later is covered without having to remember it.
    ────────────────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *,

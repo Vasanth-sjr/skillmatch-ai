@@ -12,7 +12,7 @@
 
 import {
   LayoutDashboard, Briefcase, ClipboardList, Map, Brain, ClipboardCheck,
-  Star, Video, Calendar, User, Printer, FileText, Settings,
+  Star, Video, BookOpen, User, Printer, FileText, Settings,
   Users, BarChart3, UserCircle, type LucideIcon,
 } from "lucide-react";
 
@@ -24,7 +24,7 @@ export interface NavItem {
    * Which count, if any, belongs on this row. The badge renders only
    * when the shell can supply a real number — never a placeholder.
    */
-  badge?: "applications" | "candidates" | "reviews";
+  badge?: "candidates";
   /** What the badge counts, for its title and aria-label. */
   badgeMeaning?: string;
 }
@@ -41,13 +41,11 @@ export const STUDENT_NAV: NavGroup[] = [
     items: [
       { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
       { label: "Careers", href: "/careers", icon: Briefcase },
-      {
-        label: "Applications",
-        href: "/applications",
-        icon: ClipboardList,
-        badge: "applications",
-        badgeMeaning: "applications needing your attention",
-      },
+      // No badge here. "Applications needing your attention" was
+      // declared but never supplied, and it could not be: nothing
+      // records whether a student has seen a status change, so any
+      // number put in that circle would be invented.
+      { label: "Applications", href: "/applications", icon: ClipboardList },
     ],
   },
   {
@@ -58,7 +56,7 @@ export const STUDENT_NAV: NavGroup[] = [
       { label: "ATS Check", href: "/ats-check", icon: ClipboardCheck },
       { label: "Skill Reviews", href: "/skill-reviews", icon: Star },
       { label: "Interviews", href: "/interviews", icon: Video },
-      { label: "Events", href: "/events", icon: Calendar },
+      { label: "Learning", href: "/learning", icon: BookOpen },
     ],
   },
   {
@@ -100,13 +98,9 @@ export const EMPLOYER_NAV: NavGroup[] = [
   {
     heading: "Insights",
     items: [
-      {
-        label: "Reviews",
-        href: "/hr/reviews",
-        icon: FileText,
-        badge: "reviews",
-        badgeMeaning: "reviews awaiting your verdict",
-      },
+      // Likewise no badge: a review is either written or it is not,
+      // so there is no "awaiting your verdict" state to count.
+      { label: "Reviews", href: "/hr/reviews", icon: FileText },
       { label: "Reports", href: "/hr/reports", icon: BarChart3 },
     ],
   },

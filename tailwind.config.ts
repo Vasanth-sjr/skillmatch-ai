@@ -144,24 +144,14 @@ export default {
           purple: "hsl(var(--metric-purple))",
           cyan: "hsl(var(--metric-cyan))",
         },
-        warning: {
-          DEFAULT: "hsl(var(--warning))",
-          foreground: "hsl(var(--warning-foreground))",
-          light: "hsl(var(--warning-light))",
-        },
-        success: {
-          DEFAULT: "hsl(var(--success))",
-          foreground: "hsl(var(--success-foreground))",
-          light: "hsl(var(--success-light))",
-        },
-        danger: {
-          DEFAULT: "hsl(var(--danger))",
-          foreground: "hsl(var(--danger-foreground))",
-          light: "hsl(var(--danger-light))",
-        },
-        authentic: "hsl(var(--authentic))",
-        suspicious: "hsl(var(--suspicious))",
-        flagged: "hsl(var(--flagged))",
+        // `warning`, `success`, `danger`, `authentic`, `suspicious` and
+        // `flagged` used to live here. Phase 1 had already repointed
+        // them at amber and black, because this palette has no red and
+        // no green — which left six colour names that promised a hue
+        // they could not deliver. Nothing referenced them once the dead
+        // candidate card went, so they are gone: `text-success` that
+        // renders black is a worse trap than no `text-success` at all.
+        // Anything that needs to say "look at this" uses `attention`.
       },
       borderRadius: {
         // shadcn's three keys stay bound to --radius so its primitives

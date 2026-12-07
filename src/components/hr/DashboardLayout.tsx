@@ -9,6 +9,7 @@ import { ReactNode } from "react";
 import { PortalShell } from "@/components/shell/PortalShell";
 import { useAuth } from "@/components/AuthProvider";
 import { GlobalSearch } from "./GlobalSearch";
+import { useUnreviewedCount } from "./useUnreviewedCount";
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -18,11 +19,13 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
   const { profile, user, signOut } = useAuth();
 
   const name = profile?.full_name?.trim() || profile?.email || user?.email || "Account";
+  const unreviewed = useUnreviewedCount(user?.id);
 
   return (
     <PortalShell
       role="employer"
       user={{ name, subline: profile?.company_name ?? undefined }}
+      counts={{ candidates: unreviewed }}
       onSignOut={signOut}
       // The employer has a real cross-entity search, so it replaces the
       // shell's navigation-only fallback.

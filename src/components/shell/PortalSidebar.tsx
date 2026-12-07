@@ -17,9 +17,8 @@ import { navFor, isNavItemActive, PortalRole, NavItem } from "@/components/shell
 import { initials } from "@/lib/design/presentation";
 
 export interface SidebarCounts {
-  applications?: number;
+  /** Applicants still sitting at "applied", i.e. nobody has looked. */
   candidates?: number;
-  reviews?: number;
 }
 
 interface PortalSidebarProps {
