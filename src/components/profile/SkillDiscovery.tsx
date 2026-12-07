@@ -79,7 +79,7 @@ export function SkillDiscovery({
             onClick={scan}
             disabled={!hasText}
             className={cn(
-              "shrink-0 px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider border transition-all",
+              "shrink-0 px-2.5 py-1.5 text-[11px] font-semibold  border transition-all",
               hasText
                 ? "bg-[--ag-surface] border-[--ag-border] text-[--ag-accent] hover:border-[--ag-accent]/50"
                 : "bg-[--ag-surface] border-[--ag-border] text-[--ag-muted] cursor-not-allowed",
@@ -150,7 +150,7 @@ export function SkillDiscovery({
             <button
               onClick={add}
               disabled={adding}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider bg-[--ag-accent] border border-[--ag-accent] text-white disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-semibold bg-[--ag-accent] border border-[--ag-accent] text-white disabled:opacity-60"
             >
               {adding ? <Loader2 className="h-3 w-3 animate-spin" /> : <Plus className="h-3 w-3" />}
               Add {selected.size} skill{selected.size === 1 ? "" : "s"}

@@ -84,7 +84,7 @@ function FitScoreBadge({ score, breakdown }: { score: number; breakdown: ReturnT
       >
         {score}
       </div>
-      <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color }}>
+      <span className="text-[10px] font-semibold" style={{ color }}>
         {label}
       </span>
       <div className="text-[9px] text-[--ag-muted] text-center leading-tight">
@@ -277,7 +277,7 @@ export default function Candidates() {
             claims are independently backed, which is the screening step
             this platform exists to make possible. */}
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">Evidence:</span>
+          <span className="text-xs font-semibold text-[--ag-muted]">Evidence:</span>
           {([
             ["all", "All candidates"],
             ["any", "Has corroborated skills"],
@@ -313,14 +313,14 @@ export default function Candidates() {
                 placeholder="Search by name, email, job…"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                className="pl-9 rounded-none border-[--ag-border] bg-[--ag-bg] focus:border-[--ag-accent]"
+                className="pl-9 border-[--ag-border] bg-[--ag-bg] focus:border-[--ag-accent]"
               />
             </div>
             <div className="relative">
               <select
                 value={jobFilter}
                 onChange={e => setJobFilter(e.target.value)}
-                className="h-10 rounded-none border border-[--ag-border] bg-[--ag-bg] px-3 pr-8 text-sm text-[--ag-text] focus:outline-none focus:border-[--ag-accent] appearance-none min-w-[200px]"
+                className="h-10 border border-[--ag-border] bg-[--ag-bg] px-3 pr-8 text-sm text-[--ag-text] focus:outline-none focus:border-[--ag-accent] appearance-none min-w-[200px]"
               >
                 <option value="all">All Jobs</option>
                 {jobs.map(j => <option key={j.id} value={j.id}>{j.title}</option>)}
@@ -412,7 +412,7 @@ export default function Candidates() {
                           if (!ev || (ev.corroboratedSkills === 0 && ev.verifiedCertificates === 0)) return null;
                           return (
                             <span
-                              className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 border bg-[--ag-success]/10 border-[--ag-success]/40 text-[--ag-success]"
+                              className="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 border bg-[--ag-success]/10 border-[--ag-success]/40 text-[--ag-success]"
                               title="Independently corroborated by SkillMatch"
                             >
                               <ShieldCheck className="h-3 w-3" />
@@ -468,7 +468,7 @@ export default function Candidates() {
                       {app.breakdown && jobFilter !== "all" && (
                         <div className="mt-3 pt-3 border-t border-[--ag-border]">
                           <div className="flex items-center gap-2 mb-1.5">
-                            <span className="text-[10px] font-semibold uppercase tracking-widest text-[--ag-muted]">Fit Score Breakdown</span>
+                            <span className="text-[10px] font-semibold text-[--ag-muted]">Fit Score Breakdown</span>
                           </div>
                           <div className="grid grid-cols-3 gap-1.5 text-center">
                             {[
@@ -535,7 +535,7 @@ export default function Candidates() {
                           value={app.status}
                           onChange={e => updateStatus(app.id, e.target.value as Status)}
                           disabled={isUpdating}
-                          className="w-full h-8 rounded-none border border-[--ag-border] bg-[--ag-bg] px-2 pr-6 text-xs text-[--ag-text] focus:outline-none focus:border-[--ag-accent] appearance-none disabled:opacity-50"
+                          className="w-full h-8 border border-[--ag-border] bg-[--ag-bg] px-2 pr-6 text-xs text-[--ag-text] focus:outline-none focus:border-[--ag-accent] appearance-none disabled:opacity-50"
                         >
                           {STATUSES.map(s => (
                             <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>

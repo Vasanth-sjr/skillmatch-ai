@@ -75,7 +75,7 @@ export function AppSidebar() {
 
       <SidebarContent className="px-3 py-2 flex flex-col">
         <SidebarGroup className="flex-1">
-          <SidebarGroupLabel className={`${isCollapsed ? "sr-only" : ""} text-[11px] uppercase tracking-wider text-[--ag-muted] font-semibold mb-1`}>
+          <SidebarGroupLabel className={`${isCollapsed ? "sr-only" : ""} text-[11px]  text-[--ag-muted] font-semibold mb-1`}>
             Navigation
           </SidebarGroupLabel>
           <SidebarGroupContent>
@@ -88,7 +88,7 @@ export function AppSidebar() {
                       <NavLink
                         to={item.url}
                         className={cn(
-                          "flex items-center gap-3 px-3 py-2.5 rounded-none text-sm transition-all duration-200 border-l-2",
+                          "flex items-center gap-3 px-3 py-2.5  text-sm transition-all duration-200 border-l-2",
                           active
                             ? "text-[--ag-accent] border-[--ag-accent] bg-[--ag-bg] font-semibold"
                             : "text-[--ag-muted] border-transparent hover:text-[--ag-text] hover:bg-[--ag-accent-dim]",
@@ -125,7 +125,7 @@ export function AppSidebar() {
           <button
             onClick={signOut}
             className={cn(
-              "flex items-center gap-3 px-3 py-2.5 rounded-none text-sm font-medium w-full",
+              "flex items-center gap-3 px-3 py-2.5  text-sm font-medium w-full",
               "text-[--ag-danger] hover:bg-[--ag-danger]/10 transition-all duration-200",
               isCollapsed && "justify-center px-2"
             )}

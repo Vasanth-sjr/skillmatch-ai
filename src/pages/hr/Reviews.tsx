@@ -124,7 +124,7 @@ function ReviewForm({ draft, applicants, answers, answersLoading, saving, onChan
   return (
     <div className="border border-[--ag-accent]/40 bg-[--ag-bg] p-4 space-y-4">
       <div className="space-y-1">
-        <label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">Candidate *</label>
+        <label className="text-xs font-semibold text-[--ag-muted]">Candidate *</label>
         <select
           value={draft.candidate_id}
           onChange={e => {
@@ -141,7 +141,7 @@ function ReviewForm({ draft, applicants, answers, answersLoading, saving, onChan
       </div>
 
       <div className="space-y-1">
-        <label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">Overall *</label>
+        <label className="text-xs font-semibold text-[--ag-muted]">Overall *</label>
         <Stars value={draft.overall_rating} onChange={v => upd("overall_rating", v)} size="md" />
       </div>
 
@@ -149,7 +149,7 @@ function ReviewForm({ draft, applicants, answers, answersLoading, saving, onChan
           from something real rather than an impression. */}
       {draft.candidate_id && (
         <div className="border border-[--ag-border] bg-[--ag-surface] p-3">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-[--ag-muted] mb-2 flex items-center gap-1.5">
+          <p className="text-[10px] font-semibold text-[--ag-muted] mb-2 flex items-center gap-1.5">
             <MessageSquareText className="h-3 w-3" /> Their interview answers
           </p>
 
@@ -199,7 +199,7 @@ function ReviewForm({ draft, applicants, answers, answersLoading, saving, onChan
       )}
 
       <div className="space-y-1">
-        <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">
+        <p className="text-xs font-semibold text-[--ag-muted]">
           Detail <span className="font-normal normal-case tracking-normal">— optional</span>
         </p>
         <p className="text-[11px] text-[--ag-muted]">
@@ -217,7 +217,7 @@ function ReviewForm({ draft, applicants, answers, answersLoading, saving, onChan
       </div>
 
       <div className="space-y-1">
-        <label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">Recommendation</label>
+        <label className="text-xs font-semibold text-[--ag-muted]">Recommendation</label>
         <div className="flex flex-wrap gap-2">
           {(Object.keys(RECOMMENDATION_META) as Recommendation[]).map(r => (
             <button
@@ -225,7 +225,7 @@ function ReviewForm({ draft, applicants, answers, answersLoading, saving, onChan
               type="button"
               onClick={() => upd("recommendation", r)}
               className={cn(
-                "px-3 py-1.5 text-xs font-semibold uppercase tracking-wider border transition-all",
+                "px-3 py-1.5 text-xs font-semibold  border transition-all",
                 draft.recommendation === r
                   ? RECOMMENDATION_META[r].classes
                   : "bg-[--ag-surface] border-[--ag-border] text-[--ag-muted] hover:border-[--ag-accent]/40",
@@ -238,7 +238,7 @@ function ReviewForm({ draft, applicants, answers, answersLoading, saving, onChan
       </div>
 
       <div className="space-y-1">
-        <label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">Notes</label>
+        <label className="text-xs font-semibold text-[--ag-muted]">Notes</label>
         <textarea
           value={draft.comments}
           onChange={e => upd("comments", e.target.value)}
@@ -253,7 +253,7 @@ function ReviewForm({ draft, applicants, answers, answersLoading, saving, onChan
           onClick={onSave}
           disabled={saving || !canSave}
           className={cn(
-            "inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold uppercase tracking-widest border transition-all",
+            "inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold  border transition-all",
             canSave && !saving
               ? "bg-[--ag-accent] border-[--ag-accent] text-white"
               : "bg-[--ag-surface] border-[--ag-border] text-[--ag-muted] cursor-not-allowed",
@@ -419,7 +419,7 @@ export default function Reviews() {
           {!draft && applicants.length > 0 && (
             <button
               onClick={() => setDraft(blankDraft())}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold uppercase tracking-widest bg-[--ag-accent] border border-[--ag-accent] text-white"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold bg-[--ag-accent] border border-[--ag-accent] text-white"
             >
               <Plus className="h-3.5 w-3.5" /> New review
             </button>
@@ -435,7 +435,7 @@ export default function Reviews() {
               ["Strong hires", String(strongHires)],
             ].map(([label, value]) => (
               <div key={label} className="bg-[--ag-surface] border border-[--ag-border] px-4 py-3">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-[--ag-muted]">{label}</p>
+                <p className="text-[10px] font-semibold text-[--ag-muted]">{label}</p>
                 <p className="text-xl font-mono font-semibold text-[--ag-text]">{value}</p>
               </div>
             ))}
@@ -481,7 +481,7 @@ export default function Reviews() {
             </p>
             <button
               onClick={() => setDraft(blankDraft())}
-              className="inline-flex items-center gap-1.5 mt-3 px-3 py-2 text-xs font-semibold uppercase tracking-widest bg-[--ag-accent] border border-[--ag-accent] text-white"
+              className="inline-flex items-center gap-1.5 mt-3 px-3 py-2 text-xs font-semibold bg-[--ag-accent] border border-[--ag-accent] text-white"
             >
               <Plus className="h-3.5 w-3.5" /> Write the first review
             </button>
@@ -502,7 +502,7 @@ export default function Reviews() {
                           {r.candidate?.full_name || r.candidate?.email || "Candidate"}
                           <ExternalLink className="h-3 w-3" />
                         </Link>
-                        <span className={cn("text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 border", meta.classes)}>
+                        <span className={cn("text-[10px] font-semibold  px-1.5 py-0.5 border", meta.classes)}>
                           {meta.label}
                         </span>
                       </div>

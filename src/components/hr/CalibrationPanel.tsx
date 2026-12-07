@@ -45,7 +45,7 @@ export function CalibrationPanel({ employerId }: { employerId: string | undefine
   return (
     <div className="bg-[--ag-surface] border border-[--ag-border] p-5 space-y-3">
       <div>
-        <h2 className="font-semibold text-[--ag-text] text-sm uppercase tracking-wide flex items-center gap-2">
+        <h2 className="font-semibold text-[--ag-text] text-sm flex items-center gap-2">
           <BarChart3 className="h-4 w-4 text-[--ag-accent]" /> Score Calibration
         </h2>
         <p className="text-[11px] text-[--ag-muted] mt-1">
@@ -78,7 +78,7 @@ export function CalibrationPanel({ employerId }: { employerId: string | undefine
           sooner and give the same question an earlier answer. */}
       {verdicts && verdicts.totalReviews > 0 && (
         <div className="pt-3 border-t border-[--ag-border] space-y-2">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-[--ag-muted]">
+          <p className="text-[10px] font-semibold text-[--ag-muted]">
             Reviewer verdict vs evidence
           </p>
 
@@ -137,7 +137,7 @@ export function CalibrationPanel({ employerId }: { employerId: string | undefine
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="bg-[--ag-bg] border border-[--ag-border] px-3 py-2">
-      <p className="text-[10px] font-semibold uppercase tracking-wider text-[--ag-muted]">{label}</p>
+      <p className="text-[10px] font-semibold text-[--ag-muted]">{label}</p>
       <p className="text-lg font-mono font-semibold text-[--ag-text] leading-tight">{value}</p>
     </div>
   );

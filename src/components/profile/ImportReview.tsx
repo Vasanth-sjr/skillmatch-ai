@@ -56,7 +56,7 @@ export function PlanSection({ title, items, onToggle, note, compact }: {
 export function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="text-[10px] font-semibold uppercase tracking-wider text-[--ag-muted] mb-1">{title}</p>
+      <p className="text-[10px] font-semibold text-[--ag-muted] mb-1">{title}</p>
       {note && <p className="text-[11px] text-[--ag-muted] mb-1.5">{note}</p>}
       {children}
     </div>

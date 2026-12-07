@@ -100,7 +100,7 @@ export function UploadProgress() {
 
   return (
     <div className="rounded-xl bg-card p-5 card-shadow border border-border">
-      <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-4">
+      <h3 className="text-xs font-semibold text-muted-foreground mb-4">
         Upload Learning Progress
       </h3>
 
@@ -171,7 +171,7 @@ export function UploadProgress() {
       {/* Uploaded files list */}
       {files.length > 0 && (
         <div className="mt-4 space-y-2">
-          <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <h4 className="text-xs font-semibold text-muted-foreground">
             Recent Uploads
           </h4>
           {files.slice(0, 5).map((file) => (

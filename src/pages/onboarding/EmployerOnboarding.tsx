@@ -87,7 +87,7 @@ export default function EmployerOnboarding() {
                 <SkillMatchLogo size="md" />
                 <div className="space-y-8">
                     <div>
-                        <p className="text-xs font-semibold uppercase tracking-widest text-[--ag-accent] mb-3">
+                        <p className="text-xs font-semibold text-[--ag-accent] mb-3">
                             HR Portal Setup
                         </p>
                         <h2 className="text-4xl font-semibold text-[--ag-text] leading-tight">
@@ -124,7 +124,7 @@ export default function EmployerOnboarding() {
                     </div>
 
                     <div>
-                        <p className="text-xs font-semibold uppercase tracking-widest text-[--ag-accent] mb-1">
+                        <p className="text-xs font-semibold text-[--ag-accent] mb-1">
                             Step {step + 1} of {STEP_TITLES.length}
                         </p>
                         <h1 className="text-3xl font-semibold text-[--ag-text]">
@@ -141,7 +141,7 @@ export default function EmployerOnboarding() {
                                     placeholder="e.g. HR Manager, Talent Acquisition Lead"
                                     value={yourTitle}
                                     onChange={e => setYourTitle(e.target.value)}
-                                    className="h-11 rounded-none bg-[--ag-surface] border-[--ag-border] focus:border-[--ag-accent]"
+                                    className="h-11 bg-[--ag-surface] border-[--ag-border] focus:border-[--ag-accent]"
                                 />
                             </div>
                             <div className="space-y-2">
@@ -150,7 +150,7 @@ export default function EmployerOnboarding() {
                                     placeholder="e.g. Bangalore, India"
                                     value={location}
                                     onChange={e => setLocation(e.target.value)}
-                                    className="h-11 rounded-none bg-[--ag-surface] border-[--ag-border] focus:border-[--ag-accent]"
+                                    className="h-11 bg-[--ag-surface] border-[--ag-border] focus:border-[--ag-accent]"
                                 />
                             </div>
                             <div className="space-y-2">
@@ -160,7 +160,7 @@ export default function EmployerOnboarding() {
                                     placeholder="Brief intro about yourself as a hiring professional..."
                                     value={bio}
                                     onChange={e => setBio(e.target.value)}
-                                    className="w-full rounded-none border border-[--ag-border] bg-[--ag-surface] px-3 py-2 text-sm text-[--ag-text] focus:outline-none focus:border-[--ag-accent] resize-none"
+                                    className="w-full border border-[--ag-border] bg-[--ag-surface] px-3 py-2 text-sm text-[--ag-text] focus:outline-none focus:border-[--ag-accent] resize-none"
                                 />
                             </div>
                         </div>
@@ -175,7 +175,7 @@ export default function EmployerOnboarding() {
                                     placeholder="e.g. Acme Technologies"
                                     value={companyName}
                                     onChange={e => setCompanyName(e.target.value)}
-                                    className="h-11 rounded-none bg-[--ag-surface] border-[--ag-border] focus:border-[--ag-accent]"
+                                    className="h-11 bg-[--ag-surface] border-[--ag-border] focus:border-[--ag-accent]"
                                 />
                             </div>
 
@@ -217,7 +217,7 @@ export default function EmployerOnboarding() {
                                     placeholder="https://yourcompany.com"
                                     value={website}
                                     onChange={e => setWebsite(e.target.value)}
-                                    className="h-11 rounded-none bg-[--ag-surface] border-[--ag-border] focus:border-[--ag-accent]"
+                                    className="h-11 bg-[--ag-surface] border-[--ag-border] focus:border-[--ag-accent]"
                                 />
                             </div>
 
@@ -228,7 +228,7 @@ export default function EmployerOnboarding() {
                                     placeholder="What does your company do? What's the culture like?"
                                     value={description}
                                     onChange={e => setDescription(e.target.value)}
-                                    className="w-full rounded-none border border-[--ag-border] bg-[--ag-surface] px-3 py-2 text-sm text-[--ag-text] focus:outline-none focus:border-[--ag-accent] resize-none"
+                                    className="w-full border border-[--ag-border] bg-[--ag-surface] px-3 py-2 text-sm text-[--ag-text] focus:outline-none focus:border-[--ag-accent] resize-none"
                                 />
                             </div>
                         </div>
@@ -246,7 +246,7 @@ export default function EmployerOnboarding() {
                             <Button
                                 onClick={() => setStep(s => s + 1)}
                                 disabled={!canProceed()}
-                                className="gap-2 rounded-none bg-[--ag-accent] text-white font-semibold uppercase tracking-widest hover:brightness-110 disabled:opacity-40"
+                                className="gap-2 bg-[--ag-accent] text-white font-semibold hover:brightness-110 disabled:opacity-40"
                             >
                                 Continue <ArrowRight className="h-4 w-4" />
                             </Button>
@@ -254,7 +254,7 @@ export default function EmployerOnboarding() {
                             <Button
                                 onClick={handleFinish}
                                 disabled={saving || !canProceed()}
-                                className="gap-2 rounded-none bg-[--ag-accent] text-white font-semibold uppercase tracking-widest hover:brightness-110 disabled:opacity-40"
+                                className="gap-2 bg-[--ag-accent] text-white font-semibold hover:brightness-110 disabled:opacity-40"
                             >
                                 {saving ? "Saving..." : "Complete Setup"} <CheckCircle className="h-4 w-4" />
                             </Button>

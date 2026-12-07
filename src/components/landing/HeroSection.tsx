@@ -16,7 +16,7 @@ export function HeroSection() {
         <div className="grid lg:grid-cols-12 gap-12 items-center">
           {/* Left — 70% text */}
           <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center gap-2 rounded-none bg-[--ag-accent-dim] px-4 py-2 text-sm font-semibold border border-[--ag-accent]/20 text-[--ag-accent]">
+            <div className="inline-flex items-center gap-2 bg-[--ag-accent-dim] px-4 py-2 text-sm font-semibold border border-[--ag-accent]/20 text-[--ag-accent]">
               <span className="h-2 w-2 rounded-full bg-[--ag-accent]" />
               COMPETENCY GAP ANALYSIS
             </div>
@@ -34,12 +34,12 @@ export function HeroSection() {
 
             <div className="flex flex-wrap gap-4">
               <Link to="/dashboard">
-                <Button variant="hero" size="xl" className="gap-2 rounded-none bg-[--ag-accent] text-[#07080F] font-semibold uppercase tracking-widest hover:brightness-110">
+                <Button variant="hero" size="xl" className="gap-2 bg-[--ag-accent] text-surface font-semibold hover:brightness-110">
                   Analyze my profile
                   <ArrowRight className="h-5 w-5" />
                 </Button>
               </Link>
-              <Button variant="heroOutline" size="xl" className="gap-2 rounded-none border-[--ag-accent] text-[--ag-accent] bg-transparent hover:bg-[--ag-accent-dim]">
+              <Button variant="heroOutline" size="xl" className="gap-2 border-[--ag-accent] text-[--ag-accent] bg-transparent hover:bg-[--ag-accent-dim]">
                 <Play className="h-5 w-5" />
                 Request Demo
               </Button>
@@ -49,7 +49,7 @@ export function HeroSection() {
               {["Transformers", "Vector DB", "RAG", "LLMs", "vLLM", "ONNX Runtime"].map((tech) => (
                 <span
                   key={tech}
-                  className="px-2.5 py-1 rounded-none text-xs font-semibold bg-[--ag-accent-dim] text-[--ag-accent] border border-[--ag-accent]/20"
+                  className="px-2.5 py-1 text-xs font-semibold bg-[--ag-accent-dim] text-[--ag-accent] border border-[--ag-accent]/20"
                 >
                   {tech}
                 </span>
@@ -62,7 +62,7 @@ export function HeroSection() {
                 {["JD", "ES", "ML", "SJ"].map((initials) => (
                   <div
                     key={initials}
-                    className="h-10 w-10 rounded-none bg-[--ag-accent] text-[#07080F] flex items-center justify-center text-xs font-semibold border-2 border-[--ag-bg]"
+                    className="h-10 w-10 bg-[--ag-accent] text-surface flex items-center justify-center text-xs font-semibold border-2 border-[--ag-bg]"
                   >
                     {initials}
                   </div>
@@ -77,7 +77,7 @@ export function HeroSection() {
 
           {/* Right — 30% illustration */}
           <div className="lg:col-span-5 relative">
-            <div className="rounded-none overflow-hidden shadow-2xl shadow-[--ag-accent]/10 border border-[--ag-border]">
+            <div className="overflow-hidden shadow-2xl shadow-[--ag-accent]/10 border border-[--ag-border]">
               <img src={heroIllustration} alt="SkillMatch AI Dashboard" className="w-full grayscale opacity-80" />
             </div>
 
@@ -85,7 +85,7 @@ export function HeroSection() {
             {floatingCards.map((card) => (
               <div
                 key={card.label}
-                className="absolute bg-[--ag-surface] rounded-none p-4 card-shadow-hover border border-[--ag-border] animate-float"
+                className="absolute bg-[--ag-surface] p-4 card-shadow-hover border border-[--ag-border] animate-float"
                 style={{
                   animationDelay: `${card.delay}s`,
                   ...(card.delay === 0

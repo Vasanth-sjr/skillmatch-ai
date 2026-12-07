@@ -171,10 +171,10 @@ const AIAnalysis = () => {
                   { label: "My Applications", value: totalApps, icon: Target, color: "text-[--ag-warning]", sub: `${shortlistPct}% shortlisted` },
                   { label: "Profile Score", value: `${completeness}%`, icon: User, color: completeness >= 70 ? "text-[--ag-success]" : "text-[--ag-warning]", sub: completeness >= 70 ? "Strong" : "Needs work" },
                 ].map(({ label, value, icon: Icon, color, sub }) => (
-                  <div key={label} className="rounded-none bg-[--ag-surface] border border-[--ag-border] p-4">
+                  <div key={label} className="bg-[--ag-surface] border border-[--ag-border] p-4">
                     <div className="flex items-center gap-2 mb-2">
                       <Icon className={cn("h-4 w-4", color)} />
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-[--ag-muted]">{label}</p>
+                      <p className="text-[10px] font-semibold text-[--ag-muted]">{label}</p>
                     </div>
                     <p className="text-2xl font-mono font-semibold text-[--ag-text]">{value}</p>
                     <p className="text-[10px] text-[--ag-muted] mt-0.5">{sub}</p>
@@ -186,9 +186,9 @@ const AIAnalysis = () => {
               <div className="grid lg:grid-cols-12 gap-6">
 
                 {/* Skill Demand Map */}
-                <div className="lg:col-span-7 rounded-none bg-[--ag-surface] border border-[--ag-border] p-5">
+                <div className="lg:col-span-7 bg-[--ag-surface] border border-[--ag-border] p-5">
                   <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted] flex items-center gap-2">
+                    <h2 className="text-xs font-semibold text-[--ag-muted] flex items-center gap-2">
                       <TrendingUp className="h-4 w-4 text-[--ag-accent]" />
                       Skill Demand — Top {skillDemand.length} across all active jobs
                     </h2>
@@ -240,8 +240,8 @@ const AIAnalysis = () => {
                 <div className="lg:col-span-5 space-y-5">
 
                   {/* Application Funnel */}
-                  <div className="rounded-none bg-[--ag-surface] border border-[--ag-border] p-5">
-                    <h2 className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted] flex items-center gap-2 mb-4">
+                  <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
+                    <h2 className="text-xs font-semibold text-[--ag-muted] flex items-center gap-2 mb-4">
                       <Target className="h-4 w-4 text-[--ag-warning]" />
                       My Application Funnel
                     </h2>
@@ -274,9 +274,9 @@ const AIAnalysis = () => {
                   </div>
 
                   {/* Profile Completeness */}
-                  <div className="rounded-none bg-[--ag-surface] border border-[--ag-border] p-5">
+                  <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
                     <div className="flex items-center justify-between mb-3">
-                      <h2 className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted] flex items-center gap-2">
+                      <h2 className="text-xs font-semibold text-[--ag-muted] flex items-center gap-2">
                         <User className="h-4 w-4 text-[--ag-accent]" />
                         Profile Completeness
                       </h2>
@@ -315,8 +315,8 @@ const AIAnalysis = () => {
 
               {/* ── Smart action items ── */}
               {actions.length > 0 && (
-                <div className="rounded-none bg-[--ag-surface] border border-[--ag-border] p-5">
-                  <h2 className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted] flex items-center gap-2 mb-4">
+                <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
+                  <h2 className="text-xs font-semibold text-[--ag-muted] flex items-center gap-2 mb-4">
                     <Zap className="h-4 w-4 text-[--ag-accent]" />
                     Smart Recommendations — based on real platform data
                   </h2>

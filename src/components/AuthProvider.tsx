@@ -223,7 +223,7 @@ export function ProtectedRoute({
                     <div className="space-y-3">
                         <button
                             onClick={() => navigate(myPortalPath, { replace: true })}
-                            className="w-full h-11 bg-[--ag-accent] text-white font-semibold uppercase tracking-widest text-sm hover:brightness-110 transition-all"
+                            className="w-full h-11 bg-[--ag-accent] text-white font-semibold text-sm hover:brightness-110 transition-all"
                         >
                             Go to {myPortalName}
                         </button>

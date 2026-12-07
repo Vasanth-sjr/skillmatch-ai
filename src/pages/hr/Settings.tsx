@@ -29,7 +29,7 @@ export default function Settings() {
 
         {/* Account */}
         <section className="bg-[--ag-surface] border border-[--ag-border] p-5 space-y-3">
-          <h2 className="font-semibold text-[--ag-text] text-sm uppercase tracking-wide flex items-center gap-2">
+          <h2 className="font-semibold text-[--ag-text] text-sm flex items-center gap-2">
             <User className="h-4 w-4 text-[--ag-accent]" /> Account
           </h2>
           <dl className="space-y-2">
@@ -50,7 +50,7 @@ export default function Settings() {
 
         {/* Organisation */}
         <section className="bg-[--ag-surface] border border-[--ag-border] p-5 space-y-3">
-          <h2 className="font-semibold text-[--ag-text] text-sm uppercase tracking-wide flex items-center gap-2">
+          <h2 className="font-semibold text-[--ag-text] text-sm flex items-center gap-2">
             <Building2 className="h-4 w-4 text-[--ag-accent]" /> Organisation
           </h2>
           <dl className="space-y-2">
@@ -87,7 +87,7 @@ export default function Settings() {
           <button
             onClick={async () => { setSigningOut(true); await signOut(); }}
             disabled={signingOut}
-            className="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold uppercase tracking-widest border border-[--ag-border] text-[--ag-muted] hover:border-[--ag-danger]/40 hover:text-[--ag-danger] transition-colors disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold border border-[--ag-border] text-[--ag-muted] hover:border-[--ag-danger]/40 hover:text-[--ag-danger] transition-colors disabled:opacity-50"
           >
             <LogOut className="h-3.5 w-3.5" /> {signingOut ? "Signing out…" : "Sign out"}
           </button>

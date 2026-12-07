@@ -69,7 +69,7 @@ export function CertificateVerificationBadge({
     <div className="mt-1.5 space-y-1">
       <div className="flex items-center gap-2 flex-wrap">
         <span className={cn(
-          "inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider border",
+          "inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-semibold  border",
           p.classes,
         )}>
           <Icon className="h-3 w-3" /> {p.label}

@@ -258,11 +258,11 @@ export default function CandidateView() {
             {/* Skills */}
             {candidate.skills?.length > 0 && (
               <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
-                <h2 className="font-semibold text-[--ag-text] text-sm uppercase tracking-wide mb-3">Skills</h2>
+                <h2 className="font-semibold text-[--ag-text] text-sm mb-3">Skills</h2>
                 <div className="flex flex-wrap gap-1.5">
                   {candidate.skills.map(s => (
                     <span key={s} className={cn(
-                      "text-xs px-2.5 py-1 border font-semibold uppercase tracking-wider",
+                      "text-xs px-2.5 py-1 border font-semibold ",
                       goalPath && goalPath.coreSkills?.includes(s)
                         ? "bg-[--ag-accent-dim] border-[--ag-accent]/30 text-[--ag-accent]"
                         : "bg-[--ag-bg] border-[--ag-border] text-[--ag-muted]"
@@ -277,7 +277,7 @@ export default function CandidateView() {
             {/* About */}
             {candidate.bio && (
               <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
-                <h2 className="font-semibold text-[--ag-text] text-sm uppercase tracking-wide mb-3">About</h2>
+                <h2 className="font-semibold text-[--ag-text] text-sm mb-3">About</h2>
                 <p className="text-sm text-[--ag-muted] leading-relaxed">{candidate.bio}</p>
               </div>
             )}
@@ -289,7 +289,7 @@ export default function CandidateView() {
             {/* Experience */}
             {candidate.experience?.length > 0 && (
               <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
-                <h2 className="font-semibold text-[--ag-text] text-sm uppercase tracking-wide mb-3 flex items-center gap-2">
+                <h2 className="font-semibold text-[--ag-text] text-sm mb-3 flex items-center gap-2">
                   <Briefcase className="h-4 w-4 text-[--ag-accent]" /> Experience
                 </h2>
                 <div className="space-y-4">
@@ -310,7 +310,7 @@ export default function CandidateView() {
             {/* Education */}
             {candidate.education?.length > 0 && (
               <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
-                <h2 className="font-semibold text-[--ag-text] text-sm uppercase tracking-wide mb-3 flex items-center gap-2">
+                <h2 className="font-semibold text-[--ag-text] text-sm mb-3 flex items-center gap-2">
                   <GraduationCap className="h-4 w-4 text-[--ag-accent]" /> Education
                 </h2>
                 <div className="space-y-4">
@@ -329,7 +329,7 @@ export default function CandidateView() {
 
           {/* Right: Applications + Status management */}
           <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
-            <h2 className="font-semibold text-[--ag-text] text-sm uppercase tracking-wide mb-4 flex items-center gap-2">
+            <h2 className="font-semibold text-[--ag-text] text-sm mb-4 flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 text-[--ag-accent]" /> Applications
             </h2>
 
@@ -361,7 +361,7 @@ export default function CandidateView() {
                         value={app.status}
                         onChange={e => updateStatus(app.id, e.target.value as Status)}
                         disabled={updating === app.id}
-                        className="w-full h-9 rounded-none border border-[--ag-border] bg-[--ag-surface] px-3 pr-8 text-xs text-[--ag-text] focus:outline-none focus:border-[--ag-accent] appearance-none disabled:opacity-50"
+                        className="w-full h-9 border border-[--ag-border] bg-[--ag-surface] px-3 pr-8 text-xs text-[--ag-text] focus:outline-none focus:border-[--ag-accent] appearance-none disabled:opacity-50"
                       >
                         <option value="" disabled>Move to...</option>
                         {STATUSES.filter(s => s !== app.status).map(s => (

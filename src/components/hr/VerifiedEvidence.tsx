@@ -143,7 +143,7 @@ export function VerifiedEvidence({
   return (
     <div className="bg-[--ag-surface] border border-[--ag-border] p-5 space-y-4">
       <div>
-        <h2 className="font-semibold text-[--ag-text] text-sm uppercase tracking-wide flex items-center gap-2">
+        <h2 className="font-semibold text-[--ag-text] text-sm flex items-center gap-2">
           <ShieldCheck className="h-4 w-4 text-[--ag-accent]" /> Evidence Summary
         </h2>
         <p className="text-[11px] text-[--ag-muted] mt-1 flex items-start gap-1.5">
@@ -168,7 +168,7 @@ export function VerifiedEvidence({
 
       {certificates.length > 0 && (
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted] mb-2 flex items-center gap-1.5">
+          <p className="text-xs font-semibold text-[--ag-muted] mb-2 flex items-center gap-1.5">
             <Award className="h-3.5 w-3.5" /> Certifications
           </p>
           <div className="space-y-1.5">
@@ -181,7 +181,7 @@ export function VerifiedEvidence({
                     {c.issuer && <p className="text-[10px] text-[--ag-muted]">{c.issuer}</p>}
                   </div>
                   <span className={cn(
-                    "text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 border shrink-0",
+                    "text-[10px] font-semibold  px-1.5 py-0.5 border shrink-0",
                     p.classes,
                   )}>
                     {p.label}
@@ -195,7 +195,7 @@ export function VerifiedEvidence({
 
       {visible.length > 0 && (
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted] mb-1">
+          <p className="text-xs font-semibold text-[--ag-muted] mb-1">
             Assessed Skills
             {skills[0] && (
               <span className="font-normal normal-case tracking-normal ml-1">

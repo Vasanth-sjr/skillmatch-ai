@@ -30,16 +30,16 @@ const TYPE_STYLES: Record<ResourceType, string> = {
 function ResourceCard({ r, onOpen }: { r: LearningResource; onOpen: (r: LearningResource) => void }) {
   const Icon = TYPE_ICONS[r.type];
   return (
-    <div className="rounded-none bg-[--ag-surface] border border-[--ag-border] p-5 flex flex-col gap-3 hover:shadow-[0_4px_20px_-5px_rgba(0,216,255,0.12)] hover:border-[--ag-accent]/40 transition-all duration-200">
+    <div className="bg-[--ag-surface] border border-[--ag-border] p-5 flex flex-col gap-3 hover:shadow-[0_4px_20px_-5px_rgba(0,216,255,0.12)] hover:border-[--ag-accent]/40 transition-all duration-200">
       {/* Badges */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className={cn("flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider border", TYPE_STYLES[r.type])}>
+          <span className={cn("flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold  border", TYPE_STYLES[r.type])}>
             <Icon className="h-3 w-3" /> {r.type}
           </span>
           <span
             className={cn(
-              "px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider border",
+              "px-2 py-0.5 text-[10px] font-semibold  border",
               r.free
                 ? "bg-[--ag-success]/10 text-[--ag-success] border-[--ag-success]/20"
                 : "bg-[--ag-bg] text-[--ag-muted] border-[--ag-border]",
@@ -75,7 +75,7 @@ function ResourceCard({ r, onOpen }: { r: LearningResource; onOpen: (r: Learning
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => onOpen(r)}
-        className="flex items-center justify-center gap-2 py-2 text-xs font-semibold uppercase tracking-wider bg-[--ag-accent-dim] text-[--ag-accent] border border-[--ag-accent]/30 hover:bg-[--ag-accent]/20 transition-colors"
+        className="flex items-center justify-center gap-2 py-2 text-xs font-semibold bg-[--ag-accent-dim] text-[--ag-accent] border border-[--ag-accent]/30 hover:bg-[--ag-accent]/20 transition-colors"
       >
         Open Resource <ExternalLink className="h-3.5 w-3.5" />
       </a>
@@ -139,7 +139,7 @@ const Events = () => {
           {/* Controls */}
           <div className="flex items-center gap-4 flex-wrap">
             <div className="flex items-center gap-2">
-              <label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">Path</label>
+              <label className="text-xs font-semibold text-[--ag-muted]">Path</label>
               <select
                 value={selectedPath}
                 onChange={e => setSelectedPath(e.target.value as CareerPathKey)}
@@ -157,9 +157,9 @@ const Events = () => {
                   key={f}
                   onClick={() => setTypeFilter(f)}
                   className={cn(
-                    "px-3 py-1.5 text-xs font-semibold uppercase tracking-wider border transition-all",
+                    "px-3 py-1.5 text-xs font-semibold  border transition-all",
                     typeFilter === f
-                      ? "bg-[--ag-accent] text-[#07080F] border-[--ag-accent]"
+                      ? "bg-[--ag-accent] text-surface border-[--ag-accent]"
                       : "bg-[--ag-surface] border-[--ag-border] text-[--ag-muted] hover:border-[--ag-accent]/40",
                   )}
                 >

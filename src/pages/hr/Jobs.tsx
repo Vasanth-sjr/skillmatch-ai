@@ -101,7 +101,7 @@ function Sel({ value, onChange, options, placeholder, className }: {
   return (
     <div className={`relative ${className ?? ""}`}>
       <select value={value} onChange={e => onChange(e.target.value)}
-        className="w-full h-10 rounded-none border border-[--ag-border] bg-[--ag-bg] px-3 pr-8 text-sm text-[--ag-text] focus:outline-none focus:border-[--ag-accent] appearance-none">
+        className="w-full h-10 border border-[--ag-border] bg-[--ag-bg] px-3 pr-8 text-sm text-[--ag-text] focus:outline-none focus:border-[--ag-accent] appearance-none">
         {placeholder && <option value="">{placeholder}</option>}
         {options.map(o => <option key={o} value={o}>{o}</option>)}
       </select>
@@ -250,7 +250,7 @@ export default function Jobs() {
             <h1 className="text-2xl font-semibold text-[--ag-text]">Job Openings</h1>
             <p className="text-[--ag-muted] text-sm mt-0.5">Manage your active postings and track applicants</p>
           </div>
-          <Button onClick={openCreate} className="gap-2 rounded-none bg-[--ag-accent] text-white font-semibold uppercase tracking-widest hover:brightness-110">
+          <Button onClick={openCreate} className="gap-2 bg-[--ag-accent] text-white font-semibold hover:brightness-110">
             <Plus className="h-4 w-4" /> Post New Job
           </Button>
         </div>
@@ -271,7 +271,7 @@ export default function Jobs() {
                 <Label className="text-[--ag-text] font-semibold">Job Title *</Label>
                 <Input placeholder="e.g. Senior Backend Developer"
                   value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
-                  className="rounded-none border-[--ag-border] bg-[--ag-bg] focus:border-[--ag-accent]" />
+                  className="border-[--ag-border] bg-[--ag-bg] focus:border-[--ag-accent]" />
               </div>
 
               {/* Career Domain */}
@@ -281,7 +281,7 @@ export default function Jobs() {
                   <select
                     value={form.career_domain}
                     onChange={e => setForm(f => ({ ...f, career_domain: e.target.value as CareerPathKey | "" }))}
-                    className="w-full h-10 rounded-none border border-[--ag-border] bg-[--ag-bg] px-3 pr-8 text-sm text-[--ag-text] focus:outline-none focus:border-[--ag-accent] appearance-none"
+                    className="w-full h-10 border border-[--ag-border] bg-[--ag-bg] px-3 pr-8 text-sm text-[--ag-text] focus:outline-none focus:border-[--ag-accent] appearance-none"
                   >
                     <option value="">Select domain</option>
                     {Object.values(CAREER_PATHS).map(p => (
@@ -316,7 +316,7 @@ export default function Jobs() {
                 <Label className="text-[--ag-text] font-semibold">Location</Label>
                 <Input placeholder="e.g. Bangalore, India"
                   value={form.location} onChange={e => setForm(f => ({ ...f, location: e.target.value }))}
-                  className="rounded-none border-[--ag-border] bg-[--ag-bg] focus:border-[--ag-accent]" />
+                  className="border-[--ag-border] bg-[--ag-bg] focus:border-[--ag-accent]" />
               </div>
 
               {/* Salary */}
@@ -350,7 +350,7 @@ export default function Jobs() {
                       onChange={e => { setSkillInput(e.target.value); updateSkillSuggestions(e.target.value); }}
                       onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); if (skillInput.trim()) addSkill(skillInput); } }}
                       onBlur={() => setTimeout(() => setSkillSuggestions([]), 150)}
-                      className="rounded-none border-[--ag-border] bg-[--ag-bg] focus:border-[--ag-accent]"
+                      className="border-[--ag-border] bg-[--ag-bg] focus:border-[--ag-accent]"
                     />
                     {skillSuggestions.length > 0 && (
                       <div className="absolute top-full left-0 right-0 z-20 bg-[--ag-surface] border border-[--ag-accent]/30 shadow-lg mt-0.5">
@@ -364,7 +364,7 @@ export default function Jobs() {
                     )}
                   </div>
                   <Button onClick={() => { if (skillInput.trim()) addSkill(skillInput); }}
-                    className="rounded-none bg-[--ag-accent] text-white hover:brightness-110 px-4">
+                    className="bg-[--ag-accent] text-white hover:brightness-110 px-4">
                     <Plus className="h-4 w-4" />
                   </Button>
                 </div>
@@ -393,14 +393,14 @@ export default function Jobs() {
                 </div>
                 <textarea rows={6} placeholder="Describe the role, responsibilities, and what you're looking for…"
                   value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
-                  className="w-full rounded-none border border-[--ag-border] bg-[--ag-bg] px-3 py-2 text-sm text-[--ag-text] focus:outline-none focus:border-[--ag-accent] resize-none" />
+                  className="w-full border border-[--ag-border] bg-[--ag-bg] px-3 py-2 text-sm text-[--ag-text] focus:outline-none focus:border-[--ag-accent] resize-none" />
               </div>
             </div>
 
             <div className="flex justify-end gap-3 pt-2 border-t border-[--ag-border]">
               <Button variant="ghost" onClick={() => setShowForm(false)} className="text-[--ag-muted]">Cancel</Button>
               <Button onClick={handleSubmit} disabled={submitting || !form.title.trim()}
-                className="rounded-none bg-[--ag-accent] text-white font-semibold uppercase tracking-widest hover:brightness-110 disabled:opacity-40">
+                className="bg-[--ag-accent] text-white font-semibold hover:brightness-110 disabled:opacity-40">
                 {submitting ? "Saving…" : editId ? "Save Changes" : "Post Job"}
               </Button>
             </div>
@@ -411,7 +411,7 @@ export default function Jobs() {
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[--ag-muted]" />
           <Input placeholder="Search jobs…" value={search} onChange={e => setSearch(e.target.value)}
-            className="pl-9 rounded-none border-[--ag-border] bg-[--ag-surface] focus:border-[--ag-accent]" />
+            className="pl-9 border-[--ag-border] bg-[--ag-surface] focus:border-[--ag-accent]" />
         </div>
 
         {/* Jobs list */}
@@ -452,7 +452,7 @@ export default function Jobs() {
                     {job.required_skills?.length > 0 && (
                       <div className="flex flex-wrap gap-1.5 mb-3">
                         {job.required_skills.map(s => (
-                          <span key={s} className="text-xs px-2 py-0.5 bg-[--ag-bg] border border-[--ag-border] text-[--ag-muted] uppercase tracking-wider font-semibold">{s}</span>
+                          <span key={s} className="text-xs px-2 py-0.5 bg-[--ag-bg] border border-[--ag-border] text-[--ag-muted] font-semibold">{s}</span>
                         ))}
                       </div>
                     )}

@@ -67,7 +67,7 @@ export function AnswerSharingConsent({
           onClick={toggle}
           disabled={saving}
           className={cn(
-            "shrink-0 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider border transition-all",
+            "shrink-0 px-3 py-1.5 text-xs font-semibold  border transition-all",
             saving && "opacity-50 cursor-wait",
             enabled
               ? "bg-[--ag-surface] border-[--ag-border] text-[--ag-muted] hover:border-[--ag-danger]/40 hover:text-[--ag-danger]"

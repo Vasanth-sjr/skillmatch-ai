@@ -128,17 +128,17 @@ function QuestionCard({
   return (
     <div
       className={cn(
-        "rounded-none border border-[--ag-border] bg-[--ag-surface] transition-all duration-200",
+        " border border-[--ag-border] bg-[--ag-surface] transition-all duration-200",
         rating ? "border-l-4 " + RATING_BORDER[rating] : "",
       )}
     >
       <div className="p-5 space-y-4">
         {/* Badges */}
         <div className="flex items-center gap-2">
-          <span className={cn("px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider", DIFF_STYLES[q.difficulty])}>
+          <span className={cn("px-2 py-0.5 text-[10px] font-semibold ", DIFF_STYLES[q.difficulty])}>
             {q.difficulty}
           </span>
-          <span className="px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider bg-[--ag-bg] border border-[--ag-border] text-[--ag-muted]">
+          <span className="px-2 py-0.5 text-[10px] font-semibold bg-[--ag-bg] border border-[--ag-border] text-[--ag-muted]">
             {q.category}
           </span>
           {rating && (
@@ -167,13 +167,13 @@ function QuestionCard({
               <button
                 onClick={handleSubmit}
                 disabled={!userAnswer.trim()}
-                className="flex items-center gap-2 px-4 py-2 text-xs font-semibold uppercase tracking-widest bg-[--ag-accent] text-[#07080F] hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-[--ag-accent] text-surface hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <Send className="h-3.5 w-3.5" /> Submit Answer
               </button>
               <button
                 onClick={handleSkip}
-                className="px-4 py-2 text-xs font-semibold uppercase tracking-widest text-[--ag-muted] border border-[--ag-border] hover:border-[--ag-accent]/40 hover:text-[--ag-text] transition-colors"
+                className="px-4 py-2 text-xs font-semibold text-[--ag-muted] border border-[--ag-border] hover:border-[--ag-accent]/40 hover:text-[--ag-text] transition-colors"
               >
                 Skip — Just Show Answer
               </button>
@@ -198,7 +198,7 @@ function QuestionCard({
               {/* Your answer — only shown if they typed something */}
               {userAnswer && (
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[--ag-muted] mb-1.5">Your Answer</p>
+                  <p className="text-[10px] font-semibold text-[--ag-muted] mb-1.5">Your Answer</p>
                   <div className="p-3 bg-[--ag-bg] border border-[--ag-border] min-h-[80px]">
                     <p className="text-xs text-[--ag-text] leading-relaxed font-mono whitespace-pre-wrap">{userAnswer}</p>
                   </div>
@@ -206,7 +206,7 @@ function QuestionCard({
               )}
               {/* Ideal answer */}
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-[--ag-success] mb-1.5">Ideal Answer</p>
+                <p className="text-[10px] font-semibold text-[--ag-success] mb-1.5">Ideal Answer</p>
                 <div className="p-3 bg-[--ag-success]/5 border border-[--ag-success]/20 min-h-[80px]">
                   <p className="text-xs text-[--ag-text] leading-relaxed">{q.answer}</p>
                 </div>
@@ -222,7 +222,7 @@ function QuestionCard({
               const missing = brief.observations.filter(o => !o.present);
               return (
                 <div className="border border-[--ag-border] bg-[--ag-bg] p-3">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[--ag-muted] mb-2">
+                  <p className="text-[10px] font-semibold text-[--ag-muted] mb-2">
                     What's in your answer · {brief.wordCount} words
                   </p>
                   <ul className="grid sm:grid-cols-2 gap-x-4 gap-y-1">
@@ -252,7 +252,7 @@ function QuestionCard({
             <div className="flex gap-2">
               <Lightbulb className="h-4 w-4 text-[--ag-warning] shrink-0 mt-0.5" />
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-[--ag-muted] mb-1">Tips</p>
+                <p className="text-[10px] font-semibold text-[--ag-muted] mb-1">Tips</p>
                 {q.tips.map((tip, i) => (
                   <p key={i} className="text-xs text-[--ag-muted]">• {tip}</p>
                 ))}
@@ -261,7 +261,7 @@ function QuestionCard({
 
             {/* Rate yourself */}
             <div className="pt-3 border-t border-[--ag-border]">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-[--ag-muted] mb-2">
+              <p className="text-[10px] font-semibold text-[--ag-muted] mb-2">
                 Compare your answer to the ideal — how did you do?
               </p>
               <div className="flex gap-2">
@@ -270,7 +270,7 @@ function QuestionCard({
                     key={key}
                     onClick={() => onRate(key)}
                     className={cn(
-                      "flex-1 py-2 text-[10px] font-semibold uppercase tracking-wider border transition-all",
+                      "flex-1 py-2 text-[10px] font-semibold  border transition-all",
                       rating === key
                         ? RATING_BTN[key] + " ring-1 ring-offset-1 ring-offset-[--ag-surface]"
                         : "bg-[--ag-bg] border-[--ag-border] text-[--ag-muted] hover:border-[--ag-accent]/40",
@@ -440,7 +440,7 @@ const Interviews = () => {
             </div>
             <button
               onClick={resetAll}
-              className="flex items-center gap-2 px-3 py-2 text-xs font-semibold uppercase tracking-wider text-[--ag-muted] border border-[--ag-border] hover:border-[--ag-danger]/40 hover:text-[--ag-danger] transition-colors"
+              className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-[--ag-muted] border border-[--ag-border] hover:border-[--ag-danger]/40 hover:text-[--ag-danger] transition-colors"
             >
               <RotateCcw className="h-3.5 w-3.5" /> Reset All
             </button>
@@ -452,25 +452,25 @@ const Interviews = () => {
           />
 
           {/* How it works banner */}
-          <div className="rounded-none bg-[--ag-surface] border border-[--ag-accent]/20 p-4">
+          <div className="bg-[--ag-surface] border border-[--ag-accent]/20 p-4">
             <div className="flex items-center gap-6 text-xs text-[--ag-muted]">
               <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-[--ag-accent] text-[#07080F] text-[10px] font-semibold flex items-center justify-center shrink-0">1</span>
+                <span className="w-5 h-5 rounded-full bg-[--ag-accent] text-surface text-[10px] font-semibold flex items-center justify-center shrink-0">1</span>
                 Read the question
               </div>
               <ChevronRight className="h-3 w-3 shrink-0" />
               <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-[--ag-accent] text-[#07080F] text-[10px] font-semibold flex items-center justify-center shrink-0">2</span>
+                <span className="w-5 h-5 rounded-full bg-[--ag-accent] text-surface text-[10px] font-semibold flex items-center justify-center shrink-0">2</span>
                 Type your answer honestly
               </div>
               <ChevronRight className="h-3 w-3 shrink-0" />
               <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-[--ag-accent] text-[#07080F] text-[10px] font-semibold flex items-center justify-center shrink-0">3</span>
+                <span className="w-5 h-5 rounded-full bg-[--ag-accent] text-surface text-[10px] font-semibold flex items-center justify-center shrink-0">3</span>
                 Compare with ideal answer
               </div>
               <ChevronRight className="h-3 w-3 shrink-0" />
               <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-[--ag-accent] text-[#07080F] text-[10px] font-semibold flex items-center justify-center shrink-0">4</span>
+                <span className="w-5 h-5 rounded-full bg-[--ag-accent] text-surface text-[10px] font-semibold flex items-center justify-center shrink-0">4</span>
                 Rate yourself to track readiness
               </div>
             </div>
@@ -479,7 +479,7 @@ const Interviews = () => {
           {/* Controls */}
           <div className="flex items-center gap-4 flex-wrap">
             <div className="flex items-center gap-2">
-              <label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">Path</label>
+              <label className="text-xs font-semibold text-[--ag-muted]">Path</label>
               <select
                 value={selectedPath}
                 onChange={e => setSelectedPath(e.target.value as CareerPathKey)}
@@ -497,9 +497,9 @@ const Interviews = () => {
                   key={d}
                   onClick={() => setDiffFilter(d)}
                   className={cn(
-                    "px-3 py-1.5 text-xs font-semibold uppercase tracking-wider border transition-all",
+                    "px-3 py-1.5 text-xs font-semibold  border transition-all",
                     diffFilter === d
-                      ? "bg-[--ag-accent] text-[#07080F] border-[--ag-accent]"
+                      ? "bg-[--ag-accent] text-surface border-[--ag-accent]"
                       : "bg-[--ag-surface] border-[--ag-border] text-[--ag-muted] hover:border-[--ag-accent]/40",
                   )}
                 >
@@ -510,12 +510,12 @@ const Interviews = () => {
           </div>
 
           {/* Readiness Card */}
-          <div className="rounded-none bg-[--ag-surface] border border-[--ag-border] p-5">
+          <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-3">
                 <Trophy className="h-5 w-5 text-[--ag-accent]" />
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">Interview Readiness</p>
+                  <p className="text-xs font-semibold text-[--ag-muted]">Interview Readiness</p>
                   <p className="text-sm font-semibold text-[--ag-text]">{pathInfo.emoji} {pathInfo.label}</p>
                 </div>
               </div>
@@ -566,7 +566,7 @@ const Interviews = () => {
 
           {/* Questions */}
           <div className="space-y-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">
+            <p className="text-xs font-semibold text-[--ag-muted]">
               {filtered.length} question{filtered.length !== 1 ? "s" : ""}
               {diffFilter !== "All" ? ` · ${diffFilter}` : ""}
             </p>

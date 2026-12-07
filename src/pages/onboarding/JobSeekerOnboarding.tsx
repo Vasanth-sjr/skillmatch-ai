@@ -69,7 +69,7 @@ export default function JobSeekerOnboarding() {
       <div className="hidden lg:flex lg:w-5/12 bg-[--ag-surface] border-r border-[--ag-border] flex-col justify-between p-12">
         <SkillMatchLogo size="md" />
         <div className="space-y-6">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[--ag-accent]">Job Seeker Setup</p>
+          <p className="text-xs font-semibold text-[--ag-accent]">Job Seeker Setup</p>
           <h2 className="text-4xl font-semibold text-[--ag-text] leading-tight">{heading}</h2>
           <p className="text-[--ag-muted] leading-relaxed">{body}</p>
 
@@ -95,7 +95,7 @@ export default function JobSeekerOnboarding() {
           {stage === "status" && (
             <div className="space-y-6">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-widest text-[--ag-accent] mb-1">Step 1 of 2</p>
+                <p className="text-xs font-semibold text-[--ag-accent] mb-1">Step 1 of 2</p>
                 <h1 className="text-3xl font-semibold text-[--ag-text]">What best describes you?</h1>
               </div>
 
@@ -120,7 +120,7 @@ export default function JobSeekerOnboarding() {
                 <Button
                   onClick={() => setStage("path_choice")}
                   disabled={!careerStatus}
-                  className="gap-2 rounded-none bg-[--ag-accent] text-white font-semibold uppercase tracking-widest hover:brightness-110 disabled:opacity-40"
+                  className="gap-2 bg-[--ag-accent] text-white font-semibold hover:brightness-110 disabled:opacity-40"
                 >
                   Continue <ArrowRight className="h-4 w-4" />
                 </Button>
@@ -132,7 +132,7 @@ export default function JobSeekerOnboarding() {
           {stage === "path_choice" && (
             <div className="space-y-6">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-widest text-[--ag-accent] mb-1">Step 2 of 2</p>
+                <p className="text-xs font-semibold text-[--ag-accent] mb-1">Step 2 of 2</p>
                 <h1 className="text-3xl font-semibold text-[--ag-text]">Do you know your career path?</h1>
                 <p className="text-sm text-[--ag-muted] mt-2">Be honest — it's completely okay not to know. That's what we're here for.</p>
               </div>

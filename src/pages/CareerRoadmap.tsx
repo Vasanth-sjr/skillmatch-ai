@@ -144,7 +144,7 @@ function PhaseTracker({ phases, completions, activePhase }: {
               </div>
               <div className="text-center">
                 <p className={cn(
-                  "text-[10px] font-semibold uppercase tracking-wider",
+                  "text-[10px] font-semibold ",
                   done && "text-emerald-400",
                   active && !done && "text-[--ag-accent]",
                   locked && "text-[--ag-muted]"
@@ -220,7 +220,7 @@ function PhaseCard({
           <div>
             <div className="flex items-center gap-2 mb-1">
               <span className={cn(
-                "text-xs font-semibold uppercase tracking-widest font-mono",
+                "text-xs font-semibold  font-mono",
                 isLocked ? "text-[--ag-muted]" : completion >= 70 ? "text-emerald-400" : "text-[--ag-accent]"
               )}>
                 Phase {index + 1}
@@ -345,7 +345,7 @@ function JobLevelCard({ level }: { level: { level: "Entry" | "Mid" | "Senior"; t
   return (
     <div className={cn("bg-[--ag-surface] border p-5 flex-1 min-w-0 space-y-3", s.ring)}>
       <div>
-        <span className="text-[10px] font-semibold uppercase tracking-widest" style={{ color: s.accent }}>{s.label}</span>
+        <span className="text-[10px] font-semibold" style={{ color: s.accent }}>{s.label}</span>
         <p className="font-semibold text-[--ag-text] text-sm mt-1 leading-tight">
           {level.titles[0]}
         </p>
@@ -356,11 +356,11 @@ function JobLevelCard({ level }: { level: { level: "Entry" | "Mid" | "Senior"; t
 
       <div className="flex items-center justify-between gap-2">
         <div>
-          <p className="text-[10px] text-[--ag-muted] font-semibold uppercase tracking-wider">Salary</p>
+          <p className="text-[10px] text-[--ag-muted] font-semibold">Salary</p>
           <p className="font-mono font-semibold text-sm" style={{ color: s.accent }}>{level.salary}</p>
         </div>
         <div className="text-right">
-          <p className="text-[10px] text-[--ag-muted] font-semibold uppercase tracking-wider">Experience</p>
+          <p className="text-[10px] text-[--ag-muted] font-semibold">Experience</p>
           <p className="text-xs text-[--ag-text] font-semibold">{level.experience}</p>
         </div>
       </div>
@@ -571,11 +571,11 @@ export default function CareerRoadmap() {
                     {/* Career Info */}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-2">
-                        <span className="text-xs font-semibold uppercase tracking-widest text-[--ag-muted] font-mono">
+                        <span className="text-xs font-semibold text-[--ag-muted] font-mono">
                           Career Roadmap
                         </span>
                         <span className="text-[--ag-muted]">·</span>
-                        <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: careerPath.demandLevel === "Explosive" ? "#10B981" : "#0E7490" }}>
+                        <span className="text-xs font-semibold" style={{ color: careerPath.demandLevel === "Explosive" ? "#10B981" : "#0E7490" }}>
                           {careerPath.demandLevel} Demand
                         </span>
                       </div>
@@ -628,7 +628,7 @@ export default function CareerRoadmap() {
                 {/* ── PHASE TIMELINE ───────────────────────────────────────── */}
                 <section>
                   <div className="flex items-center gap-3 mb-5">
-                    <h2 className="font-semibold text-lg text-[--ag-text] uppercase tracking-wide">
+                    <h2 className="font-semibold text-lg text-[--ag-text]">
                       Skill Roadmap
                     </h2>
                     <div className="flex-1 h-px bg-[--ag-border]" />
@@ -672,7 +672,7 @@ export default function CareerRoadmap() {
                 {/* ── PROJECT IDEAS ─────────────────────────────────────────── */}
                 <section>
                   <div className="flex items-center gap-3 mb-5">
-                    <h2 className="font-semibold text-lg text-[--ag-text] uppercase tracking-wide">
+                    <h2 className="font-semibold text-lg text-[--ag-text]">
                       Portfolio Projects
                     </h2>
                     <div className="flex-1 h-px bg-[--ag-border]" />
@@ -691,7 +691,7 @@ export default function CareerRoadmap() {
                 {/* ── JOB PROGRESSION ──────────────────────────────────────── */}
                 <section>
                   <div className="flex items-center gap-3 mb-5">
-                    <h2 className="font-semibold text-lg text-[--ag-text] uppercase tracking-wide">
+                    <h2 className="font-semibold text-lg text-[--ag-text]">
                       Job Progression
                     </h2>
                     <div className="flex-1 h-px bg-[--ag-border]" />
@@ -716,7 +716,7 @@ export default function CareerRoadmap() {
                 {/* ── TOP COMPANIES ─────────────────────────────────────────── */}
                 <section>
                   <div className="flex items-center gap-3 mb-5">
-                    <h2 className="font-semibold text-lg text-[--ag-text] uppercase tracking-wide">
+                    <h2 className="font-semibold text-lg text-[--ag-text]">
                       Top Companies Hiring
                     </h2>
                     <div className="flex-1 h-px bg-[--ag-border]" />

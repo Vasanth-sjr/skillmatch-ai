@@ -186,7 +186,7 @@ export default function Careers() {
                   const matches = userSkills.some(us => us.toLowerCase() === s.toLowerCase());
                   return (
                     <span key={s}
-                      className={cn("text-xs px-2 py-0.5 font-semibold uppercase tracking-wider border",
+                      className={cn("text-xs px-2 py-0.5 font-semibold  border",
                         matches ? "border-[--ag-success]/40 bg-[--ag-success]/10 text-[--ag-success]" : "border-[--ag-border] bg-[--ag-bg] text-[--ag-muted]"
                       )}>
                       {s}
@@ -213,7 +213,7 @@ export default function Careers() {
               </div>
             ) : (
               <Button size="sm" onClick={() => openApplyModal(job)}
-                className="rounded-none bg-[--ag-accent] text-white font-semibold uppercase tracking-wider text-xs hover:brightness-110">
+                className="bg-[--ag-accent] text-white font-semibold text-xs hover:brightness-110">
                 Apply
               </Button>
             )}
@@ -234,7 +234,7 @@ export default function Careers() {
             {/* Modal header */}
             <div className="flex items-start justify-between p-5 border-b border-[--ag-border]">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-widest text-[--ag-muted] mb-1">Applying to</p>
+                <p className="text-xs font-semibold text-[--ag-muted] mb-1">Applying to</p>
                 <h2 className="font-semibold text-[--ag-text] text-lg">{applyTarget.job.title}</h2>
                 <p className="text-sm text-[--ag-muted]">{applyTarget.companyName}</p>
               </div>
@@ -260,7 +260,7 @@ export default function Careers() {
 
               {/* Cover note */}
               <div className="space-y-2">
-                <label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">
+                <label className="text-xs font-semibold text-[--ag-muted]">
                   Cover Note <span className="normal-case font-normal text-[--ag-muted]/60">(optional)</span>
                 </label>
                 <textarea
@@ -269,7 +269,7 @@ export default function Careers() {
                   placeholder="Briefly introduce yourself and why you're a great fit for this role…"
                   rows={4}
                   maxLength={500}
-                  className="w-full rounded-none border border-[--ag-border] bg-[--ag-bg] px-3 py-2 text-sm text-[--ag-text] focus:outline-none focus:border-[--ag-accent] resize-none"
+                  className="w-full border border-[--ag-border] bg-[--ag-bg] px-3 py-2 text-sm text-[--ag-text] focus:outline-none focus:border-[--ag-accent] resize-none"
                 />
                 <p className="text-xs text-[--ag-muted] text-right font-mono">{coverNote.length}/500</p>
               </div>
@@ -283,11 +283,11 @@ export default function Careers() {
             {/* Actions */}
             <div className="flex gap-3 p-5 pt-0">
               <Button onClick={submitApply} disabled={applying}
-                className="flex-1 rounded-none bg-[--ag-accent] text-white font-semibold uppercase tracking-widest text-xs hover:brightness-110 disabled:opacity-60 flex items-center justify-center gap-2">
+                className="flex-1 bg-[--ag-accent] text-white font-semibold text-xs hover:brightness-110 disabled:opacity-60 flex items-center justify-center gap-2">
                 {applying ? "Sending…" : <><Send className="h-3.5 w-3.5" /> Send Application</>}
               </Button>
               <Button variant="outline" onClick={() => setApplyTarget(null)}
-                className="rounded-none border-[--ag-border] text-[--ag-muted] hover:text-[--ag-text] text-xs font-semibold uppercase tracking-widest">
+                className="border-[--ag-border] text-[--ag-muted] hover:text-[--ag-text] text-xs font-semibold">
                 Cancel
               </Button>
             </div>
@@ -318,7 +318,7 @@ export default function Careers() {
               placeholder="Search by title, location…"
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="pl-9 rounded-none border-[--ag-border] bg-[--ag-surface] focus:border-[--ag-accent]"
+              className="pl-9 border-[--ag-border] bg-[--ag-surface] focus:border-[--ag-accent]"
             />
           </div>
 
@@ -340,7 +340,7 @@ export default function Careers() {
               {matched.length > 0 && (
                 <div className="space-y-3">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold uppercase tracking-widest text-[--ag-accent]">
+                    <span className="text-xs font-semibold text-[--ag-accent]">
                       Matched for you
                     </span>
                     <div className="h-px flex-1 bg-[--ag-accent]/20" />
@@ -354,7 +354,7 @@ export default function Careers() {
               {others.length > 0 && (
                 <div className="space-y-3">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold uppercase tracking-widest text-[--ag-muted]">
+                    <span className="text-xs font-semibold text-[--ag-muted]">
                       {matched.length > 0 ? "Other opportunities" : "All opportunities"}
                     </span>
                     <div className="h-px flex-1 bg-[--ag-border]" />

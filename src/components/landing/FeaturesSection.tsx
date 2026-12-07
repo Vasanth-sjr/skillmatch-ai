@@ -68,7 +68,7 @@ export function FeaturesSection() {
     <section id="features" className="py-24 bg-[--ag-bg]">
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
-          <span className="inline-flex items-center gap-2 rounded-none bg-[--ag-surface] text-[--ag-muted] px-4 py-2 text-sm font-semibold border border-[--ag-border] mb-4">
+          <span className="inline-flex items-center gap-2 bg-[--ag-surface] text-[--ag-muted] px-4 py-2 text-sm font-semibold border border-[--ag-border] mb-4">
             WHAT SKILLMATCH SURFACES
           </span>
           <h2 className="text-4xl md:text-5xl font-semibold text-[--ag-text] tracking-tight mb-4">
@@ -85,7 +85,7 @@ export function FeaturesSection() {
             <div
               key={feature.title}
               className={cn(
-                "group rounded-none bg-[--ag-surface] border border-[--ag-border] p-6 hover:shadow-[0_4px_20px_-5px_rgba(0,216,255,0.1)] transition-all duration-300",
+                "group  bg-[--ag-surface] border border-[--ag-border] p-6 hover:shadow-[0_4px_20px_-5px_rgba(0,216,255,0.1)] transition-all duration-300",
                 "border-t-4 border-t-[--ag-accent]",
                 feature.isHero && "md:col-span-2 lg:col-span-2"
               )}
@@ -101,7 +101,7 @@ export function FeaturesSection() {
                 {feature.description}
               </p>
               {feature.tech && (
-                <span className="inline-block mt-3 px-2 py-0.5 rounded-none text-[10px] font-semibold uppercase tracking-wider bg-[--ag-bg] border border-[--ag-border] text-[--ag-muted]">
+                <span className="inline-block mt-3 px-2 py-0.5 text-[10px] font-semibold bg-[--ag-bg] border border-[--ag-border] text-[--ag-muted]">
                   {feature.tech}
                 </span>
               )}

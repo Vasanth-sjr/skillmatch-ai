@@ -65,7 +65,7 @@ export function DashboardSidebar() {
         <button
           onClick={() => setCollapsed(!collapsed)}
           className={cn(
-            "p-1.5 rounded-none hover:bg-[--ag-accent-dim] text-[--ag-muted] hover:text-[--ag-accent] transition-colors",
+            "p-1.5  hover:bg-[--ag-accent-dim] text-[--ag-muted] hover:text-[--ag-accent] transition-colors",
             collapsed && "mx-auto mt-2"
           )}
         >
@@ -86,7 +86,7 @@ export function DashboardSidebar() {
               key={item.name}
               to={item.href}
               className={cn(
-                "flex items-center gap-3 px-3 py-2.5 rounded-none text-sm transition-all duration-200 relative",
+                "flex items-center gap-3 px-3 py-2.5  text-sm transition-all duration-200 relative",
                 isActive
                   ? "text-[--ag-accent] border-l-2 border-[--ag-accent] pl-3 bg-[--ag-bg] font-semibold"
                   : "text-[--ag-muted] hover:text-[--ag-text] font-medium border-l-2 border-transparent",
@@ -105,7 +105,7 @@ export function DashboardSidebar() {
       {/* Bottom section */}
       <div className="p-3 border-t border-[--ag-border]">
         {!collapsed && (
-          <div className="rounded-none bg-[--ag-bg] p-4 mb-3 border-t-2 border-[--ag-accent]">
+          <div className="bg-[--ag-bg] p-4 mb-3 border-t-2 border-[--ag-accent]">
             <div className="flex items-center gap-2 mb-2">
               <Sparkles className="h-4 w-4 text-[--ag-accent]" />
               <span className="text-sm font-semibold text-[--ag-text]">AI Assistant</span>
@@ -118,7 +118,7 @@ export function DashboardSidebar() {
         <button
           onClick={signOut}
           className={cn(
-            "flex items-center gap-3 px-3 py-2.5 rounded-none text-sm font-medium w-full",
+            "flex items-center gap-3 px-3 py-2.5  text-sm font-medium w-full",
             "text-[--ag-danger] hover:bg-[--ag-danger]/10 transition-all duration-200",
             collapsed && "justify-center px-2"
           )}

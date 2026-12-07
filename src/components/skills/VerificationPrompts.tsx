@@ -33,8 +33,8 @@ export function VerificationPrompts({
   return (
     <div className="space-y-4">
       {conflicts.length > 0 && (
-        <div className="rounded-none bg-[--ag-surface] border border-[--ag-warning]/40 p-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-warning] mb-1 flex items-center gap-2">
+        <div className="bg-[--ag-surface] border border-[--ag-warning]/40 p-4">
+          <p className="text-xs font-semibold text-[--ag-warning] mb-1 flex items-center gap-2">
             <AlertTriangle className="h-3.5 w-3.5" /> Sources Disagree
           </p>
           <p className="text-[11px] text-[--ag-muted] mb-3">
@@ -50,8 +50,8 @@ export function VerificationPrompts({
       )}
 
       {thin.length > 0 && (
-        <div className="rounded-none bg-[--ag-surface] border border-[--ag-danger]/30 p-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-danger] mb-1 flex items-center gap-2">
+        <div className="bg-[--ag-surface] border border-[--ag-danger]/30 p-4">
+          <p className="text-xs font-semibold text-[--ag-danger] mb-1 flex items-center gap-2">
             <ShieldAlert className="h-3.5 w-3.5" /> Strengthen These Claims
           </p>
           <p className="text-[11px] text-[--ag-muted] mb-3">

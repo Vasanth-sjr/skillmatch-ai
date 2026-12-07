@@ -1,17 +1,28 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+// Student dashboard.
+//
+// Everything on this page is derived from the signed-in student's own
+// rows. Where a figure cannot be derived, the element is omitted rather
+// than filled — the activity chart shows its empty state instead of a
+// plausible-looking twelve weeks, and the target-path card is absent
+// until a career goal exists.
+
+import { useEffect, useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { StudentLayout } from "@/components/dashboard/StudentLayout";
 import { useAuth } from "@/components/AuthProvider";
 import { supabase } from "@/integrations/supabase/client";
 import { CAREER_PATHS, CareerPathKey, SALARY_DISCLAIMER } from "@/data/careerPaths";
+import { Download, ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
-  Briefcase, CheckCircle2, Target, User, ArrowRight,
-  MapPin, Building2, ChevronRight, ClipboardCheck, Printer, Map,
-  Brain, Video, BookOpen, FileEdit, Star,
-} from "lucide-react";
-import { cn } from "@/lib/utils";
-
-// ─── Types ────────────────────────────────────────────────────────────────────
+  PageHeader, Card, StatBlock, ProgressBar, Inset,
+} from "@/components/ds/Primitives";
+import { FeaturedCard } from "@/components/ds/FeaturedCard";
+import { ActivityChart } from "@/components/ds/ActivityChart";
+import { StatusPill } from "@/components/ds/StatusPill";
+import { EvidenceLegend } from "@/components/ds/EvidenceMarker";
+import { EmptyState, SkeletonBlock, LoadingRegion } from "@/components/ds/States";
+import { pluralize } from "@/lib/design/presentation";
 
 interface ApplicationRow {
   id: string;
@@ -27,54 +38,27 @@ interface ApplicationRow {
   } | null;
 }
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function relativeDate(iso: string) {
-  const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
-  if (days === 0) return "Today";
-  if (days === 1) return "Yesterday";
-  if (days < 7) return `${days}d ago`;
-  return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+function shortDate(iso: string) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  return d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 }
 
-const STATUS_STYLES: Record<string, string> = {
-  applied:     "bg-[--ag-accent]/10 text-[--ag-accent] border-[--ag-accent]/30",
-  reviewing:   "bg-yellow-50 text-yellow-700 border-yellow-200",
-  shortlisted: "bg-green-50 text-green-700 border-green-200",
-  rejected:    "bg-red-50 text-red-600 border-red-200",
-  hired:       "bg-purple-50 text-purple-700 border-purple-200",
-};
-
-function calcProfileStrength(profile: any) {
-  const checks = [
-    !!profile?.full_name, !!profile?.headline, !!profile?.bio,
-    !!profile?.career_goal, (profile?.skills?.length ?? 0) >= 3,
-    (profile?.experience?.length ?? 0) >= 1, (profile?.education?.length ?? 0) >= 1,
-    (profile?.projects?.length ?? 0) >= 1, (profile?.certifications?.length ?? 0) >= 1,
-    !!(profile?.linkedin_url || profile?.github_url || profile?.portfolio_url),
+/** Which parts of the profile are filled in. Shown, not just scored. */
+function profileChecks(profile: any) {
+  return [
+    { label: "Name", done: !!profile?.full_name },
+    { label: "Headline", done: !!profile?.headline },
+    { label: "Bio", done: !!profile?.bio },
+    { label: "Career goal", done: !!profile?.career_goal },
+    { label: "Skills", done: (profile?.skills?.length ?? 0) >= 3 },
+    { label: "Experience", done: (profile?.experience?.length ?? 0) >= 1 },
+    { label: "Education", done: (profile?.education?.length ?? 0) >= 1 },
+    { label: "Projects", done: (profile?.projects?.length ?? 0) >= 1 },
+    { label: "Certifications", done: (profile?.certifications?.length ?? 0) >= 1 },
+    { label: "Links", done: !!(profile?.linkedin_url || profile?.github_url || profile?.portfolio_url) },
   ];
-  return Math.round((checks.filter(Boolean).length / checks.length) * 100);
 }
-
-// ─── Stat card ────────────────────────────────────────────────────────────────
-
-function StatCard({ label, value, icon: Icon, accent }: {
-  label: string; value: string | number; icon: React.ElementType; accent?: boolean;
-}) {
-  return (
-    <div className={cn("bg-[--ag-surface] border p-5 space-y-3", accent ? "border-[--ag-accent]/40" : "border-[--ag-border]")}>
-      <div className="flex items-center justify-between">
-        <p className="text-xs font-semibold uppercase tracking-widest text-[--ag-muted]">{label}</p>
-        <Icon className={cn("h-4 w-4", accent ? "text-[--ag-accent]" : "text-[--ag-muted]")} />
-      </div>
-      <p className={cn("text-3xl font-mono font-semibold", accent ? "text-[--ag-accent]" : "text-[--ag-text]")}>
-        {value}
-      </p>
-    </div>
-  );
-}
-
-// ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function Dashboard() {
   const { user, profile } = useAuth();
@@ -114,209 +98,252 @@ export default function Dashboard() {
     load();
   }, [user, profile?.career_goal]);
 
-  const displayName = profile?.full_name || user?.user_metadata?.full_name || user?.email?.split("@")[0] || "there";
   const goalPath = profile?.career_goal ? CAREER_PATHS[profile.career_goal as CareerPathKey] : null;
-  const profileStrength = calcProfileStrength(profile);
+  const checks = profileChecks(profile);
+  const doneCount = checks.filter(c => c.done).length;
+  const profileStrength = Math.round((doneCount / checks.length) * 100);
+  const missing = checks.filter(c => !c.done).map(c => c.label);
 
   const totalApps = applications.length;
-  const shortlisted = applications.filter(a => a.status === "shortlisted" || a.status === "hired").length;
+  const shortlisted = applications.filter(
+    a => a.status === "shortlisted" || a.status === "hired",
+  ).length;
+
+  // The only dated student events this app stores are applications.
+  // The chart says so rather than implying it tracks more.
+  const activity = useMemo(
+    () => applications.map(a => ({ date: a.applied_at })),
+    [applications],
+  );
+
+  /**
+   * Exports what this student actually has.
+   *
+   * The previous version wrote a fixed string — "Courses Enrolled,12",
+   * "Skill Match Accuracy,87%" — regardless of the account. None of
+   * those numbers existed anywhere in the database.
+   */
+  const downloadReport = () => {
+    const rows: string[][] = [
+      ["SkillMatch AI — your data"],
+      ["Generated", new Date().toISOString().slice(0, 10)],
+      [],
+      ["Metric", "Value"],
+      ["Applications sent", String(totalApps)],
+      ["Shortlisted or hired", String(shortlisted)],
+      ["Skills listed", String(profile?.skills?.length ?? 0)],
+      ["Profile completeness", `${profileStrength}%`],
+      ["Career goal", goalPath?.label ?? "not set"],
+      [],
+      ["Application", "Company", "Status", "Applied"],
+      ...applications.map(a => [
+        a.job?.title ?? "Unknown role",
+        a.job?.employer?.company_name ?? a.job?.employer?.full_name ?? "Unknown",
+        a.status,
+        a.applied_at?.slice(0, 10) ?? "",
+      ]),
+    ];
+
+    const csv = rows
+      .map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(","))
+      .join("\n");
+
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `skillmatch-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <StudentLayout>
-        <div className="max-w-5xl mx-auto space-y-6 pb-12">
+      <PageHeader
+        title="Career Overview"
+        subtitle="Your applications, skills and next steps, all in one place."
+        actions={
+          <Button variant="outline" size="sm" onClick={downloadReport}>
+            <Download aria-hidden="true" />
+            <span className="hidden sm:inline">Download report</span>
+          </Button>
+        }
+      />
 
-          {/* Welcome */}
-          <div className="bg-[--ag-surface] border border-[--ag-border] p-6 relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-48 h-48 bg-[--ag-accent]/5 rounded-full -translate-y-24 translate-x-24" />
-            <div className="relative">
-              <p className="text-xs font-semibold uppercase tracking-widest text-[--ag-muted] mb-1">Welcome back</p>
-              <h1 className="text-3xl font-semibold text-[--ag-text] tracking-tight mb-3">
-                {displayName}
-              </h1>
-              {goalPath ? (
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-[--ag-accent-dim] border border-[--ag-accent]/30">
-                  <span>{goalPath.emoji}</span>
-                  <span className="text-xs font-semibold text-[--ag-accent] uppercase tracking-wider">{goalPath.label}</span>
-                  <span className="text-xs text-[--ag-muted]">·</span>
-                  <span className="text-xs text-[--ag-muted]">{goalPath.salaryRange}</span>
-                </div>
-              ) : (
-                <button onClick={() => navigate("/onboarding/jobseeker")}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 border border-dashed border-[--ag-accent] text-[--ag-accent] text-xs font-semibold hover:bg-[--ag-accent-dim] transition-colors">
-                  Set your career goal →
-                </button>
-              )}
+      <div className="space-y-md">
+        {/* ── The one gradient surface on this page ─────────────────── */}
+        <FeaturedCard
+          chip="AI Toolkit · Live data"
+          headline={goalPath ? "Your next best step" : "Set your career goal"}
+          supporting={
+            goalPath
+              ? missing.length > 0
+                ? `Add ${missing.slice(0, 2).join(" and ").toLowerCase()} to strengthen your profile.`
+                : undefined
+              : "Matching needs a target role before it can rank anything for you."
+          }
+          action={
+            <Button asChild>
+              <Link to={goalPath ? "/roadmap" : "/onboarding/jobseeker"}>
+                {goalPath ? "Open roadmap" : "Choose a goal"}
+              </Link>
+            </Button>
+          }
+        />
+
+        {/* ── Stat strip ────────────────────────────────────────────── */}
+        <Card>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-lg">
+            <StatBlock
+              label="Applications sent"
+              value={loading ? <SkeletonBlock className="h-8 w-12" /> : totalApps}
+            />
+            <StatBlock
+              label="Shortlisted"
+              value={loading ? <SkeletonBlock className="h-8 w-12" /> : shortlisted}
+            />
+            <StatBlock
+              label="Jobs matching you"
+              value={loading ? <SkeletonBlock className="h-8 w-12" /> : matchedJobsCount}
+              delta={goalPath ? `in ${goalPath.label}` : "set a goal to see matches"}
+            />
+            <StatBlock
+              label="Profile strength"
+              value={`${profileStrength}%`}
+              delta={missing.length ? `${pluralize(missing.length, "section")} left` : "complete"}
+            >
+              <ProgressBar value={profileStrength} label={`Profile ${profileStrength}% complete`} />
+            </StatBlock>
+          </div>
+        </Card>
+
+        {/* ── Activity ──────────────────────────────────────────────── */}
+        {loading ? (
+          <LoadingRegion label="Loading your activity">
+            <Card><SkeletonBlock className="h-56 w-full" /></Card>
+          </LoadingRegion>
+        ) : (
+          <ActivityChart
+            title="Application activity"
+            subtitle={`${pluralize(totalApps, "application")} in the last 12 weeks`}
+            events={activity}
+            emptyMessage="Activity appears here once you start applying to roles."
+          />
+        )}
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-md">
+          {/* ── Recent applications ─────────────────────────────────── */}
+          <Card className="lg:col-span-2">
+            <div className="flex items-center justify-between gap-md mb-md">
+              <h2 className="text-title-lg text-ink">Recent applications</h2>
+              <Link
+                to="/applications"
+                className="text-label-md text-ink underline underline-offset-4 shrink-0"
+              >
+                View all
+              </Link>
             </div>
-          </div>
 
-          {/* Stats */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <StatCard label="Applications Sent" value={loading ? "—" : totalApps} icon={Briefcase} accent />
-            <StatCard label="Shortlisted" value={loading ? "—" : shortlisted} icon={CheckCircle2} />
-            <StatCard label="Jobs Matching You" value={loading ? "—" : matchedJobsCount} icon={Target} />
-            <StatCard label="Profile Strength" value={`${profileStrength}%`} icon={User} />
-          </div>
-
-          {/* Profile completion nudge */}
-          {profileStrength < 80 && (
-            <div className="bg-[--ag-surface] border border-[--ag-accent]/30 p-4 flex items-center justify-between gap-4">
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-[--ag-text] mb-1.5">Complete your profile to get more matches</p>
-                <div className="h-1.5 bg-[--ag-border]">
-                  <div className="h-full bg-[--ag-accent] transition-all" style={{ width: `${profileStrength}%` }} />
+            {loading ? (
+              <LoadingRegion label="Loading applications">
+                <div className="space-y-sm">
+                  {[0, 1, 2].map(i => <SkeletonBlock key={i} className="h-12 w-full" />)}
                 </div>
-                <p className="text-xs text-[--ag-muted] mt-1">{profileStrength}% complete</p>
+              </LoadingRegion>
+            ) : applications.length === 0 ? (
+              <EmptyState
+                title="No applications yet"
+                description="Roles you apply to will be tracked here with their status."
+                action={<Button asChild><Link to="/careers">Browse careers</Link></Button>}
+              />
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[520px]">
+                  <thead>
+                    <tr className="bg-surface-subtle">
+                      <th scope="col" className="text-left text-label-md text-muted-foreground px-3 py-2 rounded-l-full">Role</th>
+                      <th scope="col" className="text-left text-label-md text-muted-foreground px-3 py-2">Status</th>
+                      <th scope="col" className="text-left text-label-md text-muted-foreground px-3 py-2 rounded-r-full">Applied</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {applications.slice(0, 5).map(app => {
+                      const company = app.job?.employer?.company_name
+                        ?? app.job?.employer?.full_name
+                        ?? "Unknown company";
+                      return (
+                        <tr key={app.id} className="border-b border-hairline last:border-0">
+                          <td className="px-3 py-3 min-w-0">
+                            <p className="text-title-md text-ink truncate" title={app.job?.title}>
+                              {app.job?.title ?? "Unknown role"}
+                            </p>
+                            <p className="font-mono text-mono-score text-muted-foreground truncate" title={company}>
+                              {company}
+                            </p>
+                          </td>
+                          <td className="px-3 py-3"><StatusPill status={app.status} /></td>
+                          <td className="px-3 py-3 font-mono text-mono-score text-muted-foreground whitespace-nowrap">
+                            {shortDate(app.applied_at)}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
-              <button onClick={() => navigate("/profile")}
-                className="flex items-center gap-1.5 text-xs font-semibold text-white bg-[--ag-accent] px-4 py-2 hover:brightness-110 transition-all shrink-0">
-                Update Profile <ArrowRight className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          )}
+            )}
+          </Card>
 
-          {/* AI Tools grid */}
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-[--ag-muted] mb-3">Your AI Toolkit</p>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              {[
-                { label: "AI Analysis",        sub: "Profile insights & gaps",      path: "/ai-analysis",   icon: Brain,         color: "text-purple-400",        bg: "bg-purple-400/10  border-purple-400/20"  },
-                { label: "ATS Checker",        sub: "Resume & JD keyword match",    path: "/ats-check",     icon: ClipboardCheck, color: "text-[--ag-accent]",    bg: "bg-[--ag-accent-dim] border-[--ag-accent]/20" },
-                { label: "Skill Reviews",      sub: "Self-rate your 20 skills",     path: "/skill-reviews", icon: Star,           color: "text-yellow-400",        bg: "bg-yellow-400/10  border-yellow-400/20"  },
-                { label: "Mock Interviews",    sub: "Practice & rate answers",      path: "/interviews",    icon: Video,          color: "text-green-400",         bg: "bg-green-400/10   border-green-400/20"   },
-                { label: "Career Roadmap",     sub: "Personalized 6-month plan",    path: "/roadmap",       icon: Map,            color: "text-[--ag-accent]",    bg: "bg-[--ag-accent-dim] border-[--ag-accent]/20" },
-                { label: "Learning Resources", sub: "Courses, videos & tools",      path: "/events",        icon: BookOpen,       color: "text-sky-400",           bg: "bg-sky-400/10     border-sky-400/20"    },
-                { label: "Resume Builder",     sub: "Build a custom resume",        path: "/resume-builder",icon: FileEdit,       color: "text-orange-400",        bg: "bg-orange-400/10  border-orange-400/20"  },
-                { label: "My Resume",          sub: "Profile resume · A4 print",    path: "/resume",        icon: Printer,        color: "text-[--ag-muted]",     bg: "bg-[--ag-surface] border-[--ag-border]"  },
-              ].map(({ label, sub, path, icon: Icon, color, bg }) => (
-                <button
-                  key={path}
-                  onClick={() => navigate(path)}
-                  className={cn(
-                    "flex flex-col items-start gap-2 p-4 border text-left hover:scale-[1.02] transition-all duration-200 group",
-                    bg,
-                  )}
-                >
-                  <Icon className={cn("h-5 w-5", color)} />
-                  <div>
-                    <p className="text-sm font-semibold text-[--ag-text] group-hover:text-[--ag-accent] transition-colors">{label}</p>
-                    <p className="text-xs text-[--ag-muted] leading-snug mt-0.5">{sub}</p>
+          {/* ── Target path and next steps ──────────────────────────── */}
+          <div className="space-y-md min-w-0">
+            {goalPath && (
+              <Card>
+                <h2 className="text-title-lg text-ink">Target path</h2>
+                <p className="mt-sm text-body-md text-ink">{goalPath.label}</p>
+                <p className="mt-1 text-body-sm text-muted-foreground">{goalPath.tagline}</p>
+
+                <Inset className="mt-md space-y-1.5">
+                  <div className="flex items-center justify-between gap-md">
+                    <span className="text-label-md text-muted-foreground">Salary range</span>
+                    <span className="font-mono text-mono-score text-ink">{goalPath.salaryRange}</span>
                   </div>
-                </button>
-              ))}
-            </div>
-          </div>
+                  <div className="flex items-center justify-between gap-md">
+                    <span className="text-label-md text-muted-foreground">Demand</span>
+                    <span className="text-label-md text-ink">{goalPath.demandLevel}</span>
+                  </div>
+                </Inset>
 
-          <div className="grid lg:grid-cols-3 gap-6">
-            {/* Recent applications */}
-            <div className="lg:col-span-2 bg-[--ag-surface] border border-[--ag-border] p-5">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="font-semibold text-[--ag-text] text-sm uppercase tracking-wide">
-                  Recent Applications
-                </h2>
-                {applications.length > 0 && (
-                  <button onClick={() => navigate("/applications")}
-                    className="text-xs text-[--ag-accent] hover:underline flex items-center gap-1">
-                    View all <ChevronRight className="h-3.5 w-3.5" />
-                  </button>
-                )}
-              </div>
+                <p className="mt-sm text-body-sm text-muted-foreground">{SALARY_DISCLAIMER}</p>
+              </Card>
+            )}
 
-              {loading ? (
-                <div className="space-y-3">
-                  {[1, 2, 3].map(i => <div key={i} className="h-16 bg-[--ag-bg] border border-[--ag-border] animate-pulse" />)}
-                </div>
-              ) : applications.length === 0 ? (
-                <div className="text-center py-12 border border-dashed border-[--ag-border]">
-                  <Briefcase className="h-8 w-8 text-[--ag-border] mx-auto mb-3" />
-                  <p className="text-sm font-semibold text-[--ag-muted]">No applications yet</p>
-                  <button onClick={() => navigate("/careers")}
-                    className="mt-3 text-xs text-[--ag-accent] hover:underline">
-                    Browse open jobs →
-                  </button>
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  {applications.slice(0, 6).map(app => {
-                    const company = app.job?.employer?.company_name || app.job?.employer?.full_name || "Company";
-                    return (
-                      <div key={app.id} className="flex items-center justify-between gap-3 p-3 bg-[--ag-bg] border border-[--ag-border] hover:border-[--ag-accent]/30 transition-colors">
-                        <div className="flex-1 min-w-0">
-                          <p className="font-semibold text-[--ag-text] text-sm truncate">{app.job?.title ?? "Unknown"}</p>
-                          <p className="text-xs text-[--ag-muted] flex items-center gap-2 mt-0.5">
-                            <Building2 className="h-3 w-3" /> {company}
-                            {app.job?.location && <><MapPin className="h-3 w-3" />{app.job.location}</>}
-                          </p>
-                        </div>
-                        <div className="flex items-center gap-3 shrink-0">
-                          <span className={cn("text-xs font-semibold px-2 py-0.5 border capitalize", STATUS_STYLES[app.status] ?? STATUS_STYLES.applied)}>
-                            {app.status}
-                          </span>
-                          <span className="text-xs text-[--ag-muted] font-mono">{relativeDate(app.applied_at)}</span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            {/* Quick actions */}
-            <div className="space-y-4">
-              <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
-                <h2 className="font-semibold text-[--ag-text] text-sm uppercase tracking-wide mb-4">Quick Actions</h2>
-                <div className="space-y-2">
-                  {[
-                    { label: "Career Roadmap",   sub: "Your personalized 6-month plan",      path: "/roadmap",       icon: Map,          primary: true  },
-                    { label: "Browse Jobs",       sub: `${matchedJobsCount} matched to you`,  path: "/careers",       icon: Briefcase,    primary: false },
-                    { label: "My Applications",   sub: `${totalApps} sent so far`,            path: "/applications",  icon: CheckCircle2, primary: false },
-                    { label: "Skill Reviews",     sub: "Self-assess your skills",             path: "/skill-reviews", icon: Star,         primary: false },
-                    { label: "AI Analysis",       sub: "Profile insights & gaps",             path: "/ai-analysis",   icon: Brain,        primary: false },
-                    { label: "Edit Profile",      sub: `${profileStrength}% complete`,        path: "/profile",       icon: User,         primary: false },
-                  ].map(({ label, sub, path, icon: Icon, primary }) => (
-                    <button key={path} onClick={() => navigate(path)}
-                      className={cn(
-                        "w-full flex items-center justify-between gap-3 p-3 border transition-all text-left",
-                        primary
-                          ? "bg-[--ag-accent] border-[--ag-accent] text-white hover:brightness-110"
-                          : "bg-[--ag-bg] border-[--ag-border] hover:border-[--ag-accent]/40"
-                      )}>
-                      <div className="flex items-center gap-3">
-                        <Icon className={cn("h-4 w-4 shrink-0", primary ? "text-white" : "text-[--ag-accent]")} />
-                        <div>
-                          <p className={cn("text-sm font-semibold", primary ? "text-white" : "text-[--ag-text]")}>{label}</p>
-                          <p className={cn("text-xs", primary ? "text-white/70" : "text-[--ag-muted]")}>{sub}</p>
-                        </div>
-                      </div>
-                      <ChevronRight className={cn("h-4 w-4 shrink-0", primary ? "text-white/70" : "text-[--ag-muted]")} />
-                    </button>
+            {missing.length > 0 && (
+              <Card>
+                <h2 className="text-title-lg text-ink">Finish your profile</h2>
+                <p className="mt-sm text-body-md text-muted-foreground">
+                  {pluralize(missing.length, "section")} still empty.
+                </p>
+                <ul className="mt-md flex flex-wrap gap-1.5">
+                  {missing.map(label => (
+                    <li
+                      key={label}
+                      className="px-2.5 py-1 rounded-full bg-surface-subtle text-label-md text-ink"
+                    >
+                      {label}
+                    </li>
                   ))}
-                </div>
-              </div>
-
-              {/* Career goal card */}
-              {goalPath && (
-                <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
-                  <p className="text-xs font-semibold uppercase tracking-widest text-[--ag-muted] mb-3">Your Target Path</p>
-                  <p className="text-2xl mb-2">{goalPath.emoji}</p>
-                  <p className="font-semibold text-[--ag-text]">{goalPath.label}</p>
-                  <p className="text-xs text-[--ag-muted] mt-1 leading-relaxed">{goalPath.tagline}</p>
-                  <div className="mt-3 pt-3 border-t border-[--ag-border] flex items-center justify-between">
-                    <span className="text-xs font-semibold text-[--ag-muted]">Salary range</span>
-                    <span className="text-xs font-mono font-semibold text-[--ag-accent]">{goalPath.salaryRange}</span>
-                  </div>
-                  <div className="flex items-center justify-between mt-1">
-                    <span className="text-xs font-semibold text-[--ag-muted]">Demand</span>
-                    <span className={cn("text-xs font-semibold",
-                      goalPath.demandLevel === "Explosive" ? "text-[--ag-success]" : "text-[--ag-accent]")}>
-                      {goalPath.demandLevel}
-                    </span>
-                  </div>
-                  <p className="text-[10px] text-[--ag-muted] mt-2 leading-snug">{SALARY_DISCLAIMER}</p>
-                </div>
-              )}
-            </div>
+                </ul>
+                <Button variant="outline" size="sm" className="mt-md w-full" onClick={() => navigate("/profile")}>
+                  Update profile <ArrowRight aria-hidden="true" />
+                </Button>
+              </Card>
+            )}
           </div>
         </div>
-  </StudentLayout>
+
+        <footer className="pt-md border-t border-hairline">
+          <EvidenceLegend />
+        </footer>
+      </div>
+    </StudentLayout>
   );
 }

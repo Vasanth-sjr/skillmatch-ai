@@ -77,7 +77,7 @@ export function LinkedInImportPanel({
         className="w-full flex items-center gap-2 p-4 text-left"
       >
         <Linkedin className="h-4 w-4 text-[#0A66C2]" />
-        <span className="font-semibold text-[--ag-text] text-sm uppercase tracking-wide flex-1">
+        <span className="font-semibold text-[--ag-text] text-sm flex-1">
           Import from LinkedIn
         </span>
         <ChevronDown className={cn("h-4 w-4 text-[--ag-muted] transition-transform", open && "rotate-180")} />
@@ -177,13 +177,13 @@ export function LinkedInImportPanel({
                   size="sm"
                   onClick={() => onApply(plan)}
                   disabled={applying || countSelected(plan) === 0}
-                  className="rounded-none bg-[--ag-accent] text-white font-semibold uppercase tracking-widest text-xs"
+                  className="bg-[--ag-accent] text-white font-semibold text-xs"
                 >
                   {applying
                     ? <><Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" /> Importing…</>
                     : <><Check className="h-3.5 w-3.5 mr-1" /> Import {countSelected(plan)} items</>}
                 </Button>
-                <Button size="sm" variant="ghost" onClick={reset} className="rounded-none text-[--ag-muted]">
+                <Button size="sm" variant="ghost" onClick={reset} className="text-[--ag-muted]">
                   Start over
                 </Button>
               </div>

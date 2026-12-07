@@ -147,7 +147,7 @@ export function CareerQuiz({ onComplete, onBack }: Props) {
                     </div>
                     <Button
                       onClick={() => onComplete(r.key)}
-                      className={`w-full rounded-none font-semibold uppercase tracking-widest text-xs h-10 ${
+                      className={`w-full  font-semibold  text-xs h-10 ${
                         i === 0
                           ? "bg-[--ag-accent] text-white hover:brightness-110"
                           : "bg-transparent border border-[--ag-border] text-[--ag-text] hover:border-[--ag-accent] hover:text-[--ag-accent]"
@@ -188,7 +188,7 @@ export function CareerQuiz({ onComplete, onBack }: Props) {
       </div>
 
       <div>
-        <p className="text-xs font-semibold uppercase tracking-widest text-[--ag-accent] mb-1">
+        <p className="text-xs font-semibold text-[--ag-accent] mb-1">
           Question {step + 1} of {QUIZ_QUESTIONS.length}
         </p>
         <h2 className="text-2xl font-semibold text-[--ag-text]">{currentQ.question}</h2>
@@ -224,7 +224,7 @@ export function CareerQuiz({ onComplete, onBack }: Props) {
         <Button
           onClick={handleNext}
           disabled={selectedOption === null}
-          className="gap-2 rounded-none bg-[--ag-accent] text-white font-semibold uppercase tracking-widest hover:brightness-110 disabled:opacity-40"
+          className="gap-2 bg-[--ag-accent] text-white font-semibold hover:brightness-110 disabled:opacity-40"
         >
           {isLastQuestion ? "See my matches" : "Next"}
           <ArrowRight className="h-4 w-4" />

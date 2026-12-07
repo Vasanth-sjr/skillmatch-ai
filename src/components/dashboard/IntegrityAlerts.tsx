@@ -57,7 +57,7 @@ export function IntegrityAlerts() {
   return (
     <div className="rounded-xl bg-card p-5 card-shadow border border-border">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        <h3 className="text-xs font-semibold text-muted-foreground">
           Learning Integrity Alerts
         </h3>
         <span className="text-xs px-2.5 py-1 rounded-full bg-destructive/10 text-destructive font-semibold">

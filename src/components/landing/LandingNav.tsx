@@ -42,7 +42,7 @@ export function LandingNav() {
               <Button variant="ghost" className="font-semibold">Login</Button>
             </Link>
             <Link to="/register">
-              <Button variant="hero" size="sm" className="font-semibold rounded-none bg-[--ag-accent] text-[#07080F] hover:brightness-110 tracking-widest uppercase">Analyze my profile</Button>
+              <Button variant="hero" size="sm" className="font-semibold bg-[--ag-accent] text-surface hover:brightness-110 tracking-widest uppercase">Analyze my profile</Button>
             </Link>
           </div>
 
@@ -73,7 +73,7 @@ export function LandingNav() {
                 <Button variant="ghost" className="w-full font-semibold">Login</Button>
               </Link>
               <Link to="/register">
-                <Button variant="hero" className="w-full font-semibold rounded-none bg-[--ag-accent] text-[#07080F] hover:brightness-110 tracking-widest uppercase">Analyze my profile</Button>
+                <Button variant="hero" className="w-full font-semibold bg-[--ag-accent] text-surface hover:brightness-110 tracking-widest uppercase">Analyze my profile</Button>
               </Link>
             </div>
           </div>

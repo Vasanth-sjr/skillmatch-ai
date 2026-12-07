@@ -51,7 +51,7 @@ function StatCard({ label, value, icon: Icon, accent }: {
   return (
     <div className={cn("bg-[--ag-surface] border p-5 space-y-3", accent ? "border-[--ag-accent]/40" : "border-[--ag-border]")}>
       <div className="flex items-center justify-between">
-        <p className="text-xs font-semibold uppercase tracking-widest text-[--ag-muted]">{label}</p>
+        <p className="text-xs font-semibold text-[--ag-muted]">{label}</p>
         <Icon className={cn("h-4 w-4", accent ? "text-[--ag-accent]" : "text-[--ag-muted]")} />
       </div>
       <p className={cn("text-3xl font-mono font-semibold", accent ? "text-[--ag-accent]" : "text-[--ag-text]")}>
@@ -223,7 +223,7 @@ export default function Reports() {
         {/* Pipeline bar chart */}
         {!loading && (
           <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
-            <h2 className="font-semibold text-[--ag-text] text-sm uppercase tracking-wide mb-4 flex items-center gap-2">
+            <h2 className="font-semibold text-[--ag-text] text-sm mb-4 flex items-center gap-2">
               <TrendingUp className="h-4 w-4 text-[--ag-accent]" /> Hiring Pipeline
             </h2>
             <div className="flex items-end gap-4 h-28">
@@ -236,7 +236,7 @@ export default function Reports() {
                       style={{ height: `${(count / maxPipeline) * 100}%` }}
                     />
                   </div>
-                  <span className="text-[10px] text-[--ag-muted] font-semibold uppercase tracking-wider capitalize">{stage}</span>
+                  <span className="text-[10px] text-[--ag-muted] font-semibold capitalize">{stage}</span>
                 </div>
               ))}
             </div>
@@ -246,7 +246,7 @@ export default function Reports() {
         {/* Candidate Ranking Leaderboard */}
         <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-            <h2 className="font-semibold text-[--ag-text] text-sm uppercase tracking-wide flex items-center gap-2">
+            <h2 className="font-semibold text-[--ag-text] text-sm flex items-center gap-2">
               <Trophy className="h-4 w-4 text-amber-400" /> Candidate Fit Score Ranking
             </h2>
 
@@ -257,7 +257,7 @@ export default function Reports() {
                 <select
                   value={statusFilter}
                   onChange={e => setStatusFilter(e.target.value as typeof statusFilter)}
-                  className="h-8 rounded-none border border-[--ag-border] bg-[--ag-bg] px-3 pr-7 text-xs text-[--ag-text] focus:outline-none focus:border-[--ag-accent] appearance-none"
+                  className="h-8 border border-[--ag-border] bg-[--ag-bg] px-3 pr-7 text-xs text-[--ag-text] focus:outline-none focus:border-[--ag-accent] appearance-none"
                 >
                   <option value="all">All Statuses</option>
                   <option value="applied">Applied</option>
@@ -272,7 +272,7 @@ export default function Reports() {
                 <select
                   value={selectedJob}
                   onChange={e => setSelectedJob(e.target.value)}
-                  className="h-8 rounded-none border border-[--ag-border] bg-[--ag-bg] px-3 pr-7 text-xs text-[--ag-text] focus:outline-none focus:border-[--ag-accent] appearance-none min-w-[180px]"
+                  className="h-8 border border-[--ag-border] bg-[--ag-bg] px-3 pr-7 text-xs text-[--ag-text] focus:outline-none focus:border-[--ag-accent] appearance-none min-w-[180px]"
                 >
                   <option value="all">All Jobs</option>
                   {jobs.map(j => <option key={j.id} value={j.id}>{j.title}</option>)}
@@ -305,7 +305,7 @@ export default function Reports() {
           ) : (
             <>
               {/* Table header */}
-              <div className="hidden sm:grid grid-cols-[32px_1fr_120px_160px_80px_32px] gap-3 px-3 py-2 text-[10px] font-semibold uppercase tracking-widest text-[--ag-muted] border-b border-[--ag-border] mb-1">
+              <div className="hidden sm:grid grid-cols-[32px_1fr_120px_160px_80px_32px] gap-3 px-3 py-2 text-[10px] font-semibold text-[--ag-muted] border-b border-[--ag-border] mb-1">
                 <span>#</span>
                 <span>Candidate</span>
                 <span>Applied For</span>

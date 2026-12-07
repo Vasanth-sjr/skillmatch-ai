@@ -82,7 +82,7 @@ export default function Applications() {
 
           {/* Header */}
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-[--ag-muted] mb-1">Job Seeker</p>
+            <p className="text-xs font-semibold text-[--ag-muted] mb-1">Job Seeker</p>
             <h1 className="text-3xl font-semibold text-[--ag-text] tracking-tight">My Applications</h1>
           </div>
 
@@ -94,7 +94,7 @@ export default function Applications() {
                 key={s}
                 onClick={() => setFilter(s)}
                 className={cn(
-                  "px-3 py-1.5 text-xs font-semibold uppercase tracking-wide border transition-all",
+                  "px-3 py-1.5 text-xs font-semibold  border transition-all",
                   filter === s
                     ? "bg-[--ag-accent] text-white border-[--ag-accent]"
                     : "bg-[--ag-surface] text-[--ag-muted] border-[--ag-border] hover:border-[--ag-accent]/40 hover:text-[--ag-text]"
