@@ -95,6 +95,13 @@ export interface CandidateAnswer {
   careerPath: string;
   answerText: string;
   answeredAt: string;
+  /** How the answer was composed. Null for answers written before this
+   *  was recorded — absence is not a signal either way. */
+  composition: {
+    pasteCount: number;
+    composeSeconds: number;
+    revisionCount: number;
+  } | null;
 }
 
 /**
@@ -109,7 +116,7 @@ export interface CandidateAnswer {
 export async function loadCandidateAnswers(candidateId: string): Promise<CandidateAnswer[]> {
   const { data, error } = await (supabase as any)
     .from("interview_answers")
-    .select("question_id, career_path, answer_text, answered_at")
+    .select("question_id, career_path, answer_text, answered_at, paste_count, compose_seconds, revision_count")
     .eq("user_id", candidateId)
     .order("answered_at", { ascending: false });
 
@@ -125,6 +132,13 @@ export async function loadCandidateAnswers(candidateId: string): Promise<Candida
     careerPath: row.career_path,
     answerText: row.answer_text,
     answeredAt: row.answered_at,
+    composition: row.compose_seconds === null || row.compose_seconds === undefined
+      ? null
+      : {
+          pasteCount: row.paste_count ?? 0,
+          composeSeconds: row.compose_seconds,
+          revisionCount: row.revision_count ?? 0,
+        },
   }));
 }
 

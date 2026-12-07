@@ -6,8 +6,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import {
-  FileText, Star, Plus, Loader2, Trash2, Check, ExternalLink, Users,
+  FileText, Star, Plus, Loader2, Trash2, Check, ExternalLink, Users, Minus, Clock, MessageSquareText,
 } from "lucide-react";
+import { loadCandidateAnswers, CandidateAnswer } from "@/lib/amsce/candidateEvidence";
+import { buildAnswerBrief, describeComposition } from "@/lib/interviews/answerSignals";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -41,9 +43,13 @@ const RECOMMENDATION_META: Record<Recommendation, { label: string; classes: stri
   no_hire:     { label: "No hire",     classes: "bg-[--ag-danger]/10  border-[--ag-danger]/40  text-[--ag-danger]" },
 };
 
+// "Communication" was relabelled: the platform can observe a candidate's
+// WRITTEN reasoning (their interview answers, shown in the form) but has
+// no window onto how they speak. Asking a reviewer to rate communication
+// cold invited a guess; naming what is actually observable does not.
 const CRITERIA = [
   { key: "technical_skills", label: "Technical skills" },
-  { key: "communication",    label: "Communication" },
+  { key: "communication",    label: "Written communication" },
   { key: "experience_fit",   label: "Experience fit" },
 ] as const;
 
@@ -94,9 +100,11 @@ const blankDraft = (): Draft => ({
   recommendation: "maybe", comments: "",
 });
 
-function ReviewForm({ draft, applicants, saving, onChange, onSave, onCancel }: {
+function ReviewForm({ draft, applicants, answers, answersLoading, saving, onChange, onSave, onCancel }: {
   draft: Draft;
   applicants: Applicant[];
+  answers: CandidateAnswer[];
+  answersLoading: boolean;
   saving: boolean;
   onChange: (d: Draft) => void;
   onSave: () => void;
@@ -129,13 +137,75 @@ function ReviewForm({ draft, applicants, saving, onChange, onSave, onCancel }: {
         <Stars value={draft.overall_rating} onChange={v => upd("overall_rating", v)} size="md" />
       </div>
 
-      <div className="grid sm:grid-cols-3 gap-3">
-        {CRITERIA.map(c => (
-          <div key={c.key} className="space-y-1">
-            <label className="text-xs text-[--ag-muted]">{c.label}</label>
-            <Stars value={draft[c.key]} onChange={v => upd(c.key, v)} />
-          </div>
-        ))}
+      {/* The candidate's own words, so "written communication" is rated
+          from something real rather than an impression. */}
+      {draft.candidate_id && (
+        <div className="border border-[--ag-border] bg-[--ag-surface] p-3">
+          <p className="text-[10px] font-extrabold uppercase tracking-wider text-[--ag-muted] mb-2 flex items-center gap-1.5">
+            <MessageSquareText className="h-3 w-3" /> Their interview answers
+          </p>
+
+          {answersLoading ? (
+            <p className="text-[11px] text-[--ag-muted] flex items-center gap-1.5">
+              <Loader2 className="h-3 w-3 animate-spin" /> Loading…
+            </p>
+          ) : answers.length === 0 ? (
+            <p className="text-[11px] text-[--ag-muted]">
+              No shared answers. This candidate hasn't completed mock interviews, or
+              hasn't chosen to share them — rate written communication only if you've
+              seen their writing elsewhere.
+            </p>
+          ) : (
+            <div className="space-y-3 max-h-64 overflow-y-auto">
+              {answers.slice(0, 3).map(a => {
+                const brief = buildAnswerBrief(a.answerText);
+                const composition = describeComposition(a.composition);
+                return (
+                  <div key={a.questionId} className="border-l-2 border-[--ag-accent]/30 pl-2.5">
+                    <p className="text-[11px] text-[--ag-muted] leading-relaxed whitespace-pre-wrap">
+                      {a.answerText}
+                    </p>
+                    <ul className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1.5">
+                      {brief.observations.filter(o => o.present).map(o => (
+                        <li key={o.label} className="flex items-center gap-1 text-[10px] text-[--ag-success]">
+                          <Check className="h-2.5 w-2.5" /> {o.label}
+                        </li>
+                      ))}
+                      {brief.observations.every(o => !o.present) && (
+                        <li className="flex items-center gap-1 text-[10px] text-[--ag-muted]">
+                          <Minus className="h-2.5 w-2.5" /> No reasoning markers detected
+                        </li>
+                      )}
+                    </ul>
+                    {composition && (
+                      <p className="text-[10px] text-[--ag-muted] mt-1 flex items-center gap-1">
+                        <Clock className="h-2.5 w-2.5" /> {composition.label}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className="space-y-1">
+        <p className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">
+          Detail <span className="font-normal normal-case tracking-normal">— optional</span>
+        </p>
+        <p className="text-[11px] text-[--ag-muted]">
+          Rate only what you've actually observed. Leave a criterion blank rather than
+          guessing; blanks are excluded, not counted as zero.
+        </p>
+        <div className="grid sm:grid-cols-3 gap-3 pt-1">
+          {CRITERIA.map(c => (
+            <div key={c.key} className="space-y-1">
+              <label className="text-xs text-[--ag-muted]">{c.label}</label>
+              <Stars value={draft[c.key]} onChange={v => upd(c.key, v)} />
+            </div>
+          ))}
+        </div>
       </div>
 
       <div className="space-y-1">
@@ -206,6 +276,8 @@ export default function Reviews() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [draft, setDraft] = useState<Draft | null>(null);
+  const [answers, setAnswers] = useState<CandidateAnswer[]>([]);
+  const [answersLoading, setAnswersLoading] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -249,6 +321,24 @@ export default function Reviews() {
     };
     load();
   }, [user]);
+
+  // Pull the selected candidate's shared answers so the reviewer has
+  // their actual writing in front of them. Returns empty both when the
+  // candidate hasn't consented and when they've written nothing — the
+  // RLS policy yields no rows either way, and the form says so plainly
+  // rather than implying the candidate withheld something.
+  useEffect(() => {
+    const candidateId = draft?.candidate_id;
+    if (!candidateId) { setAnswers([]); return; }
+
+    let cancelled = false;
+    setAnswersLoading(true);
+    loadCandidateAnswers(candidateId)
+      .then(a => { if (!cancelled) setAnswers(a); })
+      .finally(() => { if (!cancelled) setAnswersLoading(false); });
+
+    return () => { cancelled = true; };
+  }, [draft?.candidate_id]);
 
   const save = async () => {
     if (!user || !draft) return;
@@ -348,6 +438,8 @@ export default function Reviews() {
           <ReviewForm
             draft={draft}
             applicants={applicants}
+            answers={answers}
+            answersLoading={answersLoading}
             saving={saving}
             onChange={setDraft}
             onSave={save}

@@ -12,7 +12,8 @@
 // would make the consent meaningless.
 
 import { useState } from "react";
-import { MessageSquareText, ChevronDown } from "lucide-react";
+import { MessageSquareText, ChevronDown, Check, Minus, Clock } from "lucide-react";
+import { buildAnswerBrief, describeComposition } from "@/lib/interviews/answerSignals";
 import { CandidateAnswer } from "@/lib/amsce/candidateEvidence";
 import { INTERVIEW_QUESTIONS } from "@/data/interviewQuestions";
 import { CAREER_PATHS, CareerPathKey } from "@/data/careerPaths";
@@ -91,11 +92,53 @@ export function CandidateAnswers({ answers }: { answers: CandidateAnswer[] }) {
                 )} />
               </button>
 
-              {isOpen && (
-                <p className="mt-2 text-xs text-[--ag-muted] leading-relaxed whitespace-pre-wrap border-l-2 border-[--ag-accent]/30 pl-3">
-                  {a.answerText}
-                </p>
-              )}
+              {isOpen && (() => {
+                const brief = buildAnswerBrief(a.answerText);
+                const composition = describeComposition(a.composition);
+                return (
+                  <div className="mt-2 space-y-3">
+                    <p className="text-xs text-[--ag-muted] leading-relaxed whitespace-pre-wrap border-l-2 border-[--ag-accent]/30 pl-3">
+                      {a.answerText}
+                    </p>
+
+                    {/* Observations a reader can check against the text
+                        above. Deliberately not a score: a number would
+                        invite deference instead of judgement. */}
+                    <div className="border border-[--ag-border] bg-[--ag-bg] p-3">
+                      <p className="text-[10px] font-extrabold uppercase tracking-wider text-[--ag-muted] mb-2">
+                        What's in this answer
+                      </p>
+                      <ul className="space-y-1">
+                        {brief.observations.map(o => (
+                          <li key={o.label} className="flex items-start gap-1.5 text-[11px]">
+                            {o.present
+                              ? <Check className="h-3 w-3 mt-0.5 shrink-0 text-[--ag-success]" />
+                              : <Minus className="h-3 w-3 mt-0.5 shrink-0 text-[--ag-border]" />}
+                            <span className={o.present ? "text-[--ag-text]" : "text-[--ag-muted]"}>
+                              {o.label}
+                              {o.detail && <span className="text-[--ag-muted]"> — {o.detail}</span>}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+
+                      {composition && (
+                        <p className="flex items-start gap-1.5 text-[11px] text-[--ag-muted] mt-2 pt-2 border-t border-[--ag-border]">
+                          <Clock className="h-3 w-3 mt-0.5 shrink-0" />
+                          <span>
+                            {composition.label}
+                            {composition.tone === "notable" && (
+                              <span className="block text-[--ag-muted]/80">
+                                Context only — drafting elsewhere and pasting is common.
+                              </span>
+                            )}
+                          </span>
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
           );
         })}

@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { useAuth } from "@/components/AuthProvider";
@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { INTERVIEW_QUESTIONS, InterviewQuestion, Difficulty } from "@/data/interviewQuestions";
 import { CAREER_PATHS, CareerPathKey } from "@/data/careerPaths";
 import { scoreInterviewAnswer } from "@/lib/interviewAnalyzer";
+import { CompositionMetrics } from "@/lib/interviews/answerSignals";
 import { cn } from "@/lib/utils";
 import { Brain, Lightbulb, RotateCcw, Trophy, Send, ChevronRight } from "lucide-react";
 
@@ -88,17 +89,41 @@ function QuestionCard({
   rating?: Rating;
   onRate: (r: Rating) => void;
   state: QuestionState;
-  onSubmit: (answer: string) => void;
+  onSubmit: (answer: string, composition: CompositionMetrics) => void;
 }) {
   const [userAnswer, setUserAnswer] = useState("");
 
+  // How the answer was composed. Recorded rather than prevented: blocking
+  // paste is bypassed by retyping and breaks clipboard access for
+  // assistive technology, so it would penalise honest users without
+  // stopping anyone determined. A reviewer sees this as context.
+  const composition = useRef<{ started: number | null; pastes: number; revisions: number }>({
+    started: null, pastes: 0, revisions: 0,
+  });
+
+  const handleChange = (value: string) => {
+    const c = composition.current;
+    if (c.started === null) c.started = Date.now();
+    c.revisions += 1;
+    setUserAnswer(value);
+  };
+
+  const metrics = (): CompositionMetrics => {
+    const c = composition.current;
+    return {
+      pasteCount: c.pastes,
+      composeSeconds: c.started ? Math.round((Date.now() - c.started) / 1000) : 0,
+      revisionCount: c.revisions,
+    };
+  };
+
   const handleSubmit = () => {
     if (!userAnswer.trim()) return;
-    onSubmit(userAnswer.trim());
+    onSubmit(userAnswer.trim(), metrics());
   };
 
   // skip: reveal without typing
-  const handleSkip = () => onSubmit("");
+  const handleSkip = () => onSubmit("", metrics());
 
   return (
     <div
@@ -132,7 +157,8 @@ function QuestionCard({
           <div className="space-y-3">
             <textarea
               value={userAnswer}
-              onChange={e => setUserAnswer(e.target.value)}
+              onChange={e => handleChange(e.target.value)}
+              onPaste={() => { composition.current.pastes += 1; }}
               placeholder="Type your answer here… explain your thinking as you would in a real interview."
               rows={4}
               className="w-full bg-[--ag-bg] border border-[--ag-border] text-[--ag-text] text-sm px-3 py-2.5 placeholder:text-[--ag-muted]/60 focus:outline-none focus:border-[--ag-accent] resize-none leading-relaxed font-['JetBrains_Mono']"
@@ -283,7 +309,7 @@ const Interviews = () => {
     });
   };
 
-  const submitAnswer = (qId: string, answer: string) => {
+  const submitAnswer = (qId: string, answer: string, composition: CompositionMetrics) => {
     setSubmittedAnswers(prev => ({ ...prev, [qId]: answer }));
 
     // "Skip" submits an empty answer to reveal the ideal answer without
@@ -318,6 +344,9 @@ const Interviews = () => {
       career_path: selectedPath,
       answer_text: answer.trim(),
       answered_at: new Date().toISOString(),
+      paste_count: composition.pasteCount,
+      compose_seconds: composition.composeSeconds,
+      revision_count: composition.revisionCount,
     }, { onConflict: "user_id,question_id" })
       .then(({ error }: { error: any }) => {
         if (error) console.error("Failed to save interview answer:", error);
@@ -504,7 +533,7 @@ const Interviews = () => {
                 rating={ratings[q.id]}
                 onRate={r => rateQuestion(q.id, r)}
                 state={submittedAnswers.hasOwnProperty(q.id) ? "submitted" : "unanswered"}
-                onSubmit={answer => submitAnswer(q.id, answer)}
+                onSubmit={(answer, composition) => submitAnswer(q.id, answer, composition)}
               />
             ))}
           </div>
