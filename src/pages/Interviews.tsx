@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useMemo, useEffect, useRef, ReactNode } from "react";
 import { StudentLayout } from "@/components/dashboard/StudentLayout";
 import { useAuth } from "@/components/AuthProvider";
 import { AnswerSharingConsent } from "@/components/interviews/AnswerSharingConsent";
@@ -9,34 +9,53 @@ import { CAREER_PATHS, CareerPathKey } from "@/data/careerPaths";
 import { scoreInterviewAnswer } from "@/lib/interviewAnalyzer";
 import { CompositionMetrics } from "@/lib/interviews/answerSignals";
 import { cn } from "@/lib/utils";
+import { PageHeader, Card, FilterPill, Select, ProgressBar } from "@/components/ds/Primitives";
+import { pluralize } from "@/lib/design/presentation";
 import { Brain, Lightbulb, RotateCcw, Trophy, Send, ChevronRight, Info, Check, Minus } from "lucide-react";
 import { buildAnswerBrief } from "@/lib/interviews/answerSignals";
 
 type Rating = "need_practice" | "good" | "nailed";
 type QuestionState = "unanswered" | "submitted";
 
+// Difficulty is an ordered scale, so it climbs. Medium and Hard were
+// both amber — the attention colour — which marked two thirds of the
+// question bank as a problem rather than as a level.
 const DIFF_STYLES: Record<Difficulty, string> = {
-  Easy:   "bg-surface-subtle text-ink border border-hairline",
-  Medium: "bg-attention-bg text-attention border border-attention-border",
-  Hard:   "bg-attention-bg text-attention border border-attention-border",
+  Easy:   "bg-surface-subtle text-muted-foreground",
+  Medium: "bg-portal-tint text-ink",
+  Hard:   "bg-ink text-surface",
 };
 
-const RATINGS: { key: Rating; label: string; icon: string }[] = [
-  { key: "need_practice", label: "Need Practice", icon: "🔴" },
-  { key: "good",          label: "Good",           icon: "🟡" },
-  { key: "nailed",        label: "Nailed It",      icon: "🟢" },
+// The three self-ratings were 🔴 🟡 🟢 — a red/amber/green traffic
+// light, in a palette that has neither red nor green, scoring a student
+// on their own practice. They are a tonal climb now, and the two lower
+// steps are named for what to do next rather than what went wrong.
+const RATINGS: { key: Rating; label: string; icon: ReactNode }[] = [
+  { key: "need_practice", label: "Needs practice", icon: <RatingDot step={1} /> },
+  { key: "good",          label: "Getting there",  icon: <RatingDot step={2} /> },
+  { key: "nailed",        label: "Nailed it",       icon: <RatingDot step={3} /> },
 ];
 
+function RatingDot({ step }: { step: 1 | 2 | 3 }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="inline-block h-2.5 w-2.5 rounded-full shrink-0"
+      style={{ background: step === 1 ? "var(--heat-1)" : step === 2 ? "var(--heat-3)" : "#000000" }}
+    />
+  );
+}
+
 const RATING_BORDER: Record<Rating, string> = {
-  need_practice: "border-l-attention",
-  good:          "border-l-attention",
+  need_practice: "border-l-hairline",
+  good:          "border-l-portal",
   nailed:        "border-l-ink",
 };
 
 const RATING_BTN: Record<Rating, string> = {
-  need_practice: "border-attention-border text-attention bg-attention-bg",
-  good:          "border-attention-border text-attention bg-attention-bg",
-  nailed:        "border-hairline text-ink bg-surface-subtle",
+  need_practice: "bg-surface-subtle text-ink",
+  good:          "bg-portal-tint text-ink",
+  nailed:        "bg-ink text-surface",
 };
 
 // Self-ratings persist to Supabase rather than localStorage. They used to
@@ -128,29 +147,26 @@ function QuestionCard({
   return (
     <div
       className={cn(
-        " border border-hairline bg-surface transition-all duration-200",
+        "rounded-card border border-hairline bg-surface transition-colors duration-state-change",
         rating ? "border-l-4 " + RATING_BORDER[rating] : "",
       )}
     >
-      <div className="p-5 space-y-4">
-        {/* Badges */}
-        <div className="flex items-center gap-2">
-          <span className={cn("px-2 py-0.5 text-[10px] font-semibold ", DIFF_STYLES[q.difficulty])}>
+      <div className="p-lg space-y-md">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className={cn("px-2.5 py-0.5 rounded-full text-label-md", DIFF_STYLES[q.difficulty])}>
             {q.difficulty}
           </span>
-          <span className="px-2 py-0.5 text-[10px] font-semibold bg-canvas border border-hairline text-muted-foreground">
+          <span className="px-2.5 py-0.5 rounded-full bg-surface-subtle text-label-md text-muted-foreground">
             {q.category}
           </span>
           {rating && (
-            <span className={cn("ml-auto px-2 py-0.5 text-[10px] font-semibold border", RATING_BTN[rating])}>
-              {RATINGS.find(r => r.key === rating)?.icon}{" "}
+            <span className={cn("ml-auto inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-label-md", RATING_BTN[rating])}>
               {RATINGS.find(r => r.key === rating)?.label}
             </span>
           )}
         </div>
 
-        {/* Question */}
-        <p className="text-ink font-semibold text-base leading-relaxed">{q.question}</p>
+        <p className="text-title-lg text-ink leading-relaxed">{q.question}</p>
 
         {/* Before submit: textarea + submit */}
         {state === "unanswered" ? (
@@ -159,23 +175,39 @@ function QuestionCard({
               value={userAnswer}
               onChange={e => handleChange(e.target.value)}
               onPaste={() => { composition.current.pastes += 1; }}
-              placeholder="Type your answer here… explain your thinking as you would in a real interview."
+              placeholder="Explain your thinking as you would in a real interview."
               rows={4}
-              className="w-full bg-canvas border border-hairline text-ink text-sm px-3 py-2.5 placeholder:text-muted-foreground focus:outline-none focus:border-ink resize-none leading-relaxed font-mono"
+              aria-label={`Your answer to: ${q.question}`}
+              className={cn(
+                "w-full rounded-input border border-hairline bg-surface px-3 py-2.5 resize-y",
+                "font-mono text-body-md text-ink leading-relaxed placeholder:text-muted-foreground",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)]",
+              )}
             />
-            <div className="flex gap-2">
+            <div className="flex gap-sm flex-wrap">
               <button
+                type="button"
                 onClick={handleSubmit}
                 disabled={!userAnswer.trim()}
-                className="flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-ink text-surface hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                className={cn(
+                  "inline-flex items-center gap-2 h-10 px-4 rounded-cta bg-ink text-surface text-label-lg",
+                  "hover:brightness-125 transition-[filter] duration-state-change",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2",
+                  "disabled:opacity-40 disabled:cursor-not-allowed",
+                )}
               >
-                <Send className="h-3.5 w-3.5" /> Submit Answer
+                <Send aria-hidden="true" className="h-4 w-4" /> Submit answer
               </button>
               <button
+                type="button"
                 onClick={handleSkip}
-                className="px-4 py-2 text-xs font-semibold text-muted-foreground border border-hairline hover:border-hairline hover:text-ink transition-colors"
+                className={cn(
+                  "h-10 px-4 rounded-cta border border-hairline bg-surface text-label-lg text-ink",
+                  "hover:bg-surface-subtle transition-colors duration-state-change",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2",
+                )}
               >
-                Skip — Just Show Answer
+                Skip and show the answer
               </button>
             </div>
 
@@ -184,8 +216,8 @@ function QuestionCard({
                 shared answer. Recording it without saying so would be
                 covert monitoring — and this platform's whole argument is
                 that people should be able to see what is held about them. */}
-            <p className="text-[11px] text-muted-foreground flex items-start gap-1.5">
-              <Info className="h-3 w-3 mt-0.5 shrink-0" />
+            <p className="text-body-sm text-muted-foreground flex items-start gap-1.5">
+              <Info aria-hidden="true" className="h-3.5 w-3.5 mt-0.5 shrink-0" />
               We note whether an answer was typed or pasted, how long it took, and how
               much you revised it. If you choose to share your answers, employers see
               this too. Pasting is fine — plenty of people draft elsewhere.
@@ -194,21 +226,19 @@ function QuestionCard({
         ) : (
           <div className="space-y-4 animate-in fade-in duration-300">
             {/* Side-by-side: your answer vs ideal */}
-            <div className={userAnswer ? "grid md:grid-cols-2 gap-3" : ""}>
-              {/* Your answer — only shown if they typed something */}
+            <div className={userAnswer ? "grid md:grid-cols-2 gap-md" : ""}>
               {userAnswer && (
-                <div>
-                  <p className="text-[10px] font-semibold text-muted-foreground mb-1.5">Your Answer</p>
-                  <div className="p-3 bg-canvas border border-hairline min-h-[80px]">
-                    <p className="text-xs text-ink leading-relaxed font-mono whitespace-pre-wrap">{userAnswer}</p>
+                <div className="min-w-0">
+                  <p className="mb-1.5 text-label-md text-muted-foreground">What you wrote</p>
+                  <div className="rounded-input border border-hairline bg-surface p-3 min-h-[80px]">
+                    <p className="font-mono text-body-sm text-ink leading-relaxed whitespace-pre-wrap">{userAnswer}</p>
                   </div>
                 </div>
               )}
-              {/* Ideal answer */}
-              <div>
-                <p className="text-[10px] font-semibold text-ink mb-1.5">Ideal Answer</p>
-                <div className="p-3 bg-surface-subtle border border-hairline min-h-[80px]">
-                  <p className="text-xs text-ink leading-relaxed">{q.answer}</p>
+              <div className="min-w-0">
+                <p className="mb-1.5 text-label-md text-ink">A worked answer</p>
+                <div className="rounded-input bg-surface-subtle p-3 min-h-[80px]">
+                  <p className="text-body-md text-ink leading-relaxed">{q.answer}</p>
                 </div>
               </div>
             </div>
@@ -221,16 +251,16 @@ function QuestionCard({
               const brief = buildAnswerBrief(userAnswer);
               const missing = brief.observations.filter(o => !o.present);
               return (
-                <div className="border border-hairline bg-canvas p-3">
-                  <p className="text-[10px] font-semibold text-muted-foreground mb-2">
-                    What's in your answer · {brief.wordCount} words
+                <div className="rounded-input bg-surface-subtle p-3">
+                  <p className="mb-sm text-label-md text-ink">
+                    What's in your answer · {pluralize(brief.wordCount, "word")}
                   </p>
-                  <ul className="grid sm:grid-cols-2 gap-x-4 gap-y-1">
+                  <ul className="grid sm:grid-cols-2 gap-x-lg gap-y-1">
                     {brief.observations.map(o => (
-                      <li key={o.label} className="flex items-start gap-1.5 text-[11px]">
+                      <li key={o.label} className="flex items-start gap-1.5 text-body-sm">
                         {o.present
-                          ? <Check className="h-3 w-3 mt-0.5 shrink-0 text-ink" />
-                          : <Minus className="h-3 w-3 mt-0.5 shrink-0 text-light-gray" />}
+                          ? <Check aria-hidden="true" className="h-3.5 w-3.5 mt-0.5 shrink-0 text-ink" />
+                          : <Minus aria-hidden="true" className="h-3.5 w-3.5 mt-0.5 shrink-0 text-light-gray" />}
                         <span className={o.present ? "text-ink" : "text-muted-foreground"}>
                           {o.label}
                           {o.detail && <span className="text-muted-foreground"> — {o.detail}</span>}
@@ -239,7 +269,7 @@ function QuestionCard({
                     ))}
                   </ul>
                   {missing.length > 0 && (
-                    <p className="text-[11px] text-muted-foreground mt-2 pt-2 border-t border-hairline">
+                    <p className="mt-sm pt-sm border-t border-hairline text-body-sm text-muted-foreground">
                       Strongest answers usually do all five. Worth trying again with
                       {" "}{missing.slice(0, 2).map(o => o.label.toLowerCase()).join(" and ")}.
                     </p>
@@ -249,31 +279,37 @@ function QuestionCard({
             })()}
 
             {/* Tips */}
-            <div className="flex gap-2">
-              <Lightbulb className="h-4 w-4 text-attention shrink-0 mt-0.5" />
+            <div className="flex gap-sm">
+              <Lightbulb aria-hidden="true" className="h-4 w-4 shrink-0 mt-0.5 text-portal-text" />
               <div>
-                <p className="text-[10px] font-semibold text-muted-foreground mb-1">Tips</p>
-                {q.tips.map((tip, i) => (
-                  <p key={i} className="text-xs text-muted-foreground">• {tip}</p>
-                ))}
+                <p className="mb-1 text-label-md text-ink">Tips</p>
+                <ul className="space-y-0.5">
+                  {q.tips.map((tip, i) => (
+                    <li key={i} className="text-body-sm text-muted-foreground">{tip}</li>
+                  ))}
+                </ul>
               </div>
             </div>
 
             {/* Rate yourself */}
-            <div className="pt-3 border-t border-hairline">
-              <p className="text-[10px] font-semibold text-muted-foreground mb-2">
-                Compare your answer to the ideal — how did you do?
+            <div className="pt-md border-t border-hairline">
+              <p className="mb-sm text-label-md text-ink">
+                Next to the worked answer, how did yours do?
               </p>
-              <div className="flex gap-2">
+              <div role="group" aria-label="Rate your answer" className="flex gap-sm flex-wrap">
                 {RATINGS.map(({ key, label, icon }) => (
                   <button
                     key={key}
+                    type="button"
                     onClick={() => onRate(key)}
+                    aria-pressed={rating === key}
                     className={cn(
-                      "flex-1 py-2 text-[10px] font-semibold  border transition-all",
+                      "flex-1 min-w-[8rem] inline-flex items-center justify-center gap-1.5 py-2 rounded-full text-label-md",
+                      "transition-colors duration-state-change",
+                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2",
                       rating === key
-                        ? RATING_BTN[key] + " ring-1 ring-offset-1 ring-offset-surface"
-                        : "bg-canvas border-hairline text-muted-foreground hover:border-hairline",
+                        ? RATING_BTN[key]
+                        : "border border-hairline bg-surface text-ink hover:bg-surface-subtle",
                     )}
                   >
                     {icon} {label}
@@ -427,148 +463,125 @@ const Interviews = () => {
     <StudentLayout>
         <div className="space-y-6">
 
-          {/* Header */}
-          <div className="flex items-start justify-between">
-            <div>
-              <h1 className="text-3xl font-semibold text-ink tracking-tight flex items-center gap-3">
-                <Brain className="h-8 w-8 text-portal-text" />
-                Mock Interview Practice
-              </h1>
-              <p className="text-sm text-muted-foreground mt-1">
-                Type your answer · Submit to reveal ideal answer · Compare and rate yourself
-              </p>
-            </div>
-            <button
-              onClick={resetAll}
-              className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-muted-foreground border border-hairline hover:border-attention-border hover:text-attention transition-colors"
-            >
-              <RotateCcw className="h-3.5 w-3.5" /> Reset All
-            </button>
-          </div>
+          <PageHeader
+            title="Mock interviews"
+            subtitle="Write your answer, then compare it with a worked one and rate yourself honestly"
+            actions={
+              <button
+                type="button"
+                onClick={resetAll}
+                className={cn(
+                  "inline-flex items-center gap-2 h-10 px-4 rounded-cta",
+                  "border border-hairline bg-surface text-label-lg text-ink",
+                  "hover:border-attention-border hover:text-attention transition-colors duration-state-change",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2",
+                )}
+              >
+                <RotateCcw aria-hidden="true" className="h-4 w-4" /> Reset answers
+              </button>
+            }
+          />
 
           <AnswerSharingConsent
             enabled={Boolean((profile as any)?.share_interview_answers)}
             onChange={setAnswerSharing}
           />
 
-          {/* How it works banner */}
-          <div className="bg-surface border border-hairline p-4">
-            <div className="flex items-center gap-6 text-xs text-muted-foreground">
-              <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-ink text-surface text-[10px] font-semibold flex items-center justify-center shrink-0">1</span>
-                Read the question
-              </div>
-              <ChevronRight className="h-3 w-3 shrink-0" />
-              <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-ink text-surface text-[10px] font-semibold flex items-center justify-center shrink-0">2</span>
-                Type your answer honestly
-              </div>
-              <ChevronRight className="h-3 w-3 shrink-0" />
-              <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-ink text-surface text-[10px] font-semibold flex items-center justify-center shrink-0">3</span>
-                Compare with ideal answer
-              </div>
-              <ChevronRight className="h-3 w-3 shrink-0" />
-              <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-ink text-surface text-[10px] font-semibold flex items-center justify-center shrink-0">4</span>
-                Rate yourself to track readiness
-              </div>
-            </div>
-          </div>
+          {/* How it works. An ordered list, so a screen reader reads it
+              as four steps rather than four stray numbers. */}
+          <Card>
+            <ol className="flex flex-wrap items-center gap-x-lg gap-y-sm text-body-sm text-muted-foreground">
+              {[
+                "Read the question",
+                "Write your answer",
+                "Compare with a worked answer",
+                "Rate yourself",
+              ].map((step, i) => (
+                <li key={step} className="flex items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    className="shrink-0 inline-flex h-5 w-5 items-center justify-center rounded-full bg-ink font-mono text-[10px] text-surface"
+                  >
+                    {i + 1}
+                  </span>
+                  {step}
+                </li>
+              ))}
+            </ol>
+          </Card>
 
           {/* Controls */}
-          <div className="flex items-center gap-4 flex-wrap">
-            <div className="flex items-center gap-2">
-              <label className="text-xs font-semibold text-muted-foreground">Path</label>
-              <select
+          <Card className="space-y-md">
+            <div className="sm:max-w-xs">
+              <p className="text-label-md text-ink mb-1">Career path</p>
+              <Select
+                label="Career path"
                 value={selectedPath}
-                onChange={e => setSelectedPath(e.target.value as CareerPathKey)}
-                className="bg-surface border border-hairline text-ink text-sm px-3 py-1.5 focus:outline-none focus:border-ink cursor-pointer"
-              >
-                {Object.entries(CAREER_PATHS).map(([key, path]) => (
-                  <option key={key} value={key}>{path.emoji} {path.label}</option>
-                ))}
-              </select>
+                onChange={v => setSelectedPath(v as CareerPathKey)}
+                options={Object.entries(CAREER_PATHS).map(([key, path]) => ({
+                  value: key,
+                  label: path.label,
+                }))}
+              />
             </div>
 
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-2 flex-wrap">
               {(["All", "Easy", "Medium", "Hard"] as const).map(d => (
-                <button
-                  key={d}
-                  onClick={() => setDiffFilter(d)}
-                  className={cn(
-                    "px-3 py-1.5 text-xs font-semibold  border transition-all",
-                    diffFilter === d
-                      ? "bg-ink text-surface border-ink"
-                      : "bg-surface border-hairline text-muted-foreground hover:border-hairline",
-                  )}
-                >
+                <FilterPill key={d} selected={diffFilter === d} onClick={() => setDiffFilter(d)}>
                   {d}
-                </button>
+                </FilterPill>
               ))}
             </div>
-          </div>
+          </Card>
 
-          {/* Readiness Card */}
-          <div className="bg-surface border border-hairline p-5">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-3">
-                <Trophy className="h-5 w-5 text-portal-text" />
-                <div>
-                  <p className="text-xs font-semibold text-muted-foreground">Interview Readiness</p>
-                  <p className="text-sm font-semibold text-ink">{pathInfo.emoji} {pathInfo.label}</p>
+          {/* Readiness */}
+          <Card>
+            <div className="flex items-start justify-between gap-md mb-sm flex-wrap">
+              <div className="flex items-center gap-md min-w-0">
+                <Trophy aria-hidden="true" className="h-5 w-5 shrink-0 text-portal-text" />
+                <div className="min-w-0">
+                  <p className="text-label-md text-muted-foreground">Interview readiness</p>
+                  <p className="text-title-lg text-ink truncate">{pathInfo.label}</p>
                 </div>
               </div>
-              <div className="text-right">
-                <span
-                  className={cn(
-                    "text-3xl font-mono font-semibold",
-                    readinessPct >= 70 ? "text-ink" : readinessPct >= 40 ? "text-attention" : "text-portal-text",
-                  )}
-                >
-                  {readinessPct}%
-                </span>
-                <p className="text-[10px] text-muted-foreground mt-0.5">
-                  {Object.keys(ratings).length}/{total} rated
+              <div className="shrink-0 text-right">
+                {/* One colour. A readiness figure that turns amber in the
+                    middle tells a student practising honestly that they
+                    have done something wrong. */}
+                <p className="font-mono text-mono-kpi-mobile tabular-nums text-ink">{readinessPct}%</p>
+                <p className="mt-0.5 text-body-sm text-muted-foreground">
+                  {Object.keys(ratings).length} of {total} rated
                 </p>
               </div>
             </div>
 
-            <div className="h-2 bg-canvas border border-hairline overflow-hidden mb-3">
-              <div
-                className={cn(
-                  "h-full transition-all duration-700",
-                  readinessPct >= 70 ? "bg-ink" : readinessPct >= 40 ? "bg-attention" : "bg-ink",
-                )}
-                style={{ width: `${readinessPct}%` }}
-              />
-            </div>
+            <ProgressBar label={`Interview readiness ${readinessPct}%`} value={readinessPct} />
 
-            <div className="flex gap-6">
+            <div className="mt-md flex gap-lg flex-wrap">
               {RATINGS.map(({ key, label, icon }) => {
                 const count = Object.values(ratings).filter(r => r === key).length;
                 return (
-                  <span key={key} className="text-xs text-muted-foreground flex items-center gap-1.5">
+                  <span key={key} className="flex items-center gap-1.5 text-body-sm text-muted-foreground">
                     {icon}
-                    <span className="font-mono font-semibold text-ink">{count}</span>
+                    <span className="font-mono text-mono-score tabular-nums text-ink">{count}</span>
                     {label}
                   </span>
                 );
               })}
-              <span className="ml-auto text-xs text-muted-foreground flex items-center gap-1.5">
-                <span className="font-mono font-semibold text-ink">
+              <span className="sm:ml-auto flex items-center gap-1.5 text-body-sm text-muted-foreground">
+                <span className="font-mono text-mono-score tabular-nums text-ink">
                   {Object.keys(submittedAnswers).length}
                 </span>
                 answered this session
               </span>
             </div>
-          </div>
+          </Card>
 
           {/* Questions */}
-          <div className="space-y-4">
-            <p className="text-xs font-semibold text-muted-foreground">
-              {filtered.length} question{filtered.length !== 1 ? "s" : ""}
-              {diffFilter !== "All" ? ` · ${diffFilter}` : ""}
+          <div className="space-y-md">
+            <p className="text-body-sm text-muted-foreground">
+              {pluralize(filtered.length, "question")}
+              {diffFilter !== "All" ? ` · ${diffFilter.toLowerCase()}` : ""}
             </p>
             {filtered.map(q => (
               <QuestionCard
