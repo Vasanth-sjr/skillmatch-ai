@@ -1,9 +1,7 @@
 import {
   LayoutDashboard,
-  Calendar,
   Users,
   Briefcase,
-  MessageCircle,
   FileText,
   BarChart3,
   Settings,
@@ -31,10 +29,8 @@ import {
 
 const navigationItems = [
   { title: "Dashboard", url: "/hr/dashboard", icon: LayoutDashboard },
-  { title: "Events", url: "/hr/events", icon: Calendar },
   { title: "Candidates", url: "/hr/candidates", icon: Users },
   { title: "Job Openings", url: "/hr/jobs", icon: Briefcase },
-  { title: "Interviews", url: "/hr/interviews", icon: MessageCircle },
   { title: "Reviews", url: "/hr/reviews", icon: FileText },
   { title: "Reports", url: "/hr/reports", icon: BarChart3 },
   { title: "My Profile", url: "/hr/profile", icon: UserCircle },

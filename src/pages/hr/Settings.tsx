@@ -1,256 +1,97 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
 import { DashboardLayout } from "@/components/hr/DashboardLayout";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { Separator } from "@/components/ui/separator";
-import { Badge } from "@/components/ui/badge";
-import { 
-  Settings as SettingsIcon,
-  User,
-  Bell,
-  Shield,
-  Palette,
-  Mail,
-  Globe,
-  Save,
-  Key,
-  Database
-} from "lucide-react";
+import { useAuth } from "@/components/AuthProvider";
+import { Settings as SettingsIcon, Building2, User, LogOut, ChevronRight, Info } from "lucide-react";
+
+// This page previously offered profile fields, notification switches,
+// two-factor authentication, theme and language pickers, and Slack and
+// email integrations. None of them were wired to anything: there was no
+// state, no handler and no backend call on the page at all, and the Save
+// Changes button had no onClick. Offering a 2FA toggle that does nothing
+// is a security claim the product cannot honour, so the page now shows
+// only what actually exists.
 
 export default function Settings() {
+  const { user, profile, signOut } = useAuth();
+  const [signingOut, setSigningOut] = useState(false);
+
   return (
     <DashboardLayout>
-      <div className="space-y-6">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold text-foreground">Settings</h1>
-            <p className="text-muted-foreground">Manage your account and application preferences</p>
-          </div>
-          <Button className="w-full sm:w-auto">
-            <Save className="h-4 w-4 mr-2" />
-            Save Changes
-          </Button>
+      <div className="space-y-6 max-w-3xl">
+
+        <div>
+          <h1 className="text-2xl font-['Syne'] font-extrabold text-[--ag-text] flex items-center gap-2">
+            <SettingsIcon className="h-6 w-6 text-[--ag-accent]" /> Settings
+          </h1>
+          <p className="text-sm text-[--ag-muted] mt-0.5">Your account and organisation details</p>
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-6">
-          {/* Settings Navigation */}
-          <div className="space-y-2">
-            <Card className="bg-gradient-card border-0 shadow-card-custom">
-              <CardContent className="p-4">
-                <nav className="space-y-1">
-                  <Button variant="ghost" className="w-full justify-start bg-primary/10 text-primary">
-                    <User className="h-4 w-4 mr-2" />
-                    Profile
-                  </Button>
-                  <Button variant="ghost" className="w-full justify-start">
-                    <Bell className="h-4 w-4 mr-2" />
-                    Notifications
-                  </Button>
-                  <Button variant="ghost" className="w-full justify-start">
-                    <Shield className="h-4 w-4 mr-2" />
-                    Security
-                  </Button>
-                  <Button variant="ghost" className="w-full justify-start">
-                    <Palette className="h-4 w-4 mr-2" />
-                    Appearance
-                  </Button>
-                  <Button variant="ghost" className="w-full justify-start">
-                    <Database className="h-4 w-4 mr-2" />
-                    Integrations
-                  </Button>
-                </nav>
-              </CardContent>
-            </Card>
-          </div>
+        {/* Account */}
+        <section className="bg-[--ag-surface] border border-[--ag-border] p-5 space-y-3">
+          <h2 className="font-['Syne'] font-bold text-[--ag-text] text-sm uppercase tracking-wide flex items-center gap-2">
+            <User className="h-4 w-4 text-[--ag-accent]" /> Account
+          </h2>
+          <dl className="space-y-2">
+            <div className="flex justify-between gap-4 text-sm">
+              <dt className="text-[--ag-muted]">Email</dt>
+              <dd className="text-[--ag-text] font-['JetBrains_Mono'] truncate">{profile?.email ?? user?.email ?? "—"}</dd>
+            </div>
+            <div className="flex justify-between gap-4 text-sm">
+              <dt className="text-[--ag-muted]">Name</dt>
+              <dd className="text-[--ag-text]">{profile?.full_name || "Not set"}</dd>
+            </div>
+            <div className="flex justify-between gap-4 text-sm">
+              <dt className="text-[--ag-muted]">Account type</dt>
+              <dd className="text-[--ag-text] capitalize">{profile?.role ?? "employer"}</dd>
+            </div>
+          </dl>
+        </section>
 
-          {/* Settings Content */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* Profile Settings */}
-            <Card className="bg-gradient-card border-0 shadow-card-custom">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <User className="h-5 w-5" />
-                  Profile Information
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="firstName">First Name</Label>
-                    <Input id="firstName" defaultValue="John" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="lastName">Last Name</Label>
-                    <Input id="lastName" defaultValue="Doe" />
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email Address</Label>
-                  <Input id="email" type="email" defaultValue="john.doe@company.com" />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="title">Job Title</Label>
-                  <Input id="title" defaultValue="HR Manager" />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="company">Company</Label>
-                  <Input id="company" defaultValue="SkillMatch Inc." />
-                </div>
-              </CardContent>
-            </Card>
+        {/* Organisation */}
+        <section className="bg-[--ag-surface] border border-[--ag-border] p-5 space-y-3">
+          <h2 className="font-['Syne'] font-bold text-[--ag-text] text-sm uppercase tracking-wide flex items-center gap-2">
+            <Building2 className="h-4 w-4 text-[--ag-accent]" /> Organisation
+          </h2>
+          <dl className="space-y-2">
+            <div className="flex justify-between gap-4 text-sm">
+              <dt className="text-[--ag-muted]">Company</dt>
+              <dd className="text-[--ag-text]">{profile?.company_name || "Not set"}</dd>
+            </div>
+            <div className="flex justify-between gap-4 text-sm">
+              <dt className="text-[--ag-muted]">Industry</dt>
+              <dd className="text-[--ag-text]">{profile?.company_industry || "Not set"}</dd>
+            </div>
+            <div className="flex justify-between gap-4 text-sm">
+              <dt className="text-[--ag-muted]">Size</dt>
+              <dd className="text-[--ag-text]">{profile?.company_size || "Not set"}</dd>
+            </div>
+          </dl>
+          <Link
+            to="/hr/profile"
+            className="inline-flex items-center gap-1 text-xs font-bold text-[--ag-accent] hover:underline pt-1"
+          >
+            Edit company details <ChevronRight className="h-3 w-3" />
+          </Link>
+        </section>
 
-            {/* Notification Settings */}
-            <Card className="bg-gradient-card border-0 shadow-card-custom">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Bell className="h-5 w-5" />
-                  Notification Preferences
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="space-y-0.5">
-                    <Label>New Applications</Label>
-                    <p className="text-sm text-muted-foreground">Get notified when new applications are submitted</p>
-                  </div>
-                  <Switch defaultChecked />
-                </div>
-                <Separator />
-                <div className="flex items-center justify-between">
-                  <div className="space-y-0.5">
-                    <Label>Interview Reminders</Label>
-                    <p className="text-sm text-muted-foreground">Receive reminders for upcoming interviews</p>
-                  </div>
-                  <Switch defaultChecked />
-                </div>
-                <Separator />
-                <div className="flex items-center justify-between">
-                  <div className="space-y-0.5">
-                    <Label>AI Detection Alerts</Label>
-                    <p className="text-sm text-muted-foreground">Get alerts for AI-generated content detection</p>
-                  </div>
-                  <Switch defaultChecked />
-                </div>
-                <Separator />
-                <div className="flex items-center justify-between">
-                  <div className="space-y-0.5">
-                    <Label>Weekly Reports</Label>
-                    <p className="text-sm text-muted-foreground">Receive weekly hiring analytics reports</p>
-                  </div>
-                  <Switch />
-                </div>
-              </CardContent>
-            </Card>
+        <p className="text-[11px] text-[--ag-muted] flex items-start gap-1.5">
+          <Info className="h-3 w-3 mt-0.5 shrink-0" />
+          Candidate data you can see is limited to people who applied to your own
+          postings. Uploaded certificate files are never shared with employers —
+          you see the verification result only.
+        </p>
 
-            {/* Security Settings */}
-            <Card className="bg-gradient-card border-0 shadow-card-custom">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Shield className="h-5 w-5" />
-                  Security & Privacy
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <Label>Change Password</Label>
-                  <div className="grid gap-2">
-                    <Input type="password" placeholder="Current password" />
-                    <Input type="password" placeholder="New password" />
-                    <Input type="password" placeholder="Confirm new password" />
-                  </div>
-                  <Button variant="outline" size="sm">
-                    <Key className="h-4 w-4 mr-2" />
-                    Update Password
-                  </Button>
-                </div>
-                <Separator />
-                <div className="flex items-center justify-between">
-                  <div className="space-y-0.5">
-                    <Label>Two-Factor Authentication</Label>
-                    <p className="text-sm text-muted-foreground">Add an extra layer of security to your account</p>
-                  </div>
-                  <Badge variant="outline" className="bg-suspicious/10 text-suspicious border-suspicious/20">
-                    Not Enabled
-                  </Badge>
-                </div>
-                <Button variant="outline" size="sm">
-                  Enable 2FA
-                </Button>
-              </CardContent>
-            </Card>
-
-            {/* Appearance Settings */}
-            <Card className="bg-gradient-card border-0 shadow-card-custom">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Palette className="h-5 w-5" />
-                  Appearance
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <Label>Theme</Label>
-                  <div className="grid grid-cols-3 gap-2">
-                    <Button variant="outline" size="sm" className="bg-primary/10 border-primary text-primary">
-                      Light
-                    </Button>
-                    <Button variant="outline" size="sm">
-                      Dark
-                    </Button>
-                    <Button variant="outline" size="sm">
-                      System
-                    </Button>
-                  </div>
-                </div>
-                <Separator />
-                <div className="space-y-2">
-                  <Label>Language</Label>
-                  <div className="flex items-center gap-2">
-                    <Globe className="h-4 w-4 text-muted-foreground" />
-                    <Input defaultValue="English (US)" className="flex-1" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Integration Settings */}
-            <Card className="bg-gradient-card border-0 shadow-card-custom">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Database className="h-5 w-5" />
-                  Integrations
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="space-y-0.5">
-                    <Label>Email Integration</Label>
-                    <p className="text-sm text-muted-foreground">Send notifications via email</p>
-                  </div>
-                  <Badge className="bg-authentic/10 text-authentic border-authentic/20">
-                    Connected
-                  </Badge>
-                </div>
-                <Separator />
-                <div className="flex items-center justify-between">
-                  <div className="space-y-0.5">
-                    <Label>Slack Integration</Label>
-                    <p className="text-sm text-muted-foreground">Send updates to Slack channels</p>
-                  </div>
-                  <Badge variant="outline" className="bg-muted text-muted-foreground">
-                    Not Connected
-                  </Badge>
-                </div>
-                <Button variant="outline" size="sm">
-                  Configure Integrations
-                </Button>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
+        {/* Session */}
+        <section className="bg-[--ag-surface] border border-[--ag-border] p-5">
+          <button
+            onClick={async () => { setSigningOut(true); await signOut(); }}
+            disabled={signingOut}
+            className="inline-flex items-center gap-2 px-3 py-2 text-xs font-bold uppercase tracking-widest border border-[--ag-border] text-[--ag-muted] hover:border-[--ag-danger]/40 hover:text-[--ag-danger] transition-colors disabled:opacity-50"
+          >
+            <LogOut className="h-3.5 w-3.5" /> {signingOut ? "Signing out…" : "Sign out"}
+          </button>
+        </section>
       </div>
     </DashboardLayout>
   );

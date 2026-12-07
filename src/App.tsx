@@ -34,9 +34,7 @@ import EmployerOnboarding from "./pages/onboarding/EmployerOnboarding";
 import HRDashboard from "./pages/hr/Dashboard";
 import HRCandidates from "./pages/hr/Candidates";
 import HRCandidateView from "./pages/hr/CandidateView";
-import HREvents from "./pages/hr/Events";
 import HRJobs from "./pages/hr/Jobs";
-import HRInterviews from "./pages/hr/Interviews";
 import HRReviews from "./pages/hr/Reviews";
 import HRReports from "./pages/hr/Reports";
 import HRSettings from "./pages/hr/Settings";
@@ -80,9 +78,7 @@ const App = () => (
             <Route path="/hr/dashboard" element={<ProtectedRoute requiredRole="employer"><HRDashboard /></ProtectedRoute>} />
             <Route path="/hr/candidates" element={<ProtectedRoute requiredRole="employer"><HRCandidates /></ProtectedRoute>} />
             <Route path="/hr/candidates/:id" element={<ProtectedRoute requiredRole="employer"><HRCandidateView /></ProtectedRoute>} />
-            <Route path="/hr/events" element={<ProtectedRoute requiredRole="employer"><HREvents /></ProtectedRoute>} />
             <Route path="/hr/jobs" element={<ProtectedRoute requiredRole="employer"><HRJobs /></ProtectedRoute>} />
-            <Route path="/hr/interviews" element={<ProtectedRoute requiredRole="employer"><HRInterviews /></ProtectedRoute>} />
             <Route path="/hr/reviews" element={<ProtectedRoute requiredRole="employer"><HRReviews /></ProtectedRoute>} />
             <Route path="/hr/reports" element={<ProtectedRoute requiredRole="employer"><HRReports /></ProtectedRoute>} />
             <Route path="/hr/settings" element={<ProtectedRoute requiredRole="employer"><HRSettings /></ProtectedRoute>} />

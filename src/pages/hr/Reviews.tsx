@@ -1,285 +1,452 @@
+import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { DashboardLayout } from "@/components/hr/DashboardLayout";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Progress } from "@/components/ui/progress";
-import { 
-  Star,
-  MessageSquare,
-  Clock,
-  CheckCircle,
-  AlertTriangle,
-  Search,
-  Filter,
-  Eye,
-  ThumbsUp,
-  ThumbsDown
+import { useAuth } from "@/components/AuthProvider";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
+import {
+  FileText, Star, Plus, Loader2, Trash2, Check, ExternalLink, Users,
 } from "lucide-react";
 
-const mockReviews = [
-  {
-    id: "1",
-    candidateName: "Sarah Johnson",
-    position: "Senior Frontend Developer",
-    reviewer: "Alex Chen",
-    reviewDate: "2024-01-18",
-    status: "completed",
-    overallRating: 4.8,
-    technicalSkills: 5.0,
-    communication: 4.5,
-    experience: 4.8,
-    culturalFit: 4.9,
-    recommendation: "strong_hire",
-    comments: "Exceptional technical skills and great communication. Strong problem-solving abilities demonstrated during the coding interview.",
-    interviewType: "Technical Interview"
-  },
-  {
-    id: "2",
-    candidateName: "Michael Chen",
-    position: "Full Stack Engineer", 
-    reviewer: "Emily Rodriguez",
-    reviewDate: "2024-01-17",
-    status: "completed",
-    overallRating: 3.9,
-    technicalSkills: 4.2,
-    communication: 3.8,
-    experience: 3.9,
-    culturalFit: 3.7,
-    recommendation: "hire",
-    comments: "Solid technical foundation with room for growth. Shows good potential and willingness to learn.",
-    interviewType: "Final Interview"
-  },
-  {
-    id: "3",
-    candidateName: "Emma Rodriguez",
-    position: "UX/UI Designer",
-    reviewer: "David Kim",
-    reviewDate: "2024-01-16",
-    status: "pending",
-    overallRating: 0,
-    technicalSkills: 0,
-    communication: 0,
-    experience: 0,
-    culturalFit: 0,
-    recommendation: "pending",
-    comments: "",
-    interviewType: "Portfolio Review"
-  },
-  {
-    id: "4",
-    candidateName: "James Wilson",
-    position: "Backend Developer",
-    reviewer: "Lisa Zhang",
-    reviewDate: "2024-01-15",
-    status: "completed",
-    overallRating: 3.2,
-    technicalSkills: 3.5,
-    communication: 2.8,
-    experience: 3.2,
-    culturalFit: 3.3,
-    recommendation: "no_hire",
-    comments: "Technical skills are adequate but communication needs improvement. Not a strong fit for our team dynamics.",
-    interviewType: "Screening Interview"
-  }
-];
+// ─── Types ────────────────────────────────────────────────────────────────────
 
-const statusColors = {
-  completed: "bg-authentic/10 text-authentic border-authentic/20",
-  pending: "bg-suspicious/10 text-suspicious border-suspicious/20",
-  draft: "bg-muted text-muted-foreground border-muted"
+type Recommendation = "strong_hire" | "hire" | "maybe" | "no_hire";
+
+interface Review {
+  id: string;
+  candidate_id: string;
+  application_id: string | null;
+  overall_rating: number;
+  technical_skills: number | null;
+  communication: number | null;
+  experience_fit: number | null;
+  recommendation: Recommendation;
+  comments: string | null;
+  created_at: string;
+  candidate?: { id: string; full_name: string | null; email: string | null; headline: string | null };
+}
+
+interface Applicant {
+  candidateId: string;
+  applicationId: string;
+  name: string;
+  jobTitle: string;
+}
+
+const RECOMMENDATION_META: Record<Recommendation, { label: string; classes: string }> = {
+  strong_hire: { label: "Strong hire", classes: "bg-[--ag-success]/10 border-[--ag-success]/40 text-[--ag-success]" },
+  hire:        { label: "Hire",        classes: "bg-[--ag-accent]/10  border-[--ag-accent]/40  text-[--ag-accent]" },
+  maybe:       { label: "Maybe",       classes: "bg-[--ag-warning]/10 border-[--ag-warning]/40 text-[--ag-warning]" },
+  no_hire:     { label: "No hire",     classes: "bg-[--ag-danger]/10  border-[--ag-danger]/40  text-[--ag-danger]" },
 };
 
-const recommendationColors = {
-  strong_hire: "bg-authentic text-authentic-foreground",
-  hire: "bg-primary text-primary-foreground", 
-  no_hire: "bg-flagged text-flagged-foreground",
-  pending: "bg-muted text-muted-foreground"
-};
+const CRITERIA = [
+  { key: "technical_skills", label: "Technical skills" },
+  { key: "communication",    label: "Communication" },
+  { key: "experience_fit",   label: "Experience fit" },
+] as const;
 
-const recommendationLabels = {
-  strong_hire: "Strong Hire",
-  hire: "Hire",
-  no_hire: "No Hire", 
-  pending: "Pending Review"
-};
+function formatDate(iso: string) {
+  return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+}
+
+// ─── Star rating ──────────────────────────────────────────────────────────────
+
+function Stars({ value, onChange, size = "sm" }: {
+  value: number; onChange?: (v: number) => void; size?: "sm" | "md";
+}) {
+  const px = size === "md" ? "h-5 w-5" : "h-3.5 w-3.5";
+  return (
+    <span className="inline-flex items-center gap-0.5">
+      {[1, 2, 3, 4, 5].map(n => (
+        <button
+          key={n}
+          type="button"
+          disabled={!onChange}
+          onClick={() => onChange?.(n)}
+          className={cn(onChange && "hover:scale-110 transition-transform", !onChange && "cursor-default")}
+          aria-label={`${n} of 5`}
+        >
+          <Star className={cn(px, n <= value ? "fill-[--ag-warning] text-[--ag-warning]" : "text-[--ag-border]")} />
+        </button>
+      ))}
+    </span>
+  );
+}
+
+// ─── Review form ──────────────────────────────────────────────────────────────
+
+interface Draft {
+  candidate_id: string;
+  application_id: string | null;
+  overall_rating: number;
+  technical_skills: number;
+  communication: number;
+  experience_fit: number;
+  recommendation: Recommendation;
+  comments: string;
+}
+
+const blankDraft = (): Draft => ({
+  candidate_id: "", application_id: null, overall_rating: 0,
+  technical_skills: 0, communication: 0, experience_fit: 0,
+  recommendation: "maybe", comments: "",
+});
+
+function ReviewForm({ draft, applicants, saving, onChange, onSave, onCancel }: {
+  draft: Draft;
+  applicants: Applicant[];
+  saving: boolean;
+  onChange: (d: Draft) => void;
+  onSave: () => void;
+  onCancel: () => void;
+}) {
+  const upd = <K extends keyof Draft>(k: K, v: Draft[K]) => onChange({ ...draft, [k]: v });
+  const canSave = draft.candidate_id && draft.overall_rating > 0;
+
+  return (
+    <div className="border border-[--ag-accent]/40 bg-[--ag-bg] p-4 space-y-4">
+      <div className="space-y-1">
+        <label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">Candidate *</label>
+        <select
+          value={draft.candidate_id}
+          onChange={e => {
+            const a = applicants.find(x => x.candidateId === e.target.value);
+            onChange({ ...draft, candidate_id: e.target.value, application_id: a?.applicationId ?? null });
+          }}
+          className="w-full bg-[--ag-surface] border border-[--ag-border] text-[--ag-text] text-sm px-3 py-2 focus:outline-none focus:border-[--ag-accent]"
+        >
+          <option value="">Select a candidate…</option>
+          {applicants.map(a => (
+            <option key={a.candidateId} value={a.candidateId}>{a.name} — {a.jobTitle}</option>
+          ))}
+        </select>
+      </div>
+
+      <div className="space-y-1">
+        <label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">Overall *</label>
+        <Stars value={draft.overall_rating} onChange={v => upd("overall_rating", v)} size="md" />
+      </div>
+
+      <div className="grid sm:grid-cols-3 gap-3">
+        {CRITERIA.map(c => (
+          <div key={c.key} className="space-y-1">
+            <label className="text-xs text-[--ag-muted]">{c.label}</label>
+            <Stars value={draft[c.key]} onChange={v => upd(c.key, v)} />
+          </div>
+        ))}
+      </div>
+
+      <div className="space-y-1">
+        <label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">Recommendation</label>
+        <div className="flex flex-wrap gap-2">
+          {(Object.keys(RECOMMENDATION_META) as Recommendation[]).map(r => (
+            <button
+              key={r}
+              type="button"
+              onClick={() => upd("recommendation", r)}
+              className={cn(
+                "px-3 py-1.5 text-xs font-bold uppercase tracking-wider border transition-all",
+                draft.recommendation === r
+                  ? RECOMMENDATION_META[r].classes
+                  : "bg-[--ag-surface] border-[--ag-border] text-[--ag-muted] hover:border-[--ag-accent]/40",
+              )}
+            >
+              {RECOMMENDATION_META[r].label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-1">
+        <label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">Notes</label>
+        <textarea
+          value={draft.comments}
+          onChange={e => upd("comments", e.target.value)}
+          rows={3}
+          placeholder="What stood out, and what you'd want to probe next round…"
+          className="w-full bg-[--ag-surface] border border-[--ag-border] text-[--ag-text] text-sm px-3 py-2 focus:outline-none focus:border-[--ag-accent] resize-none placeholder:text-[--ag-muted]/50"
+        />
+      </div>
+
+      <div className="flex items-center gap-2">
+        <button
+          onClick={onSave}
+          disabled={saving || !canSave}
+          className={cn(
+            "inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold uppercase tracking-widest border transition-all",
+            canSave && !saving
+              ? "bg-[--ag-accent] border-[--ag-accent] text-white"
+              : "bg-[--ag-surface] border-[--ag-border] text-[--ag-muted] cursor-not-allowed",
+          )}
+        >
+          {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+          Save review
+        </button>
+        <button onClick={onCancel} className="px-3 py-2 text-xs text-[--ag-muted] hover:text-[--ag-text] transition-colors">
+          Cancel
+        </button>
+        {!canSave && (
+          <span className="text-[11px] text-[--ag-muted]">Pick a candidate and an overall rating.</span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function Reviews() {
+  const { user } = useAuth();
+  const { toast } = useToast();
+
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [applicants, setApplicants] = useState<Applicant[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [draft, setDraft] = useState<Draft | null>(null);
+
+  useEffect(() => {
+    if (!user) return;
+    const load = async () => {
+      setLoading(true);
+      const [reviewRes, appRes] = await Promise.all([
+        (supabase as any)
+          .from("candidate_reviews")
+          .select("*, candidate:profiles!candidate_id(id, full_name, email, headline)")
+          .eq("employer_id", user.id)
+          .order("created_at", { ascending: false }),
+        (supabase as any)
+          .from("applications")
+          .select("id, applicant:profiles!applicant_id(id, full_name, email), job:job_postings!job_id(id, title, employer_id)")
+          .order("applied_at", { ascending: false }),
+      ]);
+
+      if (reviewRes.error) {
+        console.error("Couldn't load reviews:", reviewRes.error);
+        toast({ title: "Couldn't load reviews", description: reviewRes.error.message, variant: "destructive" });
+      } else {
+        setReviews(reviewRes.data ?? []);
+      }
+
+      // Only this employer's own applicants, de-duplicated.
+      const seen = new Set<string>();
+      const list: Applicant[] = [];
+      for (const a of appRes.data ?? []) {
+        if (a.job?.employer_id !== user.id || !a.applicant) continue;
+        if (seen.has(a.applicant.id)) continue;
+        seen.add(a.applicant.id);
+        list.push({
+          candidateId: a.applicant.id,
+          applicationId: a.id,
+          name: a.applicant.full_name || a.applicant.email || "Unnamed candidate",
+          jobTitle: a.job?.title ?? "—",
+        });
+      }
+      setApplicants(list);
+      setLoading(false);
+    };
+    load();
+  }, [user]);
+
+  const save = async () => {
+    if (!user || !draft) return;
+    setSaving(true);
+
+    const payload = {
+      employer_id: user.id,
+      candidate_id: draft.candidate_id,
+      application_id: draft.application_id,
+      overall_rating: draft.overall_rating,
+      technical_skills: draft.technical_skills || null,
+      communication: draft.communication || null,
+      experience_fit: draft.experience_fit || null,
+      recommendation: draft.recommendation,
+      comments: draft.comments.trim() || null,
+      updated_at: new Date().toISOString(),
+    };
+
+    const { error } = await (supabase as any)
+      .from("candidate_reviews")
+      .upsert(payload, { onConflict: "employer_id,candidate_id" });
+
+    setSaving(false);
+
+    if (error) {
+      console.error("Couldn't save review:", error);
+      toast({ title: "Review not saved", description: error.message, variant: "destructive" });
+      return;
+    }
+
+    const { data } = await (supabase as any)
+      .from("candidate_reviews")
+      .select("*, candidate:profiles!candidate_id(id, full_name, email, headline)")
+      .eq("employer_id", user.id)
+      .order("created_at", { ascending: false });
+
+    setReviews(data ?? []);
+    setDraft(null);
+    toast({ title: "Review saved" });
+  };
+
+  const remove = async (id: string) => {
+    const { error } = await (supabase as any).from("candidate_reviews").delete().eq("id", id);
+    if (error) {
+      toast({ title: "Couldn't delete", description: error.message, variant: "destructive" });
+      return;
+    }
+    setReviews(prev => prev.filter(r => r.id !== id));
+  };
+
+  const avg = reviews.length
+    ? reviews.reduce((s, r) => s + r.overall_rating, 0) / reviews.length
+    : 0;
+  const strongHires = reviews.filter(r => r.recommendation === "strong_hire").length;
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
+
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="flex items-start justify-between gap-3 flex-wrap">
           <div>
-            <h1 className="text-2xl font-bold text-foreground">Interview Reviews</h1>
-            <p className="text-muted-foreground">Review and evaluate candidate interview feedback</p>
+            <h1 className="text-2xl font-['Syne'] font-extrabold text-[--ag-text] flex items-center gap-2">
+              <FileText className="h-6 w-6 text-[--ag-accent]" /> Candidate Reviews
+            </h1>
+            <p className="text-sm text-[--ag-muted] mt-0.5">
+              Your team's verdicts on candidates who applied to your roles
+            </p>
           </div>
-          <div className="flex gap-2">
-            <Button variant="outline" className="w-full sm:w-auto">
-              <MessageSquare className="h-4 w-4 mr-2" />
-              Pending Reviews
-            </Button>
-          </div>
+          {!draft && applicants.length > 0 && (
+            <button
+              onClick={() => setDraft(blankDraft())}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold uppercase tracking-widest bg-[--ag-accent] border border-[--ag-accent] text-white"
+            >
+              <Plus className="h-3.5 w-3.5" /> New review
+            </button>
+          )}
         </div>
 
-        {/* Search and Filters */}
-        <Card className="bg-gradient-card border-0 shadow-card-custom">
-          <CardContent className="p-4">
-            <div className="flex flex-col sm:flex-row gap-4">
-              <div className="relative flex-1">
-                <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search reviews..."
-                  className="pl-10"
-                />
+        {/* Stats */}
+        {reviews.length > 0 && (
+          <div className="grid grid-cols-3 gap-3">
+            {[
+              ["Reviews", String(reviews.length)],
+              ["Avg rating", avg.toFixed(1)],
+              ["Strong hires", String(strongHires)],
+            ].map(([label, value]) => (
+              <div key={label} className="bg-[--ag-surface] border border-[--ag-border] px-4 py-3">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[--ag-muted]">{label}</p>
+                <p className="text-xl font-['JetBrains_Mono'] font-extrabold text-[--ag-text]">{value}</p>
               </div>
-              <Button variant="outline" className="w-full sm:w-auto">
-                <Filter className="h-4 w-4 mr-2" />
-                Filters
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+            ))}
+          </div>
+        )}
 
-        {/* Reviews List */}
-        <div className="grid gap-4">
-          {mockReviews.map((review) => (
-            <Card key={review.id} className="bg-gradient-card border-0 shadow-card-custom hover:shadow-card-hover transition-all duration-200">
-              <CardHeader>
-                <div className="flex items-start justify-between">
-                  <div className="flex items-start gap-3">
-                    <Avatar>
-                      <AvatarFallback>
-                        {review.candidateName.split(' ').map(n => n[0]).join('')}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <CardTitle className="text-lg">{review.candidateName}</CardTitle>
-                      <p className="text-sm text-muted-foreground">{review.position}</p>
-                      <p className="text-xs text-muted-foreground">
-                        Reviewed by {review.reviewer} • {review.interviewType}
-                      </p>
+        {draft && (
+          <ReviewForm
+            draft={draft}
+            applicants={applicants}
+            saving={saving}
+            onChange={setDraft}
+            onSave={save}
+            onCancel={() => setDraft(null)}
+          />
+        )}
+
+        {/* List */}
+        {loading ? (
+          <div className="flex items-center justify-center gap-2 py-16 text-[--ag-muted]">
+            <Loader2 className="h-4 w-4 animate-spin" />
+            <span className="text-sm font-['JetBrains_Mono']">Loading reviews…</span>
+          </div>
+        ) : applicants.length === 0 ? (
+          <div className="bg-[--ag-surface] border border-[--ag-border] p-10 text-center">
+            <Users className="h-6 w-6 text-[--ag-muted] mx-auto mb-2" />
+            <p className="text-sm text-[--ag-text] font-medium">No applicants yet</p>
+            <p className="text-xs text-[--ag-muted] mt-1">
+              Once candidates apply to your roles, you can record reviews here.
+            </p>
+            <Link to="/hr/jobs" className="inline-block mt-3 text-xs font-bold text-[--ag-accent] hover:underline">
+              Post a job →
+            </Link>
+          </div>
+        ) : reviews.length === 0 && !draft ? (
+          <div className="bg-[--ag-surface] border border-[--ag-border] p-10 text-center">
+            <FileText className="h-6 w-6 text-[--ag-muted] mx-auto mb-2" />
+            <p className="text-sm text-[--ag-text] font-medium">No reviews recorded yet</p>
+            <p className="text-xs text-[--ag-muted] mt-1">
+              {applicants.length} candidate{applicants.length === 1 ? "" : "s"} ready to review.
+            </p>
+            <button
+              onClick={() => setDraft(blankDraft())}
+              className="inline-flex items-center gap-1.5 mt-3 px-3 py-2 text-xs font-bold uppercase tracking-widest bg-[--ag-accent] border border-[--ag-accent] text-white"
+            >
+              <Plus className="h-3.5 w-3.5" /> Write the first review
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {reviews.map(r => {
+              const meta = RECOMMENDATION_META[r.recommendation];
+              return (
+                <div key={r.id} className="bg-[--ag-surface] border border-[--ag-border] p-4 group">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <Link
+                          to={`/hr/candidates/${r.candidate_id}`}
+                          className="font-bold text-[--ag-text] text-sm hover:text-[--ag-accent] transition-colors inline-flex items-center gap-1"
+                        >
+                          {r.candidate?.full_name || r.candidate?.email || "Candidate"}
+                          <ExternalLink className="h-3 w-3" />
+                        </Link>
+                        <span className={cn("text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 border", meta.classes)}>
+                          {meta.label}
+                        </span>
+                      </div>
+                      {r.candidate?.headline && (
+                        <p className="text-xs text-[--ag-muted] mt-0.5">{r.candidate.headline}</p>
+                      )}
+                      <div className="flex items-center gap-2 mt-1.5">
+                        <Stars value={r.overall_rating} />
+                        <span className="text-[11px] text-[--ag-muted] font-['JetBrains_Mono']">
+                          {r.overall_rating}/5 · {formatDate(r.created_at)}
+                        </span>
+                      </div>
                     </div>
+
+                    <button
+                      onClick={() => remove(r.id)}
+                      className="opacity-0 group-hover:opacity-100 text-[--ag-muted] hover:text-[--ag-danger] transition-all shrink-0"
+                      aria-label="Delete review"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Badge className={statusColors[review.status as keyof typeof statusColors]}>
-                      {review.status}
-                    </Badge>
-                    {review.status === 'completed' && (
-                      <Badge className={recommendationColors[review.recommendation as keyof typeof recommendationColors]}>
-                        {recommendationLabels[review.recommendation as keyof typeof recommendationLabels]}
-                      </Badge>
-                    )}
-                  </div>
+
+                  {(r.technical_skills || r.communication || r.experience_fit) && (
+                    <div className="flex flex-wrap gap-4 mt-3 pt-3 border-t border-[--ag-border]">
+                      {CRITERIA.map(c => r[c.key] ? (
+                        <span key={c.key} className="flex items-center gap-1.5">
+                          <span className="text-[11px] text-[--ag-muted]">{c.label}</span>
+                          <Stars value={r[c.key] as number} />
+                        </span>
+                      ) : null)}
+                    </div>
+                  )}
+
+                  {r.comments && (
+                    <p className="text-xs text-[--ag-muted] mt-3 leading-relaxed border-l-2 border-[--ag-accent]/30 pl-3">
+                      {r.comments}
+                    </p>
+                  )}
                 </div>
-              </CardHeader>
-              
-              <CardContent className="space-y-4">
-                {review.status === 'completed' && (
-                  <>
-                    {/* Overall Rating */}
-                    <div className="flex items-center gap-4">
-                      <div className="flex items-center gap-2">
-                        <Star className="h-5 w-5 text-warning fill-warning" />
-                        <span className="text-2xl font-bold">{review.overallRating.toFixed(1)}</span>
-                      </div>
-                      <div className="flex">
-                        {[1, 2, 3, 4, 5].map((star) => (
-                          <Star 
-                            key={star}
-                            className={`h-4 w-4 ${
-                              star <= review.overallRating 
-                                ? "text-warning fill-warning" 
-                                : "text-muted-foreground"
-                            }`}
-                          />
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Rating Breakdown */}
-                    <div className="grid sm:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <div className="flex justify-between text-sm">
-                          <span>Technical Skills</span>
-                          <span className="font-medium">{review.technicalSkills.toFixed(1)}/5</span>
-                        </div>
-                        <Progress value={review.technicalSkills * 20} className="h-2" />
-                      </div>
-                      
-                      <div className="space-y-2">
-                        <div className="flex justify-between text-sm">
-                          <span>Communication</span>
-                          <span className="font-medium">{review.communication.toFixed(1)}/5</span>
-                        </div>
-                        <Progress value={review.communication * 20} className="h-2" />
-                      </div>
-                      
-                      <div className="space-y-2">
-                        <div className="flex justify-between text-sm">
-                          <span>Experience</span>
-                          <span className="font-medium">{review.experience.toFixed(1)}/5</span>
-                        </div>
-                        <Progress value={review.experience * 20} className="h-2" />
-                      </div>
-                      
-                      <div className="space-y-2">
-                        <div className="flex justify-between text-sm">
-                          <span>Cultural Fit</span>
-                          <span className="font-medium">{review.culturalFit.toFixed(1)}/5</span>
-                        </div>
-                        <Progress value={review.culturalFit * 20} className="h-2" />
-                      </div>
-                    </div>
-
-                    {/* Comments */}
-                    {review.comments && (
-                      <div className="p-3 rounded-lg bg-muted/30">
-                        <p className="text-sm font-medium mb-1">Reviewer Comments</p>
-                        <p className="text-sm text-muted-foreground">{review.comments}</p>
-                      </div>
-                    )}
-                  </>
-                )}
-
-                {review.status === 'pending' && (
-                  <div className="text-center py-8">
-                    <Clock className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
-                    <p className="text-sm text-muted-foreground">Review pending completion</p>
-                  </div>
-                )}
-
-                <div className="flex items-center justify-between pt-4 border-t">
-                  <div className="text-xs text-muted-foreground">
-                    {review.status === 'completed' 
-                      ? `Reviewed on ${new Date(review.reviewDate).toLocaleDateString()}`
-                      : 'Awaiting review completion'
-                    }
-                  </div>
-                  <div className="flex gap-2">
-                    {review.status === 'pending' && (
-                      <Button size="sm">
-                        Complete Review
-                      </Button>
-                    )}
-                    {review.status === 'completed' && (
-                      <>
-                        <Button variant="outline" size="sm">
-                          <Eye className="h-3 w-3 mr-1" />
-                          View Details
-                        </Button>
-                        <Button size="sm">
-                          Edit Review
-                        </Button>
-                      </>
-                    )}
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </DashboardLayout>
   );
