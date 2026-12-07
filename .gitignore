@@ -31,3 +31,6 @@ dist-ssr
 # Build artifacts and misc
 src2.zip
 *.zip
+
+# UI redesign reference (read-only Stitch export, not product code)
+design/

@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Syne:wght@400..800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,87 +5,195 @@
 
 @layer base {
   :root {
-    /* ── Antigravity Light palette ── */
-    --ag-bg: #F8FAFC;
-    --ag-surface: #FFFFFF;
-    --ag-border: #E2E8F0;
-    --ag-accent: #0E7490;
-    --ag-accent-dim: #0E749010;
-    --ag-text: #0F172A;
-    --ag-muted: #64748B;
-    --ag-danger: #DC2626;
-    --ag-success: #16A34A;
+    color-scheme: light;
 
-    /* ── shadcn / Tailwind semantic tokens ── */
-    --background: 210 40% 98%;   /* #F8FAFC */
-    --foreground: 222 47% 11%;   /* #0F172A */
+    /* ─────────────────────────────────────────────────────────────────
+       DESIGN SYSTEM TOKENS  —  "Editorial Dual-Portal"
+
+       Quiet editorial surfaces: black is the anchor, each portal carries
+       exactly one accent (orange for students, azure for employers), and
+       nothing else is allowed to introduce colour.
+
+       These names are deliberately NOT the ones the design brief uses.
+       shadcn/ui already owns --border, --muted, --accent, --ring and
+       --card, and it reads them through hsl(), so defining --accent as a
+       hex would have produced hsl(#E85002) and silently blanked every
+       component that uses it. The brief's --accent is --portal-accent
+       here, its --border is --hairline, and so on.
+       ───────────────────────────────────────────────────────────────── */
+    --canvas: #F9F9F9;
+    --surface: #FFFFFF;
+    --surface-subtle: #F4F4F4;
+    --ink: #000000;
+    --dark-gray: #333333;
+    --text-muted: #646464;   /* lightest colour permitted for text */
+    --light-gray: #A7A7A7;   /* decorative strokes only, NEVER text */
+    --hairline: #E6E6E6;
+    --onyx: #141414;
+    --charcoal: #2B2B2B;
+
+    /* Reserved strictly for "needs action". Not a general warning colour. */
+    --attention: #B45309;
+    --attention-bg: #FEF3C7;
+    --attention-border: #F59E0B;
+
+    /* Neutral default: landing, auth, onboarding and 404 carry no portal
+       accent, so the accent variables fall back to the black anchor. */
+    --portal-accent: #000000;
+    --portal-on-accent: #FFFFFF;
+    --portal-tint: #F4F4F4;
+    --portal-text: #000000;
+    --portal-mid: #646464;
+    --portal-warm: #E6E6E6;
+    --portal-ring: #000000;
+    --portal-wash: none;
+    --portal-feature: linear-gradient(135deg, #000 0%, #333 100%);
+    --heat-0: #EDEDED;
+    --heat-1: #E6E6E6;
+    --heat-2: #A7A7A7;
+    --heat-3: #646464;
+    --heat-4: #333333;
+
+    /* ── shadcn/ui semantic tokens, retuned to the palette above ──────
+       Retheming these re-skins all 49 shadcn primitives at once. The
+       alternative — overriding colours component by component — would
+       have left any primitive we didn't touch wearing the old teal. */
+    --background: 0 0% 97.6%;      /* #F9F9F9 canvas */
+    --foreground: 0 0% 0%;         /* #000000 ink    */
 
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 0 0% 0%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
+    --popover-foreground: 0 0% 0%;
 
-    --primary: 193 82% 31%;      /* #0E7490 deep teal */
+    /* Black is the primary action colour; in-app primary buttons are
+       black pills. The accents are reserved for role signalling. */
+    --primary: 0 0% 0%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 214 32% 91%;
-    --secondary-foreground: 222 47% 11%;
+    --secondary: 0 0% 95.7%;       /* #F4F4F4 surface-subtle */
+    --secondary-foreground: 0 0% 0%;
 
-    --muted: 214 32% 91%;
-    --muted-foreground: 215 16% 47%; /* #64748B */
+    --muted: 0 0% 95.7%;
+    --muted-foreground: 0 0% 39.2%; /* #646464 */
 
-    --accent: 214 32% 91%;
-    --accent-foreground: 193 82% 31%;
+    --accent: 0 0% 95.7%;
+    --accent-foreground: 0 0% 0%;
 
-    --destructive: 0 72% 51%;    /* #DC2626 */
+    --destructive: 32 95% 37%;     /* #B45309 — see note below */
     --destructive-foreground: 0 0% 100%;
 
-    --border: 214 32% 91%;       /* #E2E8F0 */
-    --input: 214 32% 91%;
-    --ring: 193 82% 31%;
+    --border: 0 0% 90.2%;          /* #E6E6E6 */
+    --input: 0 0% 90.2%;
+    --ring: 0 0% 0%;
 
+    /* shadcn radius stays as it was. The design system's radii are
+       per-component (28/20/14/8/full), so they are applied in the
+       primitives rather than through this single global variable. */
     --radius: 0rem;
 
     --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 222 47% 11%;
-    --sidebar-primary: 193 82% 31%;
+    --sidebar-foreground: 0 0% 0%;
+    --sidebar-primary: 0 0% 0%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 214 32% 95%;
-    --sidebar-accent-foreground: 193 82% 31%;
-    --sidebar-border: 214 32% 91%;
-    --sidebar-ring: 193 82% 31%;
+    --sidebar-accent: 0 0% 95.7%;
+    --sidebar-accent-foreground: 0 0% 0%;
+    --sidebar-border: 0 0% 90.2%;
+    --sidebar-ring: 0 0% 0%;
 
-    /* ── Status / semantic colour tokens ── */
-    --warning: 32 95% 44%;       /* amber-600  #D97706 */
+    /* ── Status tokens ────────────────────────────────────────────────
+       The palette has no red and no green. Destructive, danger, warning
+       and "suspicious" all resolve to amber #B45309, which is the one
+       colour the system reserves for things needing attention. Success
+       states carry no colour of their own: they read as ordinary ink,
+       because a green tick would be the only green in the product. */
+    --warning: 32 95% 37%;
     --warning-foreground: 0 0% 100%;
-    --warning-light: 48 96% 95%;
+    --warning-light: 48 96% 89%;
 
-    --success: 142 71% 45%;      /* green-600  #16A34A */
+    --success: 0 0% 0%;
     --success-foreground: 0 0% 100%;
-    --success-light: 141 84% 95%;
+    --success-light: 0 0% 95.7%;
 
-    --danger: 0 72% 51%;         /* red-600    #DC2626 */
+    --danger: 32 95% 37%;
     --danger-foreground: 0 0% 100%;
-    --danger-light: 0 86% 97%;
+    --danger-light: 48 96% 89%;
 
-    --authentic: 142 71% 45%;    /* green = authentic */
-    --suspicious: 32 95% 44%;    /* amber = suspicious */
-    --flagged: 0 72% 51%;        /* red   = flagged   */
+    --authentic: 0 0% 0%;
+    --suspicious: 32 95% 37%;
+    --flagged: 32 95% 37%;
 
-    /* ── Decorative tokens ── */
+    /* ── Decorative ──────────────────────────────────────────────────
+       Shadows appear only on the active sidebar pill, the mobile bottom
+       bar, popovers, drawers and modals. Everything else is flat white
+       with a hairline. */
     --card-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.06);
-    --card-shadow-hover: 0 8px 24px -4px rgba(14, 116, 144, 0.18);
-    --metric-green: 142 71% 45%;
-    --metric-orange: 32 95% 44%;
-    --metric-purple: 262 83% 58%;
-    --metric-cyan: 193 82% 31%;
-    --score-glow: 0 0 40px rgba(14, 116, 144, 0.25);
+    --card-shadow-hover: 0 1px 3px 0 rgb(0 0 0 / 0.06);
+    --metric-green: 0 0% 0%;
+    --metric-orange: 32 95% 37%;
+    --metric-purple: 0 0% 20%;
+    --metric-cyan: 0 0% 39.2%;
+    --score-glow: none;
+
+    /* ── Legacy --ag-* tokens, repointed at the new palette ───────────
+       Kept alive so pages not yet migrated stay coherent instead of
+       rendering half-old, half-new. Removed in the cleanup phase once
+       nothing references them. */
+    --ag-bg: #F9F9F9;
+    --ag-surface: #FFFFFF;
+    --ag-border: #E6E6E6;
+    --ag-accent: #000000;
+    --ag-accent-dim: #00000010;
+    --ag-text: #000000;
+    --ag-muted: #646464;
+    --ag-danger: #B45309;
+    --ag-success: #000000;
   }
 
-  /* Force dark mode behavior for Antigravity */
+  /* ── Portal theming ────────────────────────────────────────────────
+     The shell sets data-portal, and every role-aware component reads the
+     --portal-* variables rather than naming a colour. That is what lets
+     one FitScore, one StatusPill and one activity chart serve both
+     portals instead of each being written twice. */
+  [data-portal="student"] {
+    --portal-accent: #E85002;
+    --portal-on-accent: #000000;  /* black on orange is 5.6:1; white is not */
+    --portal-tint: #FFE9DB;
+    --portal-text: #C10801;       /* orange at text sizes must be this, not #E85002 */
+    --portal-mid: #F16001;
+    --portal-warm: #D9C3AB;
+    --portal-ring: #E85002;
+    --portal-wash: radial-gradient(circle at 8% 6%, rgba(217,195,171,.45) 0%, rgba(255,233,219,.28) 28%, rgba(249,249,249,0) 58%);
+    --portal-feature: linear-gradient(135deg, #000 0%, #C10801 46%, #F16001 78%, #D9C3AB 100%);
+    --heat-0: #EDEDED;
+    --heat-1: #FFD9BF;
+    --heat-2: #FFA66B;
+    --heat-3: #F16001;
+    --heat-4: #A33800;
+  }
+
+  [data-portal="employer"] {
+    --portal-accent: #00638E;
+    --portal-on-accent: #FFFFFF;
+    --portal-tint: #BFD8E3;
+    --portal-text: #004A6B;
+    --portal-mid: #8CB9CC;
+    --portal-warm: #BFD8E3;
+    --portal-ring: #00638E;
+    --portal-wash: radial-gradient(circle at 8% 6%, rgba(191,216,227,.55) 0%, rgba(191,216,227,.25) 28%, rgba(249,249,249,0) 58%);
+    --portal-feature: linear-gradient(135deg, #000 0%, #004A6B 46%, #00638E 78%, #8CB9CC 100%);
+    --heat-0: #EDEDED;
+    --heat-1: #BFD8E3;
+    --heat-2: #8CB9CC;
+    --heat-3: #00638E;
+    --heat-4: #004A6B;
+  }
+
+  /* There is no dark theme. The class is kept only because shadcn's
+     darkMode:'class' config references it; it intentionally does nothing. */
   .dark {
-    color-scheme: dark;
+    color-scheme: light;
   }
 }
 
@@ -96,8 +203,16 @@
   }
 
   body {
-    @apply bg-[--ag-bg] text-[--ag-text] antialiased;
-    font-family: 'Geist', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    @apply bg-canvas text-ink antialiased;
+    font-family: "IBM Plex Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  /* Numerals in data contexts line up in columns. Applied here rather
+     than per-component so a mono class never renders proportional
+     figures by accident. */
+  .font-mono,
+  [class*="mono-"] {
+    font-variant-numeric: tabular-nums;
   }
 
   ::-webkit-scrollbar {
@@ -259,5 +374,23 @@
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
+  }
+}
+/* ──────────────────────────────────────────────────────────────────────
+   Reduced motion.
+
+   The design system allows only 150ms colour and opacity fades, but the
+   rules below also cover the legacy animations still in the codebase.
+   Broader than the per-animation list further up, and deliberately so:
+   anything added later is covered without having to remember to add it.
+   ────────────────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
