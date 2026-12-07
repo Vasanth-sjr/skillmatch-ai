@@ -220,7 +220,53 @@ stored value is selectable** (see the status-dropdown bug below).
 
 ### Phase 5 — Remaining pages ⏳
 
-### Phase 6 — Cleanup and hardening ⏳
+Done: career roadmap, skill reviews, mock interviews, consent notice,
+cross-role guard, ATS checker.
+
+Remaining: resume builder chrome (the A4 document is excluded, see
+"Deliberately left alone"), profile.
+
+**ATS checker** — four defects fixed alongside the restyle. The paste
+fallback carried `pointer-events-none` at every breakpoint but only
+dimmed at `lg:`, so on a phone it was a text box that silently
+swallowed every keystroke. The upload drop zone was a clickable `div`,
+unreachable by keyboard. The score word came from its own thresholds
+beside the letter grade computed from different ones. Issues and
+recommendations shared one amber treatment, so a suggestion looked like
+a fault. The explainer no longer calls the page "AI Resume Analysis":
+it is section detection, a verb list, seven regexes and the shared
+skill vocabulary, and it says so.
+
+### Phase 6 — Legibility and cleanup ⏳
+
+**6a — the employer portal in plain language.** Raised by the project
+owner against the Reports screen. The employer pages were written in
+the vocabulary of the people who built the scorer: "AMSCE confidence",
+"separation", "interpretable", "reviewer verdict vs evidence", "Domain
+15". A hiring manager has no way into any of it, and a disclosure
+nobody can read is not transparency — it only looks like it. The
+numbers and the refusals are unchanged; the words are not.
+
+- Reports now opens on the employer's own counts. The calibration panel
+  used to come first, so a methodological note about a score sat above
+  their application totals.
+- Fit components renamed: "Skills you asked for" / "Career direction" /
+  "Relevant certificates", derived from one list so the table and the
+  footnote cannot disagree.
+- A failed calibration query is now shown as a failure. It used to
+  return a grey note under a row of dashes, indistinguishable from
+  "nothing has happened yet".
+- Below the interpretability threshold the verdict comparison is a
+  sentence, not a bar. A bar at 26% built on one review gets read as
+  26% whatever the caption underneath says; the figures stay reachable
+  behind a disclosure.
+- The evidence panel dropped its own count — the line rendered
+  "sources corroborating" with no number. It reads "2 of 3 back this
+  up".
+
+Still to do: delete provably unused legacy CSS, re-run the §14 ban-list
+greps, wire sidebar sublines only where a real number exists, open the
+PR.
 
 ---
 
