@@ -1,3 +1,5 @@
+import { canonical } from "@/lib/skillVocabulary";
+
 export interface CandidateProfile {
   full_name: string | null;
   headline: string | null;
@@ -28,19 +30,30 @@ export interface FitBreakdown {
   missingSkills: string[];
 }
 
-function normSkill(s: string): string {
-  return s.toLowerCase().replace(/[\s.\-_]/g, "").replace(/js$/, "");
+/**
+ * Skill identity for matching, via the platform's shared canonicaliser.
+ *
+ * This used to normalise locally and then match with substring
+ * containment (`a.includes(b) || b.includes(a)`), which produced severe
+ * false positives — a role requiring Java matched every JavaScript
+ * developer, SQL matched NoSQL, Go matched MongoDB, and C matched
+ * almost everything. Fit scores were inflated across the board and the
+ * "missing skills" list was wrong in the candidate's favour.
+ *
+ * `canonical()` resolves genuine aliases through the shared SYNONYMS map
+ * (react.js → react, k8s → kubernetes, postgres → postgresql), so exact
+ * comparison keeps the real matches while dropping the accidental ones.
+ */
+function skillIdentity(s: string): string {
+  return canonical(s);
 }
 
 export function calcFitScore(candidate: CandidateProfile, job: JobRequirements): FitBreakdown {
-  const candNorms = new Set((candidate.skills ?? []).map(normSkill));
+  const candNorms = new Set((candidate.skills ?? []).map(skillIdentity));
 
   // 1. Skills match — 40 pts
   const required = job.required_skills ?? [];
-  const matchedSkills = required.filter((s) => {
-    const n = normSkill(s);
-    return [...candNorms].some((c) => c === n || c.includes(n) || n.includes(c));
-  });
+  const matchedSkills = required.filter((s) => candNorms.has(skillIdentity(s)));
   const missingSkills = required.filter((s) => !matchedSkills.includes(s));
   const skillsScore = required.length > 0
     ? Math.round((matchedSkills.length / required.length) * 40)
