@@ -70,9 +70,19 @@ const Register = () => {
         });
 
         if (error) {
+            // Supabase inserts the auth user BEFORE attempting the
+            // confirmation email, and a profile row is created by trigger
+            // on that insert. So when delivery fails the account usually
+            // exists — and "Registration failed" sends the user off to
+            // sign up again, where they hit "User already registered" and
+            // have no idea why.
+            const deliveryFailed = /sending.*email|smtp|email.*(not sent|failed)/i.test(error.message);
+
             toast({
-                title: "Registration failed",
-                description: error.message,
+                title: deliveryFailed ? "Account created, but no email went out" : "Registration failed",
+                description: deliveryFailed
+                    ? "We couldn't send your confirmation email, so the account can't be activated. Ask whoever set this up to check the email settings — signing up again won't help."
+                    : error.message,
                 variant: "destructive",
             });
         } else if (data.session) {
