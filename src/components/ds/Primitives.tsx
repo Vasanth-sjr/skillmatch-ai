@@ -1,12 +1,12 @@
 // Small shared pieces: tags, stat blocks, progress, filter pills,
-// pagination and the page header.
+// pagination, selects and the page header.
 //
 // These are here rather than inlined on pages because the first pass of
 // this design drifted — the same stat block was hand-rolled on four
 // screens with four different label sizes. One definition each.
 
 import { ReactNode } from "react";
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { EvidenceSquare } from "@/components/ds/EvidenceMarker";
 import { EvidenceTier } from "@/lib/design/presentation";
@@ -283,6 +283,79 @@ export function Inset({ children, className }: { children: ReactNode; className?
   return (
     <div className={cn("rounded-input bg-surface-subtle p-md min-w-0", className)}>
       {children}
+    </div>
+  );
+}
+
+/**
+ * A native `<select>` wearing the design system.
+ *
+ * Native on purpose: a Radix listbox is better looking but a status
+ * dropdown that lives inside a scrolling list of candidates is exactly
+ * where a portalled popover misbehaves, and on a phone the OS picker is
+ * genuinely the better control.
+ *
+ * ── IT GUARANTEES THE CURRENT VALUE IS SELECTABLE ───────────────────
+ *
+ * The audit found a status dropdown reading "Applied" for a candidate
+ * whose stored status was something else: the component rendered a
+ * fixed option list, the real value was not in it, and the browser fell
+ * back to showing the first option. A recruiter then saw the wrong
+ * current state and could overwrite it by touching nothing. So any
+ * value not present in `options` is appended as its own option rather
+ * than silently dropped.
+ */
+export function Select({
+  value,
+  onChange,
+  options,
+  label,
+  disabled,
+  size = "md",
+  className,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  options: { value: string; label: string }[];
+  /** Required: an unlabelled select is unusable to a screen reader. */
+  label: string;
+  disabled?: boolean;
+  size?: "sm" | "md";
+  className?: string;
+}) {
+  const known = options.some(o => o.value === value);
+  const all = known
+    ? options
+    : [...options, { value, label: value === "" ? "Not set" : value }];
+
+  return (
+    <div className={cn("relative min-w-0", className)}>
+      <select
+        value={value}
+        onChange={e => onChange(e.target.value)}
+        disabled={disabled}
+        aria-label={label}
+        className={cn(
+          "w-full appearance-none rounded-input border border-hairline bg-surface text-ink",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)]",
+          "disabled:opacity-50 disabled:cursor-not-allowed",
+          "transition-colors duration-state-change",
+          size === "sm" ? "h-8 pl-2.5 pr-8 text-label-md" : "h-10 pl-3 pr-9 text-body-md",
+        )}
+      >
+        {all.map(o => (
+          <option key={o.value} value={o.value}>{o.label}</option>
+        ))}
+      </select>
+      {/* One caret, ours. The old markup kept the native arrow and drew
+          a second chevron on top of it. */}
+      <ChevronDown
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted-foreground",
+          size === "sm" ? "right-2 h-3.5 w-3.5" : "right-3 h-4 w-4",
+        )}
+      />
     </div>
   );
 }

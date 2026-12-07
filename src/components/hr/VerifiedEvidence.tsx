@@ -11,6 +11,11 @@
 // Concretely: a skill with little backing reads "1 of 4 sources", not
 // "Low confidence". The distinction matters because most gaps are
 // candidates who simply haven't taken a mock interview yet.
+//
+// The redesign kept all of that and dropped the colour ramp on the skill
+// score: a figure that turned from green through amber to gray as it
+// fell was reading as a verdict on the candidate, which is precisely
+// what the copy above spends three paragraphs denying.
 
 import { useState } from "react";
 import { ShieldCheck, ChevronDown, Award, Info, Clock } from "lucide-react";
@@ -18,39 +23,61 @@ import { CandidateSkillEvidence, CandidateCertificate } from "@/lib/amsce/candid
 import { CAREER_PATHS, CareerPathKey } from "@/data/careerPaths";
 import { oldestAssessment } from "@/lib/amsce/confidenceStaleness";
 import { cn } from "@/lib/utils";
+import { Card } from "@/components/ds/Primitives";
+import { EvidenceSquare } from "@/components/ds/EvidenceMarker";
+import { EvidenceTier, pluralize } from "@/lib/design/presentation";
 
-const TRUST_PRESENTATION: Record<CandidateCertificate["trustLevel"], { label: string; classes: string }> = {
+/**
+ * Each trust level in the design system's own three markers.
+ *
+ * `disputed` has no marker, because there is no evidence to mark — it
+ * carries the attention colour and says plainly what happened.
+ */
+const TRUST_PRESENTATION: Record<
+  CandidateCertificate["trustLevel"],
+  { label: string; tier?: EvidenceTier; classes: string }
+> = {
   verified: {
     label: "Issuer verified",
-    classes: "bg-[--ag-success]/10 border-[--ag-success]/40 text-[--ag-success]",
+    tier: "verified",
+    classes: "bg-surface-subtle text-ink",
   },
   corroborated: {
     label: "Document checked",
-    classes: "bg-[--ag-accent]/10 border-[--ag-accent]/40 text-[--ag-accent]",
+    tier: "corroborated",
+    classes: "bg-surface-subtle text-ink",
   },
   self_reported: {
     label: "Self-reported",
-    classes: "bg-[--ag-border]/40 border-[--ag-border] text-[--ag-muted]",
+    tier: "self-reported",
+    classes: "bg-surface-subtle text-muted-foreground",
   },
   disputed: {
     label: "Could not confirm",
-    classes: "bg-[--ag-danger]/10 border-[--ag-danger]/40 text-[--ag-danger]",
+    classes: "bg-attention-bg text-attention",
   },
 };
 
+/**
+ * How many of this skill's evidence sources actually have something.
+ *
+ * Square-cornered on purpose: the design system keeps every evidence
+ * marker at zero radius so evidence never looks like a pill or a tag.
+ */
 function EvidenceBar({ withEvidence, total }: { withEvidence: number; total: number }) {
   return (
-    <span className="inline-flex items-center gap-1" title={`${withEvidence} of ${total} evidence sources`}>
+    <span
+      className="inline-flex items-center gap-1"
+      title={`${withEvidence} of ${total} evidence sources`}
+    >
       {Array.from({ length: total }, (_, i) => (
         <span
           key={i}
-          className={cn(
-            "block w-1.5 h-3",
-            i < withEvidence ? "bg-[--ag-accent]" : "bg-[--ag-border]",
-          )}
+          aria-hidden="true"
+          className={cn("block w-1.5 h-3", i < withEvidence ? "bg-portal" : "bg-hairline")}
         />
       ))}
-      <span className="text-[11px] font-mono text-[--ag-muted] ml-1">
+      <span className="ml-1 font-mono text-mono-score tabular-nums text-muted-foreground">
         {withEvidence}/{total}
       </span>
     </span>
@@ -62,13 +89,13 @@ function SkillRow({ evidence }: { evidence: CandidateSkillEvidence }) {
   const hasSupport = evidence.supportingEvidence.length > 0;
 
   return (
-    <div className="py-2.5 border-b border-[--ag-border] last:border-0">
-      <div className="flex items-center gap-3">
+    <div className="py-sm border-b border-hairline last:border-0">
+      <div className="flex items-center gap-md">
         <div className="flex-1 min-w-0">
-          <p className="text-sm text-[--ag-text] font-medium truncate">{evidence.skill}</p>
-          <div className="flex items-center gap-2 mt-1">
+          <p className="text-title-md text-ink truncate" title={evidence.skill}>{evidence.skill}</p>
+          <div className="flex items-center gap-sm mt-1 flex-wrap">
             <EvidenceBar withEvidence={evidence.sourcesWithEvidence} total={evidence.totalSources} />
-            <span className="text-[11px] text-[--ag-muted]">
+            <span className="text-body-sm text-muted-foreground">
               {evidence.sourcesWithEvidence === 0
                 ? "no independent evidence yet"
                 : `${evidence.sourcesWithEvidence === 1 ? "source" : "sources"} corroborating`}
@@ -77,36 +104,38 @@ function SkillRow({ evidence }: { evidence: CandidateSkillEvidence }) {
         </div>
 
         <div className="text-right shrink-0">
-          <div className={cn(
-            "text-lg font-mono font-semibold leading-none",
-            evidence.skillScore >= 4 ? "text-[--ag-success]" :
-            evidence.skillScore >= 3 ? "text-[--ag-accent]" :
-            evidence.skillScore >= 2 ? "text-[--ag-warning]" : "text-[--ag-muted]",
-          )}>
+          <p className="font-mono text-mono-score tabular-nums text-ink leading-none">
             {evidence.skillScore.toFixed(1)}
-          </div>
+            <span className="text-muted-foreground">/5</span>
+          </p>
           {evidence.selfRating !== null && (
-            <div className="text-[10px] text-[--ag-muted] mt-0.5">
+            <p className="mt-0.5 text-body-sm text-muted-foreground">
               self-rated {evidence.selfRating}
-            </div>
+            </p>
           )}
         </div>
 
         {hasSupport && (
           <button
+            type="button"
             onClick={() => setOpen(o => !o)}
-            className="text-[--ag-muted] hover:text-[--ag-accent] transition-colors shrink-0"
-            aria-label="Show supporting evidence"
+            aria-expanded={open}
+            aria-label={`Supporting evidence for ${evidence.skill}`}
+            className={cn(
+              "shrink-0 text-muted-foreground hover:text-ink rounded-full p-1",
+              "transition-colors duration-state-change",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)]",
+            )}
           >
-            <ChevronDown className={cn("h-4 w-4 transition-transform", open && "rotate-180")} />
+            <ChevronDown aria-hidden="true" className={cn("h-4 w-4 transition-transform duration-state-change", open && "rotate-180")} />
           </button>
         )}
       </div>
 
       {open && hasSupport && (
-        <ul className="mt-2 space-y-1 border-l-2 border-[--ag-accent]/30 pl-3">
+        <ul className="mt-sm space-y-1 border-l-2 border-portal pl-md">
           {evidence.supportingEvidence.map((line, i) => (
-            <li key={i} className="text-[11px] text-[--ag-muted]">{line}</li>
+            <li key={i} className="text-body-sm text-muted-foreground">{line}</li>
           ))}
         </ul>
       )}
@@ -141,13 +170,14 @@ export function VerifiedEvidence({
   const staleness = oldestAssessment(skills.map(s => s.lastComputedAt));
 
   return (
-    <div className="bg-[--ag-surface] border border-[--ag-border] p-5 space-y-4">
+    <Card className="space-y-md">
       <div>
-        <h2 className="font-semibold text-[--ag-text] text-sm flex items-center gap-2">
-          <ShieldCheck className="h-4 w-4 text-[--ag-accent]" /> Evidence Summary
+        <h2 className="text-title-lg text-ink flex items-center gap-2">
+          <ShieldCheck aria-hidden="true" className="h-4 w-4 text-portal-text" />
+          Evidence summary
         </h2>
-        <p className="text-[11px] text-[--ag-muted] mt-1 flex items-start gap-1.5">
-          <Info className="h-3 w-3 mt-0.5 shrink-0" />
+        <p className="mt-1 text-body-sm text-muted-foreground flex items-start gap-1.5">
+          <Info aria-hidden="true" className="h-3.5 w-3.5 mt-0.5 shrink-0" />
           Shows what this platform could independently corroborate. Sparse evidence
           usually means a candidate hasn't completed those activities yet — it isn't
           a judgement about them.
@@ -156,51 +186,50 @@ export function VerifiedEvidence({
 
       {skills.length > 0 && staleness.level !== "fresh" && (
         <p className={cn(
-          "text-[11px] flex items-start gap-1.5 px-2 py-1.5 border",
+          "flex items-start gap-1.5 rounded-input px-3 py-2 text-body-sm",
           staleness.level === "stale"
-            ? "bg-[--ag-warning]/10 border-[--ag-warning]/30 text-[--ag-warning]"
-            : "bg-[--ag-border]/30 border-[--ag-border] text-[--ag-muted]",
+            ? "bg-attention-bg text-attention"
+            : "bg-surface-subtle text-muted-foreground",
         )}>
-          <Clock className="h-3 w-3 mt-0.5 shrink-0" />
+          <Clock aria-hidden="true" className="h-3.5 w-3.5 mt-0.5 shrink-0" />
           Last assessed {staleness.label}. Skills and evidence may have moved on since.
         </p>
       )}
 
       {certificates.length > 0 && (
         <div>
-          <p className="text-xs font-semibold text-[--ag-muted] mb-2 flex items-center gap-1.5">
-            <Award className="h-3.5 w-3.5" /> Certifications
+          <p className="mb-sm text-label-md text-ink flex items-center gap-1.5">
+            <Award aria-hidden="true" className="h-3.5 w-3.5" /> Certifications
           </p>
-          <div className="space-y-1.5">
+          <ul className="space-y-sm">
             {certificates.map((c, i) => {
               const p = TRUST_PRESENTATION[c.trustLevel];
               return (
-                <div key={i} className="flex items-center justify-between gap-2">
+                <li key={i} className="flex items-center justify-between gap-sm">
                   <div className="min-w-0">
-                    <p className="text-xs text-[--ag-text] truncate">{c.name}</p>
-                    {c.issuer && <p className="text-[10px] text-[--ag-muted]">{c.issuer}</p>}
+                    <p className="text-body-md text-ink truncate" title={c.name}>{c.name}</p>
+                    {c.issuer && <p className="text-body-sm text-muted-foreground truncate">{c.issuer}</p>}
                   </div>
                   <span className={cn(
-                    "text-[10px] font-semibold  px-1.5 py-0.5 border shrink-0",
+                    "shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-label-md",
                     p.classes,
                   )}>
+                    {p.tier && <EvidenceSquare tier={p.tier} />}
                     {p.label}
                   </span>
-                </div>
+                </li>
               );
             })}
-          </div>
+          </ul>
         </div>
       )}
 
       {visible.length > 0 && (
         <div>
-          <p className="text-xs font-semibold text-[--ag-muted] mb-1">
-            Assessed Skills
+          <p className="text-label-md text-ink">
+            Assessed skills
             {skills[0] && (
-              <span className="font-normal normal-case tracking-normal ml-1">
-                · {pathLabel(skills[0].careerPath)}
-              </span>
+              <span className="text-muted-foreground"> · {pathLabel(skills[0].careerPath)}</span>
             )}
           </p>
           <div>
@@ -210,22 +239,24 @@ export function VerifiedEvidence({
       )}
 
       {corroborated.length === 0 && unevidenced.length > 0 && !showAll && (
-        <p className="text-xs text-[--ag-muted]">
-          This candidate has self-assessed {unevidenced.length} skills, but hasn't yet
+        <p className="text-body-sm text-muted-foreground">
+          This candidate has self-assessed {pluralize(unevidenced.length, "skill")}, but hasn't yet
           completed activities the platform can corroborate against.
         </p>
       )}
 
       {(corroborated.length > 8 || unevidenced.length > 0) && (
         <button
+          type="button"
           onClick={() => setShowAll(a => !a)}
-          className="text-xs font-semibold text-[--ag-accent] hover:underline"
+          className={cn(
+            "text-label-md text-ink underline underline-offset-4 rounded-cta",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2",
+          )}
         >
-          {showAll
-            ? "Show less"
-            : `Show all ${skills.length} assessed skills`}
+          {showAll ? "Show less" : `Show all ${pluralize(skills.length, "assessed skill")}`}
         </button>
       )}
-    </div>
+    </Card>
   );
 }

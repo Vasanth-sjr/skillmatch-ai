@@ -1,3 +1,10 @@
+// One candidate, in full.
+//
+// This is the screen a hiring decision gets made on, so it leads with
+// corroborated evidence and the candidate's own words, and keeps the
+// status control beside the application it belongs to rather than
+// floating at the top of the page.
+
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { DashboardLayout } from "@/components/hr/DashboardLayout";
@@ -6,8 +13,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { CAREER_PATHS, CareerPathKey } from "@/data/careerPaths";
 import {
-  ArrowLeft, User, Briefcase, GraduationCap, Globe, Github, Linkedin,
-  MapPin, Mail, CheckCircle2, ChevronDown,
+  ArrowLeft, Briefcase, GraduationCap, Globe, Github, Linkedin,
+  MapPin, Mail,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { VerifiedEvidence } from "@/components/hr/VerifiedEvidence";
@@ -17,6 +24,11 @@ import {
 } from "@/lib/amsce/candidateEvidence";
 import { CandidateAnswers } from "@/components/hr/CandidateAnswers";
 import { recordHiringOutcome, HiringOutcome } from "@/lib/amsce/outcomeFeedback";
+import { PageHeader, Card, Inset, Tag, Select } from "@/components/ds/Primitives";
+import { StatusPill } from "@/components/ds/StatusPill";
+import { EvidenceLegend } from "@/components/ds/EvidenceMarker";
+import { EmptyState, SkeletonBlock, LoadingRegion } from "@/components/ds/States";
+import { initials } from "@/lib/design/presentation";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -48,16 +60,12 @@ interface ApplicationRow {
 const STATUSES = ["applied", "reviewing", "shortlisted", "rejected", "hired"] as const;
 type Status = typeof STATUSES[number];
 
-const STATUS_STYLES: Record<Status, string> = {
-  applied:     "bg-[--ag-accent]/10 text-[--ag-accent] border-[--ag-accent]/30",
-  reviewing:   "bg-yellow-50 text-yellow-700 border-yellow-200",
-  shortlisted: "bg-green-50 text-green-700 border-green-200",
-  rejected:    "bg-red-50 text-red-600 border-red-200",
-  hired:       "bg-purple-50 text-purple-700 border-purple-200",
-};
+const sentenceCase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const STATUS_OPTIONS = STATUSES.map(s => ({ value: s, label: sentenceCase(s) }));
 
-function relativeDate(iso: string) {
+function longDate(iso: string) {
   const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
   return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 }
 
@@ -73,6 +81,46 @@ function eduLabel(e: any) {
   const start = e.startYear ?? "";
   const end = e.endYear ?? e.year ?? "";
   return [start, end].filter(Boolean).join(" – ");
+}
+
+/** A profile link, only ever rendered when the candidate supplied one. */
+function ProfileLink({ href, icon: Icon, children }: { href: string; icon: typeof Globe; children: string }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={cn(
+        "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full",
+        "bg-surface-subtle text-label-md text-ink",
+        "hover:bg-portal-tint transition-colors duration-state-change",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2",
+      )}
+    >
+      <Icon aria-hidden="true" className="h-3.5 w-3.5" />
+      {children}
+    </a>
+  );
+}
+
+function SectionCard({
+  title,
+  icon: Icon,
+  children,
+}: {
+  title: string;
+  icon?: typeof Globe;
+  children: React.ReactNode;
+}) {
+  return (
+    <Card>
+      <h2 className="text-title-lg text-ink mb-md flex items-center gap-2">
+        {Icon && <Icon aria-hidden="true" className="h-4 w-4 text-portal-text" />}
+        {title}
+      </h2>
+      {children}
+    </Card>
+  );
 }
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
@@ -136,7 +184,7 @@ export default function CandidateView() {
     load();
   }, [id, user]);
 
-  const updateStatus = async (appId: string, newStatus: Status) => {
+  const updateStatus = async (appId: string, newStatus: string) => {
     setUpdating(appId);
     const { error } = await (supabase as any)
       .from("applications")
@@ -147,7 +195,7 @@ export default function CandidateView() {
       toast({ title: "Update failed", description: error.message, variant: "destructive" });
     } else {
       setApplications(prev => prev.map(a => a.id === appId ? { ...a, status: newStatus } : a));
-      toast({ title: `Status → ${newStatus}` });
+      toast({ title: `Status updated to ${sentenceCase(newStatus)}` });
 
       // Freeze what AMSCE said at the moment of the decision. Reading the
       // live scores later would show what the engine thinks now, not what
@@ -164,16 +212,31 @@ export default function CandidateView() {
 
   const goalPath = candidate?.career_goal ? CAREER_PATHS[candidate.career_goal as CareerPathKey] : null;
 
+  const backLink = (
+    <button
+      type="button"
+      onClick={() => navigate("/hr/candidates")}
+      className={cn(
+        "inline-flex items-center gap-2 text-label-md text-muted-foreground",
+        "hover:text-ink transition-colors duration-state-change rounded-cta",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2",
+      )}
+    >
+      <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> Back to candidates
+    </button>
+  );
+
   if (loading) {
     return (
       <DashboardLayout>
-        <div className="space-y-4 animate-pulse">
-          <div className="h-8 w-32 bg-[--ag-surface]" />
-          <div className="h-40 bg-[--ag-surface] border border-[--ag-border]" />
-          <div className="grid lg:grid-cols-3 gap-4">
-            {[1, 2, 3].map(i => <div key={i} className="h-48 bg-[--ag-surface] border border-[--ag-border]" />)}
+        <LoadingRegion label="Loading candidate">
+          <div className="space-y-md">
+            <SkeletonBlock className="h-40 w-full rounded-card" />
+            <div className="grid lg:grid-cols-3 gap-md">
+              {[0, 1, 2].map(i => <SkeletonBlock key={i} className="h-48 w-full rounded-card" />)}
+            </div>
           </div>
-        </div>
+        </LoadingRegion>
       </DashboardLayout>
     );
   }
@@ -181,201 +244,190 @@ export default function CandidateView() {
   if (!candidate) {
     return (
       <DashboardLayout>
-        <div className="text-center py-20 border border-dashed border-[--ag-border]">
-          <User className="h-10 w-10 text-[--ag-border] mx-auto mb-4" />
-          <p className="font-semibold text-[--ag-muted]">Candidate not found</p>
-          <button onClick={() => navigate("/hr/candidates")}
-            className="mt-4 text-xs text-[--ag-accent] hover:underline">← Back to candidates</button>
-        </div>
+        <div className="mb-md">{backLink}</div>
+        <Card>
+          <EmptyState
+            title="Candidate not found"
+            description="This profile may have been removed, or the link may be wrong."
+          />
+        </Card>
       </DashboardLayout>
     );
   }
 
+  const name = candidate.full_name ?? candidate.email ?? "Unnamed candidate";
+
   return (
     <DashboardLayout>
-      <div className="space-y-6">
+      <div className="mb-md">{backLink}</div>
 
-        {/* Back */}
-        <button onClick={() => navigate("/hr/candidates")}
-          className="inline-flex items-center gap-2 text-xs font-semibold text-[--ag-muted] hover:text-[--ag-accent] transition-colors">
-          <ArrowLeft className="h-3.5 w-3.5" /> Back to candidates
-        </button>
+      <PageHeader
+        title={name}
+        subtitle={candidate.headline ?? undefined}
+      />
 
-        {/* Identity card */}
-        <div className="bg-[--ag-surface] border border-[--ag-border] p-6">
-          <div className="flex items-start gap-5">
-            <div className="h-14 w-14 bg-[--ag-accent-dim] flex items-center justify-center shrink-0 font-semibold text-xl text-[--ag-accent]">
-              {candidate.full_name ? candidate.full_name.charAt(0).toUpperCase() : "?"}
-            </div>
-            <div className="flex-1 min-w-0">
-              <h1 className="text-2xl font-semibold text-[--ag-text]">{candidate.full_name ?? "Unknown"}</h1>
-              {candidate.headline && <p className="text-[--ag-muted] mt-0.5">{candidate.headline}</p>}
-              <div className="flex flex-wrap gap-3 mt-2 text-xs text-[--ag-muted]">
+      <div className="space-y-md">
+        {/* ── Identity ─────────────────────────────────────────────── */}
+        <Card>
+          <div className="flex items-start gap-md flex-wrap">
+            <span
+              aria-hidden="true"
+              className="shrink-0 inline-flex items-center justify-center h-14 w-14 rounded-full bg-surface-subtle text-title-lg text-ink"
+            >
+              {initials(name)}
+            </span>
+
+            <div className="flex-1 min-w-0 space-y-sm">
+              <div className="flex flex-wrap gap-x-lg gap-y-1 text-body-sm text-muted-foreground">
                 {candidate.email && (
-                  <span className="flex items-center gap-1"><Mail className="h-3 w-3" /> {candidate.email}</span>
-                )}
-                {candidate.location && (
-                  <span className="flex items-center gap-1"><MapPin className="h-3 w-3" /> {candidate.location}</span>
-                )}
-                {goalPath && (
-                  <span className="flex items-center gap-1 font-semibold text-[--ag-accent]">
-                    {goalPath.emoji} {goalPath.label}
+                  <span className="inline-flex items-center gap-1.5 min-w-0">
+                    <Mail aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                    <span className="font-mono text-mono-score truncate" title={candidate.email}>{candidate.email}</span>
                   </span>
                 )}
-              </div>
-              <div className="flex gap-3 mt-3">
-                {candidate.linkedin_url && (
-                  <a href={candidate.linkedin_url} target="_blank" rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 text-xs font-semibold text-[--ag-accent] hover:underline">
-                    <Linkedin className="h-3.5 w-3.5" /> LinkedIn
-                  </a>
+                {candidate.location && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin aria-hidden="true" className="h-3.5 w-3.5" /> {candidate.location}
+                  </span>
                 )}
-                {candidate.github_url && (
-                  <a href={candidate.github_url} target="_blank" rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 text-xs font-semibold text-[--ag-accent] hover:underline">
-                    <Github className="h-3.5 w-3.5" /> GitHub
-                  </a>
-                )}
-                {candidate.portfolio_url && (
-                  <a href={candidate.portfolio_url} target="_blank" rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 text-xs font-semibold text-[--ag-accent] hover:underline">
-                    <Globe className="h-3.5 w-3.5" /> Portfolio
-                  </a>
+                {goalPath && (
+                  <span>Goal: <span className="text-ink">{goalPath.label}</span></span>
                 )}
               </div>
+
+              {(candidate.linkedin_url || candidate.github_url || candidate.portfolio_url) && (
+                <div className="flex flex-wrap gap-2">
+                  {candidate.linkedin_url && <ProfileLink href={candidate.linkedin_url} icon={Linkedin}>LinkedIn</ProfileLink>}
+                  {candidate.github_url && <ProfileLink href={candidate.github_url} icon={Github}>GitHub</ProfileLink>}
+                  {candidate.portfolio_url && <ProfileLink href={candidate.portfolio_url} icon={Globe}>Portfolio</ProfileLink>}
+                </div>
+              )}
             </div>
           </div>
-        </div>
+        </Card>
 
-        <div className="grid lg:grid-cols-3 gap-6">
-          {/* Left column: Skills + Bio */}
-          <div className="space-y-5">
-
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-md items-start">
+          {/* ── Evidence and profile ───────────────────────────────── */}
+          <div className="lg:col-span-2 space-y-md min-w-0">
             <VerifiedEvidence skills={skillEvidence} certificates={certificates} />
 
             <CandidateAnswers answers={answers} />
 
-            {/* Skills */}
+            {candidate.bio && (
+              <SectionCard title="About">
+                <p className="text-body-md text-muted-foreground leading-relaxed">{candidate.bio}</p>
+              </SectionCard>
+            )}
+
             {candidate.skills?.length > 0 && (
-              <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
-                <h2 className="font-semibold text-[--ag-text] text-sm mb-3">Skills</h2>
+              <SectionCard title="Skills they list">
+                {/* Self-reported, and marked as such. The corroborated
+                    subset is shown by VerifiedEvidence above; repeating
+                    a tick here would imply all of these are proven. */}
                 <div className="flex flex-wrap gap-1.5">
                   {candidate.skills.map(s => (
-                    <span key={s} className={cn(
-                      "text-xs px-2.5 py-1 border font-semibold ",
-                      goalPath && goalPath.coreSkills?.includes(s)
-                        ? "bg-[--ag-accent-dim] border-[--ag-accent]/30 text-[--ag-accent]"
-                        : "bg-[--ag-bg] border-[--ag-border] text-[--ag-muted]"
-                    )}>
+                    <Tag
+                      key={s}
+                      tier="self-reported"
+                      className={goalPath?.coreSkills?.includes(s) ? "bg-portal-tint" : undefined}
+                    >
                       {s}
-                    </span>
+                    </Tag>
                   ))}
                 </div>
-              </div>
+                {goalPath && (
+                  <p className="mt-sm text-body-sm text-muted-foreground">
+                    Highlighted skills are core to their stated goal, {goalPath.label}.
+                  </p>
+                )}
+              </SectionCard>
             )}
 
-            {/* About */}
-            {candidate.bio && (
-              <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
-                <h2 className="font-semibold text-[--ag-text] text-sm mb-3">About</h2>
-                <p className="text-sm text-[--ag-muted] leading-relaxed">{candidate.bio}</p>
-              </div>
-            )}
-          </div>
-
-          {/* Middle: Experience + Education */}
-          <div className="space-y-5">
-
-            {/* Experience */}
             {candidate.experience?.length > 0 && (
-              <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
-                <h2 className="font-semibold text-[--ag-text] text-sm mb-3 flex items-center gap-2">
-                  <Briefcase className="h-4 w-4 text-[--ag-accent]" /> Experience
-                </h2>
-                <div className="space-y-4">
+              <SectionCard title="Experience" icon={Briefcase}>
+                <ol className="space-y-md">
                   {candidate.experience.map((e: any, i: number) => (
-                    <div key={e.id ?? i} className="border-l-2 border-[--ag-accent]/30 pl-3">
-                      <p className="font-semibold text-[--ag-text] text-sm">{e.title}</p>
-                      <p className="text-xs font-semibold text-[--ag-accent]">{e.company}</p>
-                      <p className="text-xs text-[--ag-muted] mt-0.5">{expLabel(e)}</p>
+                    <li key={e.id ?? i} className="border-l-2 border-portal pl-md">
+                      <p className="text-title-md text-ink">{e.title}</p>
+                      <p className="text-body-md text-portal-text">{e.company}</p>
+                      <p className="font-mono text-mono-score text-muted-foreground mt-0.5">{expLabel(e)}</p>
                       {e.description && (
-                        <p className="text-xs text-[--ag-muted] mt-1 leading-relaxed">{e.description}</p>
+                        <p className="mt-1 text-body-sm text-muted-foreground leading-relaxed">{e.description}</p>
                       )}
-                    </div>
+                    </li>
                   ))}
-                </div>
-              </div>
+                </ol>
+              </SectionCard>
             )}
 
-            {/* Education */}
             {candidate.education?.length > 0 && (
-              <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
-                <h2 className="font-semibold text-[--ag-text] text-sm mb-3 flex items-center gap-2">
-                  <GraduationCap className="h-4 w-4 text-[--ag-accent]" /> Education
-                </h2>
-                <div className="space-y-4">
+              <SectionCard title="Education" icon={GraduationCap}>
+                <ol className="space-y-md">
                   {candidate.education.map((e: any, i: number) => (
-                    <div key={e.id ?? i} className="border-l-2 border-[--ag-accent]/30 pl-3">
-                      <p className="font-semibold text-[--ag-text] text-sm">{e.degree}</p>
-                      {e.fieldOfStudy && <p className="text-xs text-[--ag-muted]">{e.fieldOfStudy}</p>}
-                      <p className="text-xs font-semibold text-[--ag-accent]">{e.institution}</p>
-                      <p className="text-xs text-[--ag-muted] mt-0.5">{eduLabel(e)}</p>
-                    </div>
+                    <li key={e.id ?? i} className="border-l-2 border-portal pl-md">
+                      <p className="text-title-md text-ink">{e.degree}</p>
+                      {e.fieldOfStudy && <p className="text-body-sm text-muted-foreground">{e.fieldOfStudy}</p>}
+                      <p className="text-body-md text-portal-text">{e.institution}</p>
+                      <p className="font-mono text-mono-score text-muted-foreground mt-0.5">{eduLabel(e)}</p>
+                    </li>
                   ))}
-                </div>
-              </div>
+                </ol>
+              </SectionCard>
             )}
           </div>
 
-          {/* Right: Applications + Status management */}
-          <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
-            <h2 className="font-semibold text-[--ag-text] text-sm mb-4 flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-[--ag-accent]" /> Applications
-            </h2>
+          {/* ── Their applications to your roles ───────────────────── */}
+          <div className="min-w-0 lg:sticky lg:top-24">
+            <SectionCard title="Applications to your roles">
+              {applications.length === 0 ? (
+                <EmptyState
+                  title="None yet"
+                  description="This candidate has not applied to any of your postings."
+                />
+              ) : (
+                <ul className="space-y-md">
+                  {applications.map(app => (
+                    <li key={app.id}>
+                      <Inset className="space-y-sm">
+                        <div>
+                          <p className="text-title-md text-ink">{app.job?.title ?? "A removed posting"}</p>
+                          <p className="font-mono text-mono-score text-muted-foreground">
+                            Applied {longDate(app.applied_at)}
+                          </p>
+                        </div>
 
-            {applications.length === 0 ? (
-              <div className="text-center py-8">
-                <p className="text-sm text-[--ag-muted]">No applications to your jobs</p>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {applications.map(app => (
-                  <div key={app.id} className="border border-[--ag-border] p-4 bg-[--ag-bg]">
-                    <p className="font-semibold text-[--ag-text] text-sm mb-1">{app.job?.title ?? "Unknown"}</p>
-                    <p className="text-xs text-[--ag-muted] mb-3">{relativeDate(app.applied_at)}</p>
+                        {app.cover_note && (
+                          <blockquote className="border-l-2 border-portal pl-md text-body-sm text-muted-foreground">
+                            {app.cover_note}
+                          </blockquote>
+                        )}
 
-                    {app.cover_note && (
-                      <p className="text-xs text-[--ag-muted] italic mb-3 border-l-2 border-[--ag-accent]/30 pl-2">
-                        "{app.cover_note}"
-                      </p>
-                    )}
+                        <StatusPill status={app.status} />
 
-                    <div className="flex items-center gap-2 mb-3">
-                      <span className={cn("text-xs font-semibold px-2.5 py-1 border capitalize", STATUS_STYLES[app.status as Status] ?? STATUS_STYLES.applied)}>
-                        {app.status}
-                      </span>
-                    </div>
-
-                    <div className="relative">
-                      <select
-                        value={app.status}
-                        onChange={e => updateStatus(app.id, e.target.value as Status)}
-                        disabled={updating === app.id}
-                        className="w-full h-9 border border-[--ag-border] bg-[--ag-surface] px-3 pr-8 text-xs text-[--ag-text] focus:outline-none focus:border-[--ag-accent] appearance-none disabled:opacity-50"
-                      >
-                        <option value="" disabled>Move to...</option>
-                        {STATUSES.filter(s => s !== app.status).map(s => (
-                          <option key={s} value={s}>→ {s.charAt(0).toUpperCase() + s.slice(1)}</option>
-                        ))}
-                      </select>
-                      <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[--ag-muted] pointer-events-none" />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
+                        {/* Bound to the stored status, with every stage
+                            listed. The old control removed the current
+                            status from its own options, so the box
+                            displayed a stage this candidate was not at. */}
+                        <Select
+                          label={`Status for ${app.job?.title ?? "this application"}`}
+                          value={app.status}
+                          onChange={v => updateStatus(app.id, v)}
+                          options={STATUS_OPTIONS}
+                          disabled={updating === app.id}
+                          size="sm"
+                        />
+                      </Inset>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </SectionCard>
           </div>
         </div>
+
+        <footer className="pt-md border-t border-hairline">
+          <EvidenceLegend />
+        </footer>
       </div>
     </DashboardLayout>
   );

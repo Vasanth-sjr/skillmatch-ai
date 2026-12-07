@@ -160,7 +160,63 @@ smeared fake bold.
 - *Sidebar collapse toggle* is `shrink-0` and the brand truncates, which
   fixes the title colliding with the toggle.
 
-### Phase 4 — Designed screens ⏳
+### Phase 4 — Designed screens ✅
+
+Six screens had a reference design: Landing, Login, Register, the student
+dashboard, the employer dashboard, Careers, and the employer candidate
+list and candidate profile.
+
+**Files rewritten**
+
+- `src/pages/Landing.tsx`, `src/pages/Login.tsx`, `src/pages/Register.tsx`
+- `src/pages/Dashboard.tsx` — student
+- `src/pages/hr/Dashboard.tsx` — employer
+- `src/pages/Careers.tsx`
+- `src/pages/hr/Candidates.tsx`
+- `src/pages/hr/CandidateView.tsx`
+- `src/components/hr/VerifiedEvidence.tsx`, `src/components/hr/CandidateAnswers.tsx`
+  — both render inside the candidate profile, so both moved with it
+
+**Primitive added in this phase**
+
+`Select` (`src/components/ds/Primitives.tsx`) — a native `<select>` in the
+design system's 14px-radius treatment with a single caret. Native on
+purpose: a portalled popover misbehaves inside a scrolling list, and on a
+phone the OS picker is the better control. It also **guarantees the
+stored value is selectable** (see the status-dropdown bug below).
+
+**Bugs fixed on these screens**
+
+- *Status dropdown showed the wrong stage.* On both employer screens the
+  `<select>` was bound to `app.status` but built its options from a fixed
+  list — and `CandidateView` explicitly **filtered the current status
+  out** of its own options. With no matching option the browser falls
+  back to the first one, so a candidate at "Hired" displayed "Applied",
+  and a recruiter could overwrite the real stage by changing nothing.
+  `Select` now appends any unrecognised value as its own option.
+  Regression tests: `src/test/dsPrimitives.test.tsx`.
+- *Two carets per dropdown.* The native arrow was never suppressed, and a
+  `ChevronDown` was drawn on top of it. `appearance-none` now, one caret.
+- *Medals on a sort.* The candidate list styled the top three rows gold,
+  silver and bronze. The fit score does not support a podium — it is a
+  sort, so it now renders as a plain position numeral, with the portal
+  tint on first place only.
+- *Green ticks implying proof.* Matched skills were emerald-filled with a
+  tick. A match is two lists of words overlapping, so these now carry the
+  self-reported marker instead. The corroborated subset is shown by
+  `VerifiedEvidence`, which has the evidence to justify it.
+- *A colour ramp reading as a verdict.* `VerifiedEvidence` coloured the
+  skill score green → amber → gray as it fell, directly contradicting the
+  component's own copy about sparse evidence not being a judgement. The
+  figure is now mono ink with `/5` for scale.
+
+**Notes**
+
+- Both employer screens end in the `EvidenceLegend`: the three markers
+  are undocumented shapes without it.
+- The candidate profile's "Applications to your roles" column is sticky
+  on desktop, so the status control stays reachable while reading a long
+  profile.
 
 ### Phase 5 — Remaining pages ⏳
 
@@ -187,10 +243,32 @@ smeared fake bold.
 
 ## Report-only issues (§12 — logic or data, not presentation)
 
-*(to be verified and filled in with file/line pointers during Phases 4–5)*
+### The same pairing is scored by two different formulas
+
+Confirmed, **not changed** — it is scoring logic, which §1 and §12 put
+out of scope for this pass. It is also the most likely thing to embarrass
+a live demo, so it is first here.
+
+- `src/pages/Careers.tsx:42` — `calcMatch`, shown to the student: 60
+  points for a career-domain match, plus 10 per matched skill, capped at
+  40.
+- `src/lib/fitScore.ts` — `calcFitScore`, shown to the employer: skills
+  weighted 70, domain 15, credentials 15, and each required skill tiered
+  by how it is backed (corroborated / demonstrated / claimed / absent).
+
+Same student, same job, two numbers. A domain match alone scores 60 on
+the student's side; on the employer's it is worth 15. This is why a
+student can see 90% where the employer sees 65 — and the student's figure
+is the optimistic one, which is the worse direction for the error to run.
+
+Fixing it means deleting `calcMatch` and calling `calcFitScore` on both
+sides. The presentation layer has already been made unable to contribute
+to the discrepancy: `FitScore` is one component, it takes one number, and
+it bands that number one way everywhere it appears.
 
 ---
 
 ## Test snapshot updates
 
-None. No snapshot tests exist in this repo. 231 tests green after Phase 3.
+None. No snapshot tests exist in this repo. 241 tests green after Phase 4
+(238 plus three for `Select`).
