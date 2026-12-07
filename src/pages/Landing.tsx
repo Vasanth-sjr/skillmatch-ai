@@ -1,15 +1,44 @@
+// Landing page.
+//
+// Neutral: black anchor, both accents side by side, no data-portal. The
+// orange and azure appear once each, on the two role calls to action,
+// because that is the only choice this page asks anyone to make.
+//
+// No fabricated proof. The design shows a stats band and testimonials;
+// this product has no user numbers worth quoting and no customers to
+// quote, so the page makes its case with what it actually does instead.
+
 import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { SkillMatchLogo } from "@/components/SkillMatchLogo";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Users, Briefcase, Sparkles } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
+import { EvidenceLegend } from "@/components/ds/EvidenceMarker";
+
+/** How the product works, in the order it happens. */
+const STEPS = [
+  {
+    number: "01",
+    title: "Profile",
+    body: "Import an existing resume or build one here. Skills are read from what you have actually done, not from a checklist.",
+  },
+  {
+    number: "02",
+    title: "Match",
+    body: "Every skill carries its evidence. A claim backed by a verified certificate is not treated the same as one backed by nothing.",
+  },
+  {
+    number: "03",
+    title: "Hire",
+    body: "Employers rank candidates by evidence rather than keywords, and see exactly which proof sits behind each score.",
+  },
+];
 
 const Landing = () => {
   const navigate = useNavigate();
   const { user, userRole, loading } = useAuth();
 
-  // Already logged in — send straight to their portal
+  // Already signed in: go straight to the right portal.
   useEffect(() => {
     if (!loading && user) {
       navigate(userRole === "employer" ? "/hr/dashboard" : "/dashboard", { replace: true });
@@ -17,92 +46,108 @@ const Landing = () => {
   }, [user, userRole, loading, navigate]);
 
   return (
-    <div className="min-h-screen bg-[--ag-bg] flex flex-col">
-      {/* Nav */}
-      <nav className="border-b border-[--ag-border] px-6 py-4 flex items-center justify-between">
+    <div className="min-h-dvh bg-surface flex flex-col">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-toast focus:px-4 focus:py-2 focus:rounded-full focus:bg-ink focus:text-surface focus:text-label-lg"
+      >
+        Skip to content
+      </a>
+
+      <header className="px-md md:px-xl py-md flex items-center justify-between gap-md">
         <SkillMatchLogo size="md" />
-        <Button variant="ghost" onClick={() => navigate("/login")} className="text-[--ag-text]">
-          Sign In
-        </Button>
-      </nav>
-
-      {/* Hero */}
-      <div className="flex-1 flex flex-col items-center justify-center px-6 py-16 text-center">
-        <div className="flex items-center gap-2 mb-6 px-4 py-1.5 rounded-full border border-[--ag-border] bg-[--ag-surface] text-sm text-[--ag-muted]">
-          <Sparkles className="h-4 w-4 text-[--ag-accent]" />
-          AI-Powered Skill Matching Platform
+        <div className="flex items-center gap-sm shrink-0">
+          <Button variant="ghost" size="sm" asChild>
+            <Link to="/login">Login</Link>
+          </Button>
+          <Button size="sm" asChild>
+            <Link to="/register">Get Started</Link>
+          </Button>
         </div>
+      </header>
 
-        <h1 className="font-semibold text-5xl md:text-6xl text-[--ag-text] leading-tight max-w-3xl mb-4">
-          Match Skills.<br />
-          <span className="text-[--ag-accent]">Accelerate Careers.</span>
-        </h1>
+      <main id="main-content" className="flex-1">
+        {/* ── Hero ────────────────────────────────────────────────────
+            The dot grid is decorative and sits behind the text at low
+            contrast, so it never competes with it. */}
+        <section
+          className="relative px-md md:px-xl py-2xl md:py-[96px]"
+          style={{
+            backgroundImage: "radial-gradient(#E5E5E5 1px, transparent 1px)",
+            backgroundSize: "24px 24px",
+          }}
+        >
+          <div className="max-w-[1280px] mx-auto text-center">
+            {/* Two-tone: the first word recedes so the promise carries
+                the weight. */}
+            <h1 className="text-display-lg-mobile md:text-display-lg text-ink max-w-4xl mx-auto">
+              <span className="text-muted-foreground">Match</span> Skills.
+              <br className="hidden sm:block" />{" "}
+              Accelerate Careers.
+            </h1>
 
-        <p className="text-[--ag-muted] text-lg max-w-xl mb-14">
-          Whether you're looking for your next opportunity or hiring top talent —
-          SkillMatch AI connects the right people to the right roles.
-        </p>
-
-        {/* Role cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-2xl">
-          {/* Job Seeker */}
-          <button
-            onClick={() => navigate("/register?role=student")}
-            className="group text-left p-8 rounded-2xl border border-[--ag-border] bg-[--ag-surface] hover:border-[--ag-accent] hover:shadow-lg hover:shadow-[--ag-accent]/10 transition-all duration-200"
-          >
-            <div className="flex items-center justify-between mb-4">
-              <div className="p-3 rounded-xl bg-[--ag-accent]/10">
-                <Users className="h-6 w-6 text-[--ag-accent]" />
-              </div>
-              <ArrowRight className="h-5 w-5 text-[--ag-muted] group-hover:text-[--ag-accent] group-hover:translate-x-1 transition-all" />
-            </div>
-            <h2 className="font-semibold text-xl text-[--ag-text] mb-2">
-              I'm a Job Seeker
-            </h2>
-            <p className="text-sm text-[--ag-muted] leading-relaxed">
-              Upload your resume, discover your skill gaps, get a personalised
-              learning roadmap, and find matched opportunities.
+            <p className="mt-lg text-body-lg text-muted-foreground max-w-[56ch] mx-auto">
+              Whether you're looking for your next opportunity or hiring top
+              talent — SkillMatch AI connects the right people to the right roles.
             </p>
-            <div className="mt-5 text-xs font-semibold text-[--ag-accent]">
-              Get started free →
-            </div>
-          </button>
 
-          {/* HR */}
-          <button
-            onClick={() => navigate("/register?role=employer")}
-            className="group text-left p-8 rounded-2xl border border-[--ag-border] bg-[--ag-surface] hover:border-[--ag-accent] hover:shadow-lg hover:shadow-[--ag-accent]/10 transition-all duration-200"
-          >
-            <div className="flex items-center justify-between mb-4">
-              <div className="p-3 rounded-xl bg-[--ag-accent]/10">
-                <Briefcase className="h-6 w-6 text-[--ag-accent]" />
-              </div>
-              <ArrowRight className="h-5 w-5 text-[--ag-muted] group-hover:text-[--ag-accent] group-hover:translate-x-1 transition-all" />
+            <div className="mt-xl flex flex-col sm:flex-row items-center justify-center gap-sm">
+              <Button variant="student" size="lg" className="w-full sm:w-auto" asChild>
+                <Link to="/register?role=student">I'm a Job Seeker</Link>
+              </Button>
+              <Button variant="employer" size="lg" className="w-full sm:w-auto" asChild>
+                <Link to="/register?role=employer">I'm Hiring</Link>
+              </Button>
             </div>
-            <h2 className="font-semibold text-xl text-[--ag-text] mb-2">
-              I'm Hiring
-            </h2>
-            <p className="text-sm text-[--ag-muted] leading-relaxed">
-              Post jobs, screen candidates with AI-powered authenticity scoring,
-              and manage your full hiring pipeline in one place.
-            </p>
-            <div className="mt-5 text-xs font-semibold text-[--ag-accent]">
-              Access ATS dashboard →
+          </div>
+        </section>
+
+        {/* ── What we do ─────────────────────────────────────────────── */}
+        <section className="px-md md:px-xl pb-2xl">
+          <div className="max-w-[1280px] mx-auto bg-canvas rounded-sidebar border border-hairline p-lg md:p-xl">
+            <p className="text-label-md text-muted-foreground">( What do we do? )</p>
+
+            <div className="mt-sm flex flex-col md:flex-row md:items-end md:justify-between gap-md">
+              <h2 className="text-section-title text-ink max-w-[20ch]">
+                Matching built on proof
+              </h2>
+              <p className="text-body-md text-muted-foreground md:text-right max-w-[44ch]">
+                Anyone can list a skill. The difference is whether anything
+                stands behind it.
+              </p>
             </div>
-          </button>
+
+            <ul className="mt-xl grid grid-cols-1 md:grid-cols-3 gap-md">
+              {STEPS.map(step => (
+                <li key={step.number} className="rounded-card bg-surface-subtle p-lg min-w-0">
+                  <p className="font-mono text-mono-score tabular-nums text-muted-foreground">
+                    {step.number}
+                  </p>
+                  <h3 className="mt-sm text-title-lg text-ink">{step.title}</h3>
+                  <p className="mt-sm text-body-md text-muted-foreground">{step.body}</p>
+                </li>
+              ))}
+            </ul>
+
+            {/* The three evidence states, introduced on the page that
+                explains the idea rather than only inside the product. */}
+            <div className="mt-xl pt-lg border-t border-hairline">
+              <EvidenceLegend />
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-hairline px-md md:px-xl py-lg">
+        <div className="max-w-[1280px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-sm text-body-sm text-muted-foreground">
+          <p>© 2026 SkillMatch AI · Bridging skills and opportunity</p>
+          <p>
+            Already have an account?{" "}
+            <Link to="/login" className="text-ink underline underline-offset-4">
+              Sign in
+            </Link>
+          </p>
         </div>
-
-        <p className="mt-10 text-xs text-[--ag-muted]">
-          Already have an account?{" "}
-          <button onClick={() => navigate("/login")} className="text-[--ag-accent] hover:underline font-medium">
-            Sign in
-          </button>
-        </p>
-      </div>
-
-      {/* Footer */}
-      <footer className="border-t border-[--ag-border] px-6 py-4 text-center text-xs text-[--ag-muted]">
-        © 2026 SkillMatch AI · Bridging skills and opportunity
       </footer>
     </div>
   );
