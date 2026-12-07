@@ -26,6 +26,7 @@ import {
 import { assessCredentialTrust } from "@/lib/certificates/credentialTrust";
 import { LinkedInImportPanel } from "@/components/profile/LinkedInImport";
 import { SkillDiscovery } from "@/components/profile/SkillDiscovery";
+import { ResumeImportPanel } from "@/components/profile/ResumeImport";
 import { MergePlan } from "@/lib/linkedin/mergePlan";
 import {
   User, MapPin, Briefcase, GraduationCap, Link2,
@@ -915,7 +916,7 @@ export default function Profile() {
    * replace, because the Resume Context Analyzer reads this text and a
    * silent overwrite would move confidence scores invisibly.
    */
-  const applyLinkedInImport = async (plan: MergePlan) => {
+  const applyLinkedInImport = async (plan: MergePlan, extras: { email?: string; linkedinUrl?: string; githubUrl?: string } = {}) => {
     if (!user) return;
     setImportingLinkedIn(true);
 
@@ -926,6 +927,12 @@ export default function Profile() {
     for (const f of plan.fillable) {
       if (f.selected) fields[f.key] = f.value;
     }
+
+    // Contact details a resume carries. Only filled when currently
+    // blank — an import must never replace a link the user set here.
+    if (extras.email && !profile?.email) fields.email = extras.email;
+    if (extras.linkedinUrl && !linkedinUrl.trim()) fields.linkedin_url = extras.linkedinUrl;
+    if (extras.githubUrl && !githubUrl.trim()) fields.github_url = extras.githubUrl;
 
     const newSkills = picked(plan.skills) as string[];
     if (newSkills.length) fields.skills = [...skills, ...newSkills];
@@ -1061,6 +1068,16 @@ export default function Profile() {
               )}
             </div>
           </div>
+
+          <ResumeImportPanel
+            currentProfile={{
+              full_name: fullName, headline, location,
+              skills, experience, education,
+              projects, certifications,
+            }}
+            onApply={applyLinkedInImport}
+            applying={importingLinkedIn}
+          />
 
           <LinkedInImportPanel
             currentProfile={{

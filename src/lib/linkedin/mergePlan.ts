@@ -18,7 +18,28 @@
 // ones are left alone unless the user explicitly chooses to replace
 // them, and everything is shown as a diff first.
 
-import { LinkedInImport, LinkedInCertificate, mapIssuer } from "./linkedinImport";
+import { LinkedInCertificate, mapIssuer } from "./linkedinImport";
+
+/**
+ * What any importer must produce to be merged.
+ *
+ * Named for the shape rather than the source, because the resume
+ * importer feeds the same review and merge path. Keeping one merge
+ * implementation matters more than keeping two tidy ones: the rules
+ * about what may overwrite an existing field are the part that must not
+ * diverge between import sources.
+ */
+export interface ImportedProfile {
+  fullName: string;
+  headline: string;
+  location: string;
+  skills: string[];
+  experience: any[];
+  education: any[];
+  projects: any[];
+  certificates: LinkedInCertificate[];
+  warnings: string[];
+}
 
 export interface MergeItem<T> {
   value: T;
@@ -61,7 +82,7 @@ function sameEducation(a: any, b: any): boolean {
 }
 
 export function buildMergePlan(
-  imported: LinkedInImport,
+  imported: ImportedProfile,
   current: {
     full_name?: string | null;
     headline?: string | null;
