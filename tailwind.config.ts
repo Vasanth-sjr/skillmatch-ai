@@ -52,6 +52,16 @@ export default {
         surface: '#FFFFFF',
         'surface-subtle': '#F4F4F4',
         ink: '#000000',
+        // Alias so class lists can be lifted from the reference HTML
+        // unchanged. Two of its names CANNOT be copied verbatim:
+        //   text-muted  -> text-muted-foreground  (shadcn owns `muted`
+        //                  as a background token; copying it literally
+        //                  renders text in near-white #F4F4F4)
+        //   font-label  -> drop it (every family in the reference
+        //                  resolves to IBM Plex Sans, which is the
+        //                  default here already)
+        'on-surface': '#000000',
+        'on-surface-variant': '#646464',
         'dark-gray': '#333333',
         'text-muted': '#646464',
         'light-gray': '#A7A7A7',

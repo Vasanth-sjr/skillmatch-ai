@@ -32,5 +32,6 @@ dist-ssr
 src2.zip
 *.zip
 
-# UI redesign reference (read-only Stitch export, not product code)
-design/
+# UI redesign reference (read-only Stitch export, not product code).
+# Root-anchored: a bare "design/" also matched src/lib/design.
+/design/
