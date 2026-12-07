@@ -65,7 +65,7 @@ const borderColors = {
 
 export function FeaturesSection() {
   return (
-    <section className="py-24 bg-[--ag-bg]">
+    <section id="features" className="py-24 bg-[--ag-bg]">
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
           <span className="inline-flex items-center gap-2 rounded-none bg-[--ag-surface] text-[--ag-muted] px-4 py-2 text-sm font-bold border border-[--ag-border] mb-4">
