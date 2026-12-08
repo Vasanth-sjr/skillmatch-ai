@@ -20,7 +20,7 @@ import { DashboardLayout } from "@/components/hr/DashboardLayout";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/components/AuthProvider";
 import { CAREER_PATHS, CareerPathKey } from "@/data/careerPaths";
-import { calcFitScore } from "@/lib/fitScore";
+import { calcFitScore, FIT_WEIGHTS } from "@/lib/fitScore";
 import { cn } from "@/lib/utils";
 import { ExternalLink } from "lucide-react";
 import { PageHeader, Card, StatBlock, Select } from "@/components/ds/Primitives";
@@ -64,15 +64,7 @@ interface ApplicationRow {
 interface JobOption { id: string; title: string; required_skills: string[]; career_domain: string | null; }
 
 /** The weights the scorer actually applies, stated once. */
-// Named the way a hiring manager would name them. "Domain" meant
-// nothing to anybody outside the team that wrote the scorer: what it
-// actually checks is whether the candidate says they are aiming at the
-// kind of role this posting is for.
-const FIT_WEIGHTS = [
-  { label: "Skills you asked for", max: 70, key: "skillsScore" },
-  { label: "Career direction", max: 15, key: "domainScore" },
-  { label: "Relevant certificates", max: 15, key: "credentialScore" },
-] as const;
+
 
 /**
  * The tier legend, read off the same function `FitScore` uses.
