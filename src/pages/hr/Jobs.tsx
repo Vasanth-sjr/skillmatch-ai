@@ -1,3 +1,6 @@
+// Posting management: create, edit, pause and delete the employer's own
+// job postings, and jump from each to its applicants.
+
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { DashboardLayout } from "@/components/hr/DashboardLayout";
@@ -10,9 +13,13 @@ import { useToast } from "@/hooks/use-toast";
 import { CAREER_PATHS, CareerPathKey } from "@/data/careerPaths";
 import { SKILL_POOLS } from "@/data/skillPools";
 import {
-  Briefcase, MapPin, Clock, Users, Plus, Search,
-  X, ChevronDown, ToggleLeft, ToggleRight, Pencil, Trash2, FileText,
+  MapPin, Clock, Users, Plus, Search,
+  X, ToggleLeft, ToggleRight, Pencil, Trash2, FileText,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { PageHeader, Card, Tag, Select } from "@/components/ds/Primitives";
+import { EmptyState, SkeletonBlock, LoadingRegion } from "@/components/ds/States";
+import { pluralize } from "@/lib/design/presentation";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -25,6 +32,8 @@ const SALARY_RANGES = [
   "Under ₹10K/mo", "₹10K–20K/mo", "₹20K–40K/mo", "₹40K+/mo",
   "Negotiable",
 ];
+
+const asOptions = (values: string[]) => values.map(v => ({ value: v, label: v }));
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -58,12 +67,13 @@ const emptyForm = {
 };
 
 function relativeDate(iso: string) {
-  const diff = Date.now() - new Date(iso).getTime();
-  const days = Math.floor(diff / 86400000);
-  if (days === 0) return "Today";
+  const t = new Date(iso).getTime();
+  if (Number.isNaN(t)) return "—";
+  const days = Math.floor((Date.now() - t) / 86400000);
+  if (days <= 0) return "Today";
   if (days === 1) return "Yesterday";
   if (days < 30) return `${days}d ago`;
-  return new Date(iso).toLocaleDateString();
+  return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 }
 
 function getDescriptionTemplate(domain: CareerPathKey | "", jobType: string, title: string): string {
@@ -93,22 +103,27 @@ What we offer:
 - Mentorship, growth, and learning opportunities`;
 }
 
-// ─── Reusable select ─────────────────────────────────────────────────────────
-
-function Sel({ value, onChange, options, placeholder, className }: {
-  value: string; onChange: (v: string) => void; options: string[]; placeholder?: string; className?: string;
+/** A labelled form field. One definition, so the four columns line up. */
+function Field({
+  label,
+  children,
+  className,
+  htmlFor,
+}: {
+  label: string;
+  children: React.ReactNode;
+  className?: string;
+  htmlFor?: string;
 }) {
   return (
-    <div className={`relative ${className ?? ""}`}>
-      <select value={value} onChange={e => onChange(e.target.value)}
-        className="w-full h-10 rounded-none border border-[--ag-border] bg-[--ag-bg] px-3 pr-8 text-sm text-[--ag-text] focus:outline-none focus:border-[--ag-accent] appearance-none">
-        {placeholder && <option value="">{placeholder}</option>}
-        {options.map(o => <option key={o} value={o}>{o}</option>)}
-      </select>
-      <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 h-4 w-4 text-[--ag-muted] pointer-events-none" />
+    <div className={cn("space-y-1.5 min-w-0", className)}>
+      <Label htmlFor={htmlFor} className="text-label-md text-ink">{label}</Label>
+      {children}
     </div>
   );
 }
+
+const inputClass = "h-10 rounded-input border-hairline bg-surface";
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
@@ -210,11 +225,11 @@ export default function Jobs() {
     if (editId) {
       const { error } = await (supabase as any).from("job_postings").update(payload).eq("id", editId);
       if (error) toast({ title: "Update failed", description: error.message, variant: "destructive" });
-      else toast({ title: "Job updated!" });
+      else toast({ title: "Posting updated" });
     } else {
       const { error } = await (supabase as any).from("job_postings").insert({ ...payload, employer_id: user.id });
       if (error) toast({ title: "Post failed", description: error.message, variant: "destructive" });
-      else toast({ title: "Job posted!", description: "Job seekers can now apply." });
+      else toast({ title: "Posting published", description: "Candidates can apply to it now." });
     }
     setSubmitting(false);
     setShowForm(false);
@@ -226,11 +241,17 @@ export default function Jobs() {
     setJobs(prev => prev.map(j => j.id === job.id ? { ...j, is_active: !j.is_active } : j));
   };
 
-  const deleteJob = async (id: string) => {
-    if (!confirm("Delete this job posting?")) return;
-    await (supabase as any).from("job_postings").delete().eq("id", id);
-    setJobs(prev => prev.filter(j => j.id !== id));
-    toast({ title: "Job deleted" });
+  const deleteJob = async (job: JobPosting) => {
+    // The old prompt was "Delete this job posting?", which told the
+    // employer neither which posting nor what else goes with it.
+    const applicants = job._app_count ?? 0;
+    const warning = applicants > 0
+      ? `\n\n${pluralize(applicants, "application")} sits against it and will go too.`
+      : "";
+    if (!confirm(`Delete "${job.title}"?${warning}\n\nThis cannot be undone.`)) return;
+    await (supabase as any).from("job_postings").delete().eq("id", job.id);
+    setJobs(prev => prev.filter(j => j.id !== job.id));
+    toast({ title: "Posting deleted" });
   };
 
   const filtered = jobs.filter(j =>
@@ -241,255 +262,367 @@ export default function Jobs() {
   const domainLabel = (key: string | null) =>
     key && CAREER_PATHS[key as CareerPathKey] ? CAREER_PATHS[key as CareerPathKey].label : null;
 
+  const activeCount = jobs.filter(j => j.is_active).length;
+
   return (
     <DashboardLayout>
-      <div className="space-y-6">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-['Syne'] font-extrabold text-[--ag-text]">Job Openings</h1>
-            <p className="text-[--ag-muted] text-sm mt-0.5">Manage your active postings and track applicants</p>
-          </div>
-          <Button onClick={openCreate} className="gap-2 rounded-none bg-[--ag-accent] text-white font-bold uppercase tracking-widest hover:brightness-110">
-            <Plus className="h-4 w-4" /> Post New Job
+      <PageHeader
+        title="Job postings"
+        subtitle={
+          loading
+            ? undefined
+            : jobs.length === 0
+              ? "Nothing posted yet"
+              : `${pluralize(activeCount, "posting")} open of ${jobs.length}`
+        }
+        actions={
+          <Button onClick={openCreate} className="gap-2">
+            <Plus aria-hidden="true" className="h-4 w-4" /> Post a job
           </Button>
-        </div>
+        }
+      />
 
-        {/* Create / Edit form */}
+      <div className="space-y-md">
+        {/* ── Create / edit ────────────────────────────────────────── */}
         {showForm && (
-          <div className="border border-[--ag-accent] bg-[--ag-surface] p-6 space-y-5">
-            <div className="flex items-center justify-between">
-              <h2 className="font-['Syne'] font-bold text-[--ag-text]">{editId ? "Edit Job" : "Post a New Job"}</h2>
-              <button onClick={() => setShowForm(false)} className="text-[--ag-muted] hover:text-[--ag-text]">
-                <X className="h-5 w-5" />
+          <Card className="space-y-lg border-ink">
+            <div className="flex items-center justify-between gap-md">
+              <h2 className="text-section-title text-ink">
+                {editId ? "Edit posting" : "Post a job"}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setShowForm(false)}
+                aria-label="Close the form"
+                className="text-muted-foreground hover:text-ink rounded-full p-1 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)]"
+              >
+                <X aria-hidden="true" className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="grid sm:grid-cols-2 gap-4">
-              {/* Title */}
-              <div className="sm:col-span-2 space-y-1.5">
-                <Label className="text-[--ag-text] font-semibold">Job Title *</Label>
-                <Input placeholder="e.g. Senior Backend Developer"
-                  value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
-                  className="rounded-none border-[--ag-border] bg-[--ag-bg] focus:border-[--ag-accent]" />
-              </div>
+            <div className="grid sm:grid-cols-2 gap-md">
+              <Field label="Job title" htmlFor="job-title" className="sm:col-span-2">
+                <Input
+                  id="job-title"
+                  placeholder="e.g. Senior Backend Developer"
+                  value={form.title}
+                  onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
+                  className={inputClass}
+                />
+                <p className="text-body-sm text-muted-foreground">Required.</p>
+              </Field>
 
-              {/* Career Domain */}
-              <div className="space-y-1.5">
-                <Label className="text-[--ag-text] font-semibold">Career Domain</Label>
-                <div className="relative">
-                  <select
-                    value={form.career_domain}
-                    onChange={e => setForm(f => ({ ...f, career_domain: e.target.value as CareerPathKey | "" }))}
-                    className="w-full h-10 rounded-none border border-[--ag-border] bg-[--ag-bg] px-3 pr-8 text-sm text-[--ag-text] focus:outline-none focus:border-[--ag-accent] appearance-none"
-                  >
-                    <option value="">Select domain</option>
-                    {Object.values(CAREER_PATHS).map(p => (
-                      <option key={p.key} value={p.key}>{p.emoji} {p.label}</option>
-                    ))}
-                  </select>
-                  <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 h-4 w-4 text-[--ag-muted] pointer-events-none" />
-                </div>
-              </div>
+              <Field label="Career domain">
+                <Select
+                  label="Career domain"
+                  value={form.career_domain}
+                  onChange={v => setForm(f => ({ ...f, career_domain: v as CareerPathKey | "" }))}
+                  options={[
+                    { value: "", label: "Not specified" },
+                    ...Object.values(CAREER_PATHS).map(p => ({ value: p.key, label: p.label })),
+                  ]}
+                />
+              </Field>
 
-              {/* Job Type */}
-              <div className="space-y-1.5">
-                <Label className="text-[--ag-text] font-semibold">Job Type</Label>
-                <Sel value={form.job_type} onChange={v => setForm(f => ({ ...f, job_type: v }))} options={JOB_TYPES} />
-              </div>
+              <Field label="Job type">
+                <Select
+                  label="Job type"
+                  value={form.job_type}
+                  onChange={v => setForm(f => ({ ...f, job_type: v }))}
+                  options={asOptions(JOB_TYPES)}
+                />
+              </Field>
 
-              {/* Experience Level */}
-              <div className="space-y-1.5">
-                <Label className="text-[--ag-text] font-semibold">Experience Level</Label>
-                <Sel value={form.experience_level} onChange={v => setForm(f => ({ ...f, experience_level: v }))}
-                  options={EXPERIENCE_LEVELS} placeholder="Any level" />
-              </div>
+              <Field label="Experience level">
+                <Select
+                  label="Experience level"
+                  value={form.experience_level}
+                  onChange={v => setForm(f => ({ ...f, experience_level: v }))}
+                  options={[{ value: "", label: "Any level" }, ...asOptions(EXPERIENCE_LEVELS)]}
+                />
+              </Field>
 
-              {/* Work Mode */}
-              <div className="space-y-1.5">
-                <Label className="text-[--ag-text] font-semibold">Work Mode</Label>
-                <Sel value={form.work_mode} onChange={v => setForm(f => ({ ...f, work_mode: v }))} options={WORK_MODES} />
-              </div>
+              <Field label="Work mode">
+                <Select
+                  label="Work mode"
+                  value={form.work_mode}
+                  onChange={v => setForm(f => ({ ...f, work_mode: v }))}
+                  options={asOptions(WORK_MODES)}
+                />
+              </Field>
 
-              {/* Location */}
-              <div className="space-y-1.5">
-                <Label className="text-[--ag-text] font-semibold">Location</Label>
-                <Input placeholder="e.g. Bangalore, India"
-                  value={form.location} onChange={e => setForm(f => ({ ...f, location: e.target.value }))}
-                  className="rounded-none border-[--ag-border] bg-[--ag-bg] focus:border-[--ag-accent]" />
-              </div>
+              <Field label="Location" htmlFor="job-location">
+                <Input
+                  id="job-location"
+                  placeholder="e.g. Bangalore, India"
+                  value={form.location}
+                  onChange={e => setForm(f => ({ ...f, location: e.target.value }))}
+                  className={inputClass}
+                />
+              </Field>
 
-              {/* Salary */}
-              <div className="space-y-1.5">
-                <Label className="text-[--ag-text] font-semibold">Salary / Stipend</Label>
-                <Sel value={form.salary_range} onChange={v => setForm(f => ({ ...f, salary_range: v }))}
-                  options={SALARY_RANGES} placeholder="Select range" />
-              </div>
+              <Field label="Salary or stipend">
+                <Select
+                  label="Salary or stipend"
+                  value={form.salary_range}
+                  onChange={v => setForm(f => ({ ...f, salary_range: v }))}
+                  options={[{ value: "", label: "Not stated" }, ...asOptions(SALARY_RANGES)]}
+                />
+              </Field>
 
-              {/* Required Skills */}
-              <div className="sm:col-span-2 space-y-1.5">
-                <Label className="text-[--ag-text] font-semibold">Required Skills</Label>
-
-                {/* Domain skill quick-add */}
+              {/* ── Required skills ───────────────────────────────── */}
+              <Field label="Required skills" htmlFor="skill-input" className="sm:col-span-2">
                 {domainSkills.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 mb-2">
+                  <div className="flex flex-wrap gap-1.5 mb-sm">
                     {domainSkills.filter(s => !form.required_skills.includes(s)).slice(0, 10).map(s => (
-                      <button key={s} onClick={() => addSkill(s)}
-                        className="flex items-center gap-1 px-2 py-0.5 border border-dashed border-[--ag-border] text-[--ag-muted] text-xs hover:border-[--ag-accent] hover:text-[--ag-accent] transition-colors">
-                        <Plus className="h-2.5 w-2.5" /> {s}
+                      <button
+                        key={s}
+                        type="button"
+                        onClick={() => addSkill(s)}
+                        className={cn(
+                          "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-label-md",
+                          "border border-dashed border-hairline text-muted-foreground",
+                          "hover:border-ink hover:text-ink transition-colors duration-state-change",
+                          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)]",
+                        )}
+                      >
+                        <Plus aria-hidden="true" className="h-2.5 w-2.5" /> {s}
                       </button>
                     ))}
                   </div>
                 )}
 
-                <div className="flex gap-2">
-                  <div className="relative flex-1">
+                <div className="flex gap-sm">
+                  <div className="relative flex-1 min-w-0">
                     <Input
-                      placeholder="Type skill + Enter"
+                      id="skill-input"
+                      placeholder="Type a skill, then press Enter"
                       value={skillInput}
                       onChange={e => { setSkillInput(e.target.value); updateSkillSuggestions(e.target.value); }}
                       onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); if (skillInput.trim()) addSkill(skillInput); } }}
                       onBlur={() => setTimeout(() => setSkillSuggestions([]), 150)}
-                      className="rounded-none border-[--ag-border] bg-[--ag-bg] focus:border-[--ag-accent]"
+                      className={inputClass}
+                      role="combobox"
+                      aria-expanded={skillSuggestions.length > 0}
+                      aria-autocomplete="list"
                     />
                     {skillSuggestions.length > 0 && (
-                      <div className="absolute top-full left-0 right-0 z-20 bg-[--ag-surface] border border-[--ag-accent]/30 shadow-lg mt-0.5">
+                      <ul className="absolute top-full left-0 right-0 z-popover mt-1 overflow-hidden rounded-input border border-hairline bg-surface shadow-lg">
                         {skillSuggestions.map(s => (
-                          <button key={s} onMouseDown={e => { e.preventDefault(); addSkill(s); }}
-                            className="w-full text-left px-3 py-2 text-sm text-[--ag-text] hover:bg-[--ag-accent-dim] hover:text-[--ag-accent] transition-colors">
-                            {s}
-                          </button>
+                          <li key={s}>
+                            <button
+                              type="button"
+                              onMouseDown={e => { e.preventDefault(); addSkill(s); }}
+                              className="w-full text-left px-3 py-2 text-body-md text-ink hover:bg-surface-subtle transition-colors duration-state-change"
+                            >
+                              {s}
+                            </button>
+                          </li>
                         ))}
-                      </div>
+                      </ul>
                     )}
                   </div>
-                  <Button onClick={() => { if (skillInput.trim()) addSkill(skillInput); }}
-                    className="rounded-none bg-[--ag-accent] text-white hover:brightness-110 px-4">
-                    <Plus className="h-4 w-4" />
+                  <Button
+                    type="button"
+                    onClick={() => { if (skillInput.trim()) addSkill(skillInput); }}
+                    aria-label="Add this skill"
+                    className="px-4 shrink-0"
+                  >
+                    <Plus aria-hidden="true" className="h-4 w-4" />
                   </Button>
                 </div>
 
                 {form.required_skills.length > 0 && (
-                  <div className="flex flex-wrap gap-2 mt-2">
+                  <ul className="flex flex-wrap gap-2 mt-sm">
                     {form.required_skills.map(s => (
-                      <span key={s} className="flex items-center gap-1.5 px-2.5 py-1 bg-[--ag-accent-dim] border border-[--ag-accent]/30 text-[--ag-accent] text-xs font-bold">
-                        {s}
-                        <button onClick={() => removeSkill(s)} className="hover:text-[--ag-danger]"><X className="h-3 w-3" /></button>
-                      </span>
+                      <li key={s}>
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-portal-tint text-label-md text-ink">
+                          {s}
+                          <button
+                            type="button"
+                            onClick={() => removeSkill(s)}
+                            aria-label={`Remove ${s}`}
+                            className="hover:text-attention transition-colors duration-state-change"
+                          >
+                            <X aria-hidden="true" className="h-3 w-3" />
+                          </button>
+                        </span>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 )}
-              </div>
+              </Field>
 
-              {/* Description */}
+              {/* ── Description ───────────────────────────────────── */}
               <div className="sm:col-span-2 space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <Label className="text-[--ag-text] font-semibold">Job Description</Label>
+                <div className="flex items-center justify-between gap-sm flex-wrap">
+                  <Label htmlFor="job-description" className="text-label-md text-ink">
+                    Job description
+                  </Label>
                   <button
+                    type="button"
                     onClick={() => setForm(f => ({ ...f, description: getDescriptionTemplate(f.career_domain, f.job_type, f.title) }))}
-                    className="flex items-center gap-1.5 text-xs text-[--ag-accent] hover:underline transition-colors">
-                    <FileText className="h-3.5 w-3.5" /> Use template
+                    className="inline-flex items-center gap-1.5 text-label-md text-ink underline underline-offset-4"
+                  >
+                    <FileText aria-hidden="true" className="h-3.5 w-3.5" /> Insert a template
                   </button>
                 </div>
-                <textarea rows={6} placeholder="Describe the role, responsibilities, and what you're looking for…"
-                  value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
-                  className="w-full rounded-none border border-[--ag-border] bg-[--ag-bg] px-3 py-2 text-sm text-[--ag-text] focus:outline-none focus:border-[--ag-accent] resize-none" />
+                <textarea
+                  id="job-description"
+                  rows={6}
+                  placeholder="Describe the role, the responsibilities, and what you are looking for."
+                  value={form.description}
+                  onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
+                  className={cn(
+                    "w-full rounded-input border border-hairline bg-surface px-3 py-2 text-body-md text-ink resize-y",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)]",
+                  )}
+                />
               </div>
             </div>
 
-            <div className="flex justify-end gap-3 pt-2 border-t border-[--ag-border]">
-              <Button variant="ghost" onClick={() => setShowForm(false)} className="text-[--ag-muted]">Cancel</Button>
-              <Button onClick={handleSubmit} disabled={submitting || !form.title.trim()}
-                className="rounded-none bg-[--ag-accent] text-white font-bold uppercase tracking-widest hover:brightness-110 disabled:opacity-40">
-                {submitting ? "Saving…" : editId ? "Save Changes" : "Post Job"}
+            <div className="flex justify-end gap-sm pt-md border-t border-hairline">
+              <Button variant="ghost" onClick={() => setShowForm(false)}>Cancel</Button>
+              <Button onClick={handleSubmit} disabled={submitting || !form.title.trim()}>
+                {submitting ? "Saving…" : editId ? "Save changes" : "Publish posting"}
               </Button>
             </div>
+          </Card>
+        )}
+
+        {/* ── Search ──────────────────────────────────────────────── */}
+        {(jobs.length > 0 || loading) && (
+          <div className="relative">
+            <Search aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              aria-label="Search your postings"
+              placeholder="Search by title or location"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              className={cn(inputClass, "pl-9")}
+            />
           </div>
         )}
 
-        {/* Search */}
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[--ag-muted]" />
-          <Input placeholder="Search jobs…" value={search} onChange={e => setSearch(e.target.value)}
-            className="pl-9 rounded-none border-[--ag-border] bg-[--ag-surface] focus:border-[--ag-accent]" />
-        </div>
-
-        {/* Jobs list */}
+        {/* ── Postings ────────────────────────────────────────────── */}
         {loading ? (
-          <div className="space-y-3">
-            {[1, 2, 3].map(i => <div key={i} className="h-32 bg-[--ag-surface] border border-[--ag-border] animate-pulse" />)}
-          </div>
+          <LoadingRegion label="Loading your postings">
+            <div className="space-y-sm">
+              {[0, 1, 2].map(i => <SkeletonBlock key={i} className="h-32 w-full rounded-card" />)}
+            </div>
+          </LoadingRegion>
         ) : filtered.length === 0 ? (
-          <div className="text-center py-20 border border-dashed border-[--ag-border]">
-            <Briefcase className="h-10 w-10 text-[--ag-border] mx-auto mb-3" />
-            <p className="font-bold text-[--ag-muted]">{search ? "No jobs match your search" : "No job postings yet"}</p>
-            {!search && (
-              <button onClick={openCreate} className="mt-2 text-sm text-[--ag-accent] hover:underline">Post your first job →</button>
-            )}
-          </div>
+          <Card>
+            <EmptyState
+              title={search ? "No postings match that search" : "No postings yet"}
+              description={
+                search
+                  ? "Try a shorter search, or clear it to see everything."
+                  : "A posting is what candidates apply to, and what their fit score is measured against."
+              }
+              action={
+                search
+                  ? <Button variant="outline" onClick={() => setSearch("")}>Clear search</Button>
+                  : <Button onClick={openCreate}>Post your first job</Button>
+              }
+            />
+          </Card>
         ) : (
-          <div className="space-y-4">
+          <ul className="space-y-sm">
             {filtered.map(job => (
-              <div key={job.id} className={`bg-[--ag-surface] border p-5 transition-all ${job.is_active ? "border-[--ag-border]" : "border-[--ag-border] opacity-60"}`}>
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap mb-1">
-                      <h3 className="font-['Syne'] font-bold text-[--ag-text]">{job.title}</h3>
-                      <span className={`text-xs font-bold px-2 py-0.5 ${job.is_active ? "text-[--ag-success] bg-[--ag-success]/10" : "text-[--ag-muted] bg-[--ag-border]/50"}`}>
-                        {job.is_active ? "Active" : "Paused"}
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[--ag-muted] mb-3">
-                      {job.career_domain && <span className="font-semibold text-[--ag-accent]">{domainLabel(job.career_domain)}</span>}
-                      {job.location && <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{job.location}</span>}
-                      <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{job.job_type}</span>
-                      {job.work_mode && job.work_mode !== "On-site" && (
-                        <span className="px-1.5 py-0.5 bg-[--ag-bg] border border-[--ag-border] text-xs font-bold text-[--ag-muted]">{job.work_mode}</span>
-                      )}
-                      {job.experience_level && <span className="text-[--ag-muted]">{job.experience_level}</span>}
-                      {job.salary_range && <span className="font-['JetBrains_Mono'] font-bold text-[--ag-text]">{job.salary_range}</span>}
-                    </div>
-                    {job.required_skills?.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 mb-3">
-                        {job.required_skills.map(s => (
-                          <span key={s} className="text-xs px-2 py-0.5 bg-[--ag-bg] border border-[--ag-border] text-[--ag-muted] uppercase tracking-wider font-bold">{s}</span>
-                        ))}
+              <li key={job.id}>
+                <Card className={cn(!job.is_active && "opacity-70")}>
+                  <div className="flex items-start justify-between gap-md flex-wrap">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-sm flex-wrap">
+                        <h2 className="text-title-lg text-ink">{job.title}</h2>
+                        <span className={cn(
+                          "px-2.5 py-0.5 rounded-full text-label-md",
+                          job.is_active ? "bg-portal-tint text-ink" : "bg-surface-subtle text-muted-foreground",
+                        )}>
+                          {job.is_active ? "Open" : "Paused"}
+                        </span>
                       </div>
-                    )}
-                    {job.description && <p className="text-sm text-[--ag-muted] line-clamp-2">{job.description}</p>}
-                  </div>
-                  <div className="flex flex-col items-end gap-2 shrink-0">
-                    <div className="flex items-center gap-1 text-[--ag-muted] text-xs">
-                      <Users className="h-3.5 w-3.5" />
-                      <span className="font-bold text-[--ag-text]">{job._app_count}</span> applicants
-                    </div>
-                    <span className="text-xs text-[--ag-muted]">{relativeDate(job.created_at)}</span>
-                  </div>
-                </div>
 
-                <div className="flex items-center justify-between pt-4 mt-1 border-t border-[--ag-border]">
-                  <button onClick={() => navigate(`/hr/candidates?job=${job.id}`)}
-                    className="text-xs font-bold text-[--ag-accent] hover:underline">
-                    View Applicants ({job._app_count})
-                  </button>
-                  <div className="flex items-center gap-3">
-                    <button onClick={() => toggleActive(job)}
-                      className="flex items-center gap-1 text-xs text-[--ag-muted] hover:text-[--ag-text] transition-colors">
-                      {job.is_active
-                        ? <><ToggleRight className="h-4 w-4 text-[--ag-success]" /> Pause</>
-                        : <><ToggleLeft className="h-4 w-4" /> Activate</>}
-                    </button>
-                    <button onClick={() => openEdit(job)} className="text-xs text-[--ag-muted] hover:text-[--ag-accent] transition-colors flex items-center gap-1">
-                      <Pencil className="h-3.5 w-3.5" /> Edit
-                    </button>
-                    <button onClick={() => deleteJob(job.id)} className="text-xs text-[--ag-muted] hover:text-[--ag-danger] transition-colors flex items-center gap-1">
-                      <Trash2 className="h-3.5 w-3.5" /> Delete
-                    </button>
+                      <div className="mt-1 flex flex-wrap gap-x-lg gap-y-1 text-body-sm text-muted-foreground">
+                        {job.career_domain && <span className="text-portal-text">{domainLabel(job.career_domain)}</span>}
+                        {job.location && (
+                          <span className="inline-flex items-center gap-1.5">
+                            <MapPin aria-hidden="true" className="h-3.5 w-3.5" />{job.location}
+                          </span>
+                        )}
+                        <span className="inline-flex items-center gap-1.5">
+                          <Clock aria-hidden="true" className="h-3.5 w-3.5" />{job.job_type}
+                        </span>
+                        {job.experience_level && <span>{job.experience_level}</span>}
+                        {job.salary_range && (
+                          <span className="font-mono text-mono-score text-ink">{job.salary_range}</span>
+                        )}
+                      </div>
+
+                      {(job.work_mode || job.required_skills?.length > 0) && (
+                        <div className="mt-sm flex flex-wrap gap-1.5">
+                          {job.work_mode && job.work_mode !== "On-site" && <Tag>{job.work_mode}</Tag>}
+                          {job.required_skills?.map(s => <Tag key={s}>{s}</Tag>)}
+                        </div>
+                      )}
+
+                      {job.description && (
+                        <p className="mt-sm text-body-md text-muted-foreground line-clamp-2">{job.description}</p>
+                      )}
+                    </div>
+
+                    <div className="shrink-0 text-right">
+                      <p className="inline-flex items-center gap-1.5 text-body-sm text-muted-foreground">
+                        <Users aria-hidden="true" className="h-3.5 w-3.5" />
+                        <span className="font-mono text-mono-score tabular-nums text-ink">{job._app_count ?? 0}</span>
+                        {(job._app_count ?? 0) === 1 ? "applicant" : "applicants"}
+                      </p>
+                      <p className="mt-0.5 font-mono text-mono-score text-muted-foreground">
+                        {relativeDate(job.created_at)}
+                      </p>
+                    </div>
                   </div>
-                </div>
-              </div>
+
+                  <div className="mt-md pt-md border-t border-hairline flex items-center justify-between gap-md flex-wrap">
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/hr/candidates?job=${job.id}`)}
+                      className="text-label-md text-ink underline underline-offset-4"
+                    >
+                      View {pluralize(job._app_count ?? 0, "applicant")}
+                    </button>
+
+                    <div className="flex items-center gap-lg">
+                      <button
+                        type="button"
+                        onClick={() => toggleActive(job)}
+                        className="inline-flex items-center gap-1.5 text-label-md text-muted-foreground hover:text-ink transition-colors duration-state-change"
+                      >
+                        {job.is_active
+                          ? <><ToggleRight aria-hidden="true" className="h-4 w-4 text-ink" /> Pause</>
+                          : <><ToggleLeft aria-hidden="true" className="h-4 w-4" /> Reopen</>}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openEdit(job)}
+                        className="inline-flex items-center gap-1.5 text-label-md text-muted-foreground hover:text-ink transition-colors duration-state-change"
+                      >
+                        <Pencil aria-hidden="true" className="h-3.5 w-3.5" /> Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => deleteJob(job)}
+                        className="inline-flex items-center gap-1.5 text-label-md text-muted-foreground hover:text-attention transition-colors duration-state-change"
+                      >
+                        <Trash2 aria-hidden="true" className="h-3.5 w-3.5" /> Delete
+                      </button>
+                    </div>
+                  </div>
+                </Card>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
       </div>
     </DashboardLayout>

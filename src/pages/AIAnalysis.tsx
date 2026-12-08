@@ -1,30 +1,25 @@
 import { useEffect, useState } from "react";
-import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
-import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
+import { StudentLayout } from "@/components/dashboard/StudentLayout";
 import { useAuth } from "@/components/AuthProvider";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import {
-  Brain, Target, TrendingUp, CheckCircle, XCircle, Loader2,
-  BarChart3, Briefcase, User, Zap,
+  Target, TrendingUp, Check, Minus,
+  User, Zap,
 } from "lucide-react";
+import { PageHeader, Card, Inset, StatBlock, ProgressBar } from "@/components/ds/Primitives";
+import { StatusPill } from "@/components/ds/StatusPill";
+import { EmptyState, SkeletonBlock, LoadingRegion } from "@/components/ds/States";
+import { pluralize } from "@/lib/design/presentation";
 
 // ─── types ────────────────────────────────────────────────────────────────────
 
 interface SkillDemand { skill: string; count: number; have: boolean }
-interface AppFunnel  { status: string; count: number; color: string }
+interface AppFunnel  { status: string; count: number }
 
-const STATUS_COLORS: Record<string, string> = {
-  applied:     "bg-[--ag-accent]",
-  reviewing:   "bg-[--ag-warning]",
-  shortlisted: "bg-[--ag-success]",
-  rejected:    "bg-[--ag-danger]",
-  hired:       "bg-purple-500",
-};
-const STATUS_TEXT: Record<string, string> = {
-  applied: "text-[--ag-accent]", reviewing: "text-[--ag-warning]",
-  shortlisted: "text-[--ag-success]", rejected: "text-[--ag-danger]", hired: "text-purple-400",
-};
+// Statuses are named by StatusPill rather than colour-coded here. The
+// funnel bars encode a count, not a kind, so one colour is correct — and
+// "hired" was styled purple, which is not in the palette at all.
 
 // ─── profile completeness ────────────────────────────────────────────────────
 
@@ -111,7 +106,6 @@ const AIAnalysis = () => {
       const funnel = Object.entries(statusMap).map(([status, count]) => ({
         status,
         count,
-        color: STATUS_COLORS[status] || "bg-[--ag-muted]",
       }));
       setAppFunnel(funnel);
       setTotalApps(appsRes.data?.length || 0);
@@ -142,206 +136,192 @@ const AIAnalysis = () => {
   const maxDemand = skillDemand[0]?.count || 1;
 
   return (
-    <div className="min-h-screen bg-[--ag-bg]">
-      <DashboardSidebar />
-      <div className="pl-64 min-h-screen transition-all duration-300">
-        <DashboardHeader />
-        <main className="p-6 space-y-6">
+    <StudentLayout>
+      <PageHeader
+        title="Profile analysis"
+        subtitle="Computed from the live postings on this platform and your own profile"
+      />
 
-          {/* Header */}
-          <div>
-            <h1 className="text-3xl font-['Syne'] font-extrabold text-[--ag-text] tracking-tight flex items-center gap-3">
-              <Brain className="h-8 w-8 text-[--ag-accent]" />
-              AI Profile Analysis
-            </h1>
-            <p className="text-sm text-[--ag-muted] mt-1">
-              Real insights from live job data and your profile — not simulated
-            </p>
-          </div>
-
-          {loading ? (
-            <div className="flex items-center justify-center py-24 gap-3 text-[--ag-muted]">
-              <Loader2 className="h-5 w-5 animate-spin text-[--ag-accent]" />
-              <span className="text-sm font-['JetBrains_Mono']">Analysing platform data…</span>
+      {loading ? (
+        <LoadingRegion label="Analysing platform data">
+          <div className="space-y-md">
+            <SkeletonBlock className="h-24 w-full rounded-card" />
+            <div className="grid lg:grid-cols-12 gap-md">
+              <SkeletonBlock className="lg:col-span-7 h-80 w-full rounded-card" />
+              <SkeletonBlock className="lg:col-span-5 h-80 w-full rounded-card" />
             </div>
-          ) : (
-            <div className="space-y-6 animate-in fade-in duration-400">
+          </div>
+        </LoadingRegion>
+      ) : (
+        <div className="space-y-md">
+          <Card>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-lg">
+              <StatBlock label="Open roles on the platform" value={jobCount} />
+              <StatBlock label="Skills in demand" value={skillDemand.length} />
+              <StatBlock
+                label="Your applications"
+                value={totalApps}
+                delta={totalApps > 0 ? `${shortlistPct}% shortlisted` : undefined}
+              />
+              <StatBlock
+                label="Profile completeness"
+                value={`${completeness}%`}
+                delta={completeness >= 70 ? undefined : "Below 70%"}
+              />
+            </div>
+          </Card>
 
-              {/* ── Stat cards ── */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {[
-                  { label: "Active Jobs", value: jobCount, icon: Briefcase, color: "text-[--ag-accent]", sub: "on platform" },
-                  { label: "Skills Tracked", value: skillDemand.length, icon: BarChart3, color: "text-[--ag-accent]", sub: "in top demand" },
-                  { label: "My Applications", value: totalApps, icon: Target, color: "text-[--ag-warning]", sub: `${shortlistPct}% shortlisted` },
-                  { label: "Profile Score", value: `${completeness}%`, icon: User, color: completeness >= 70 ? "text-[--ag-success]" : "text-[--ag-warning]", sub: completeness >= 70 ? "Strong" : "Needs work" },
-                ].map(({ label, value, icon: Icon, color, sub }) => (
-                  <div key={label} className="rounded-none bg-[--ag-surface] border border-[--ag-border] p-4">
-                    <div className="flex items-center gap-2 mb-2">
-                      <Icon className={cn("h-4 w-4", color)} />
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-[--ag-muted]">{label}</p>
-                    </div>
-                    <p className="text-2xl font-['JetBrains_Mono'] font-extrabold text-[--ag-text]">{value}</p>
-                    <p className="text-[10px] text-[--ag-muted] mt-0.5">{sub}</p>
-                  </div>
-                ))}
+          <div className="grid lg:grid-cols-12 gap-md items-start">
+            {/* ── Skill demand ──────────────────────────────────────── */}
+            <Card className="lg:col-span-7">
+              <div className="flex items-start justify-between gap-md flex-wrap mb-md">
+                <h2 className="text-title-lg text-ink flex items-center gap-2">
+                  <TrendingUp aria-hidden="true" className="h-4 w-4 text-portal-text" />
+                  What employers are asking for
+                </h2>
+                {skillDemand.length > 0 && (
+                  <span className="shrink-0 font-mono text-mono-score tabular-nums text-muted-foreground">
+                    You have {haveCount}/{skillDemand.length}
+                  </span>
+                )}
               </div>
 
-              {/* ── Two-col layout ── */}
-              <div className="grid lg:grid-cols-12 gap-6">
-
-                {/* Skill Demand Map */}
-                <div className="lg:col-span-7 rounded-none bg-[--ag-surface] border border-[--ag-border] p-5">
-                  <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-[--ag-muted] flex items-center gap-2">
-                      <TrendingUp className="h-4 w-4 text-[--ag-accent]" />
-                      Skill Demand — Top {skillDemand.length} across all active jobs
-                    </h2>
-                    <span className="text-xs text-[--ag-muted] font-['JetBrains_Mono']">
-                      You have{" "}
-                      <span className="text-[--ag-success] font-bold">{haveCount}</span>/{skillDemand.length}
-                    </span>
-                  </div>
-
-                  {skillDemand.length === 0 ? (
-                    <p className="text-xs text-[--ag-muted] py-6 text-center">No job postings yet — check back soon.</p>
-                  ) : (
-                    <div className="space-y-2.5">
-                      {skillDemand.map(({ skill, count, have }) => (
-                        <div key={skill} className="flex items-center gap-3">
-                          <div className="w-28 shrink-0">
-                            <p className={cn("text-xs font-bold truncate", have ? "text-[--ag-text]" : "text-[--ag-muted]")}>
-                              {skill}
-                            </p>
-                          </div>
-                          <div className="flex-1 h-2 bg-[--ag-bg] border border-[--ag-border] overflow-hidden">
-                            <div
-                              className={cn("h-full transition-all duration-700", have ? "bg-[--ag-success]" : "bg-[--ag-border]")}
-                              style={{ width: `${(count / maxDemand) * 100}%` }}
-                            />
-                          </div>
-                          <span className="text-[10px] font-['JetBrains_Mono'] text-[--ag-muted] w-6 text-right">{count}</span>
-                          {have ? (
-                            <CheckCircle className="h-3.5 w-3.5 text-[--ag-success] shrink-0" />
-                          ) : (
-                            <XCircle className="h-3.5 w-3.5 text-[--ag-border] shrink-0" />
+              {skillDemand.length === 0 ? (
+                <EmptyState
+                  title="No postings to read yet"
+                  description="This chart counts the skills required across every open role on the platform. There are none right now."
+                />
+              ) : (
+                <>
+                  <ul className="space-y-sm">
+                    {skillDemand.map(({ skill, count, have }) => (
+                      <li key={skill} className="flex items-center gap-md">
+                        <span
+                          className={cn(
+                            "w-28 shrink-0 truncate text-body-sm",
+                            have ? "text-ink" : "text-muted-foreground",
                           )}
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                          title={skill}
+                        >
+                          {skill}
+                        </span>
+                        <ProgressBar
+                          className="flex-1"
+                          label={`${skill}: required in ${pluralize(count, "open role")}`}
+                          value={(count / maxDemand) * 100}
+                        />
+                        <span className="w-8 shrink-0 text-right font-mono text-mono-score tabular-nums text-muted-foreground">
+                          {count}
+                        </span>
+                        {have
+                          ? <Check aria-label="On your profile" className="h-4 w-4 shrink-0 text-ink" />
+                          : <Minus aria-label="Not on your profile" className="h-4 w-4 shrink-0 text-light-gray" />}
+                      </li>
+                    ))}
+                  </ul>
 
-                  <div className="flex items-center gap-4 mt-4 pt-3 border-t border-[--ag-border]">
-                    <span className="flex items-center gap-1.5 text-[10px] text-[--ag-muted]">
-                      <CheckCircle className="h-3 w-3 text-[--ag-success]" /> You have it
+                  <div className="mt-md pt-md border-t border-hairline flex items-center gap-lg flex-wrap text-body-sm text-muted-foreground">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Check aria-hidden="true" className="h-3.5 w-3.5 text-ink" /> On your profile
                     </span>
-                    <span className="flex items-center gap-1.5 text-[10px] text-[--ag-muted]">
-                      <XCircle className="h-3 w-3 text-[--ag-border]" /> Missing
+                    <span className="inline-flex items-center gap-1.5">
+                      <Minus aria-hidden="true" className="h-3.5 w-3.5 text-light-gray" /> Not yet
                     </span>
                   </div>
-                </div>
+                </>
+              )}
+            </Card>
 
-                {/* Right column */}
-                <div className="lg:col-span-5 space-y-5">
+            <div className="lg:col-span-5 space-y-md min-w-0">
+              {/* ── Your applications ─────────────────────────────── */}
+              <Card>
+                <h2 className="text-title-lg text-ink flex items-center gap-2 mb-md">
+                  <Target aria-hidden="true" className="h-4 w-4 text-portal-text" />
+                  Where your applications stand
+                </h2>
 
-                  {/* Application Funnel */}
-                  <div className="rounded-none bg-[--ag-surface] border border-[--ag-border] p-5">
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-[--ag-muted] flex items-center gap-2 mb-4">
-                      <Target className="h-4 w-4 text-[--ag-warning]" />
-                      My Application Funnel
-                    </h2>
-                    {appFunnel.length === 0 ? (
-                      <p className="text-xs text-[--ag-muted] text-center py-4">
-                        No applications yet. Start applying!
-                      </p>
-                    ) : (
-                      <div className="space-y-3">
-                        {appFunnel.map(({ status, count, color }) => (
-                          <div key={status} className="space-y-1">
-                            <div className="flex items-center justify-between">
-                              <span className={cn("text-xs font-bold capitalize", STATUS_TEXT[status] || "text-[--ag-muted]")}>
-                                {status}
-                              </span>
-                              <span className="text-xs font-['JetBrains_Mono'] text-[--ag-text]">
-                                {count} / {totalApps}
-                              </span>
-                            </div>
-                            <div className="h-2 bg-[--ag-bg] border border-[--ag-border] overflow-hidden">
-                              <div
-                                className={cn("h-full transition-all duration-700", color)}
-                                style={{ width: `${(count / totalApps) * 100}%` }}
-                              />
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Profile Completeness */}
-                  <div className="rounded-none bg-[--ag-surface] border border-[--ag-border] p-5">
-                    <div className="flex items-center justify-between mb-3">
-                      <h2 className="text-xs font-bold uppercase tracking-wider text-[--ag-muted] flex items-center gap-2">
-                        <User className="h-4 w-4 text-[--ag-accent]" />
-                        Profile Completeness
-                      </h2>
-                      <span className={cn(
-                        "text-xl font-['JetBrains_Mono'] font-extrabold",
-                        completeness >= 70 ? "text-[--ag-success]" : "text-[--ag-warning]",
-                      )}>
-                        {completeness}%
-                      </span>
-                    </div>
-
-                    <div className="h-2 bg-[--ag-bg] border border-[--ag-border] overflow-hidden mb-4">
-                      <div
-                        className={cn("h-full transition-all duration-700", completeness >= 70 ? "bg-[--ag-success]" : "bg-[--ag-warning]")}
-                        style={{ width: `${completeness}%` }}
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-y-1.5">
-                      {completenessItems.map(({ label, done }) => (
-                        <div key={label} className="flex items-center gap-1.5">
-                          {done ? (
-                            <CheckCircle className="h-3 w-3 text-[--ag-success] shrink-0" />
-                          ) : (
-                            <XCircle className="h-3 w-3 text-[--ag-danger] shrink-0" />
-                          )}
-                          <span className={cn("text-[10px]", done ? "text-[--ag-muted]" : "text-[--ag-text] font-bold")}>
-                            {label}
+                {appFunnel.length === 0 ? (
+                  <EmptyState
+                    title="No applications yet"
+                    description="Once you apply to a role, its progress shows here."
+                  />
+                ) : (
+                  <ul className="space-y-md">
+                    {appFunnel.map(({ status, count }) => (
+                      <li key={status} className="space-y-1.5">
+                        <div className="flex items-center justify-between gap-sm">
+                          <StatusPill status={status} />
+                          <span className="font-mono text-mono-score tabular-nums text-ink">
+                            {count} of {totalApps}
                           </span>
                         </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* ── Smart action items ── */}
-              {actions.length > 0 && (
-                <div className="rounded-none bg-[--ag-surface] border border-[--ag-border] p-5">
-                  <h2 className="text-xs font-bold uppercase tracking-wider text-[--ag-muted] flex items-center gap-2 mb-4">
-                    <Zap className="h-4 w-4 text-[--ag-accent]" />
-                    Smart Recommendations — based on real platform data
-                  </h2>
-                  <div className="space-y-3">
-                    {actions.map((action, i) => (
-                      <div key={i} className="flex items-start gap-3 p-3 bg-[--ag-bg] border border-[--ag-border]">
-                        <span className="text-xs font-['JetBrains_Mono'] font-bold text-[--ag-accent] shrink-0 mt-0.5">
-                          {String(i + 1).padStart(2, "0")}
-                        </span>
-                        <p className="text-sm text-[--ag-text]">{action}</p>
-                      </div>
+                        <ProgressBar
+                          label={`${count} of ${totalApps} applications are ${status}`}
+                          value={(count / Math.max(1, totalApps)) * 100}
+                        />
+                      </li>
                     ))}
-                  </div>
-                </div>
-              )}
+                  </ul>
+                )}
+              </Card>
 
+              {/* ── Profile completeness ──────────────────────────── */}
+              <Card>
+                <div className="flex items-center justify-between gap-md mb-sm">
+                  <h2 className="text-title-lg text-ink flex items-center gap-2">
+                    <User aria-hidden="true" className="h-4 w-4 text-portal-text" />
+                    Profile completeness
+                  </h2>
+                  <span className="font-mono text-mono-kpi-mobile tabular-nums text-ink">
+                    {completeness}%
+                  </span>
+                </div>
+
+                <ProgressBar label="Profile completeness" value={completeness} />
+
+                {/* Done items recede; what is left to do is the thing
+                    worth reading, so it carries the ink. */}
+                <ul className="mt-md grid grid-cols-2 gap-y-1.5">
+                  {completenessItems.map(({ label, done }) => (
+                    <li key={label} className="flex items-center gap-1.5">
+                      {done
+                        ? <Check aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-ink" />
+                        : <Minus aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-light-gray" />}
+                      <span className={cn("text-body-sm", done ? "text-muted-foreground" : "text-ink")}>
+                        {label}
+                      </span>
+                      <span className="sr-only">{done ? " — done" : " — still to do"}</span>
+                    </li>
+                  ))}
+                </ul>
+              </Card>
             </div>
+          </div>
+
+          {/* ── What to do next ──────────────────────────────────────── */}
+          {actions.length > 0 && (
+            <Card>
+              <h2 className="text-title-lg text-ink flex items-center gap-2 mb-md">
+                <Zap aria-hidden="true" className="h-4 w-4 text-portal-text" />
+                What would help most
+              </h2>
+              <ol className="space-y-sm">
+                {actions.map((action, i) => (
+                  <li key={i}>
+                    <Inset className="flex items-start gap-md">
+                      <span className="shrink-0 font-mono text-mono-score tabular-nums text-muted-foreground">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <p className="text-body-md text-ink">{action}</p>
+                    </Inset>
+                  </li>
+                ))}
+              </ol>
+            </Card>
           )}
-        </main>
-      </div>
-    </div>
+        </div>
+      )}
+    </StudentLayout>
   );
 };
 

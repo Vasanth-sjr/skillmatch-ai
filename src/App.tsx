@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, ProtectedRoute } from "@/components/AuthProvider";
 
 // Shared pages
@@ -15,7 +15,7 @@ import NotFound from "./pages/NotFound";
 import Dashboard from "./pages/Dashboard";
 import Profile from "./pages/Profile";
 import Applications from "./pages/Applications";
-import Events from "./pages/Events";
+import Learning from "./pages/Learning";
 import Careers from "./pages/Careers";
 import Settings from "./pages/Settings";
 import AIAnalysis from "./pages/AIAnalysis";
@@ -63,7 +63,13 @@ const App = () => (
             <Route path="/dashboard" element={<ProtectedRoute requiredRole="student"><Dashboard /></ProtectedRoute>} />
             <Route path="/profile" element={<ProtectedRoute requiredRole="student"><Profile /></ProtectedRoute>} />
             <Route path="/applications" element={<ProtectedRoute requiredRole="student"><Applications /></ProtectedRoute>} />
-            <Route path="/events" element={<ProtectedRoute requiredRole="student"><Events /></ProtectedRoute>} />
+            <Route path="/learning" element={<ProtectedRoute requiredRole="student"><Learning /></ProtectedRoute>} />
+            {/* The page has always been a library of courses, videos,
+                communities, practice sites, books and tools, but the
+                route and the nav row both called it "Events" — which
+                promised dated happenings the app has never had. Old
+                links still work. */}
+            <Route path="/events" element={<Navigate to="/learning" replace />} />
             <Route path="/careers" element={<ProtectedRoute requiredRole="student"><Careers /></ProtectedRoute>} />
             <Route path="/settings" element={<ProtectedRoute requiredRole="student"><Settings /></ProtectedRoute>} />
             <Route path="/ai-analysis" element={<ProtectedRoute requiredRole="student"><AIAnalysis /></ProtectedRoute>} />

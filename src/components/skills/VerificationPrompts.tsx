@@ -33,11 +33,11 @@ export function VerificationPrompts({
   return (
     <div className="space-y-4">
       {conflicts.length > 0 && (
-        <div className="rounded-none bg-[--ag-surface] border border-[--ag-warning]/40 p-4">
-          <p className="text-xs font-extrabold uppercase tracking-wider text-[--ag-warning] mb-1 flex items-center gap-2">
+        <div className="bg-surface border border-attention-border p-4">
+          <p className="text-xs font-semibold text-attention mb-1 flex items-center gap-2">
             <AlertTriangle className="h-3.5 w-3.5" /> Sources Disagree
           </p>
-          <p className="text-[11px] text-[--ag-muted] mb-3">
+          <p className="text-[11px] text-muted-foreground mb-3">
             Different parts of your profile tell different stories about these skills.
             Worth a look — one of them is probably out of date.
           </p>
@@ -50,11 +50,11 @@ export function VerificationPrompts({
       )}
 
       {thin.length > 0 && (
-        <div className="rounded-none bg-[--ag-surface] border border-[--ag-danger]/30 p-4">
-          <p className="text-xs font-extrabold uppercase tracking-wider text-[--ag-danger] mb-1 flex items-center gap-2">
+        <div className="bg-surface border border-attention-border p-4">
+          <p className="text-xs font-semibold text-attention mb-1 flex items-center gap-2">
             <ShieldAlert className="h-3.5 w-3.5" /> Strengthen These Claims
           </p>
-          <p className="text-[11px] text-[--ag-muted] mb-3">
+          <p className="text-[11px] text-muted-foreground mb-3">
             You rated these highly but there's little for an employer to go on yet.
             Here's the fastest way to fix that for each.
           </p>
@@ -80,23 +80,23 @@ function TriggerRow({
   const best = trigger.actions[0];
   const acted = Boolean(log?.actedAt);
 
+  // One attention colour for both tones — the palette has no red, and
+  // the wording already distinguishes the two.
   return (
-    <div className="border-l-2 pl-3" style={{
-      borderColor: tone === "warning" ? "var(--ag-warning)" : "var(--ag-danger)",
-    }}>
+    <div className={cn("border-l-2 pl-3", tone === "warning" ? "border-attention-border" : "border-attention")}>
       <div className="flex items-baseline justify-between gap-2">
-        <p className="text-xs font-bold text-[--ag-text]">{trigger.skill}</p>
-        <span className="text-[10px] font-['JetBrains_Mono'] text-[--ag-muted] shrink-0">
+        <p className="text-xs font-semibold text-ink">{trigger.skill}</p>
+        <span className="text-[10px] font-mono text-muted-foreground shrink-0">
           rated {trigger.selfRating}
         </span>
       </div>
 
       {!best ? (
-        <p className="text-[11px] text-[--ag-muted] mt-1">
+        <p className="text-[11px] text-muted-foreground mt-1">
           Every evidence source is already covered — nothing further to add here.
         </p>
       ) : acted ? (
-        <p className="text-[11px] text-[--ag-success] mt-1 flex items-center gap-1">
+        <p className="text-[11px] text-ink mt-1 flex items-center gap-1">
           <CheckCircle2 className="h-3 w-3" /> You're on it — the score updates once the evidence lands.
         </p>
       ) : (
@@ -104,14 +104,14 @@ function TriggerRow({
           <Link
             to={best.href}
             onClick={() => onAct(trigger.skill, best.module)}
-            className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-[--ag-accent] hover:underline"
+            className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-portal-text hover:underline"
           >
             {best.label} <ArrowRight className="h-3 w-3" />
           </Link>
-          <p className="text-[11px] text-[--ag-muted]">{best.detail}</p>
+          <p className="text-[11px] text-muted-foreground">{best.detail}</p>
           <p className={cn(
-            "text-[10px] font-['JetBrains_Mono'] mt-0.5",
-            best.projectedGain >= 0.15 ? "text-[--ag-success]" : "text-[--ag-muted]",
+            "text-[10px] font-mono mt-0.5",
+            best.projectedGain >= 0.15 ? "text-ink" : "text-muted-foreground",
           )}>
             projected +{Math.round(best.projectedGain * 100)}% confidence
           </p>

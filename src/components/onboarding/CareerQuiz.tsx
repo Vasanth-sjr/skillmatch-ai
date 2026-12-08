@@ -91,12 +91,12 @@ export function CareerQuiz({ onComplete, onBack }: Props) {
     return (
       <div className="flex flex-col items-center justify-center gap-6 py-24">
         <div className="relative h-16 w-16">
-          <div className="absolute inset-0 border-2 border-[--ag-accent]/20 rounded-full" />
-          <div className="absolute inset-0 border-2 border-transparent border-t-[--ag-accent] rounded-full animate-spin" />
+          <div className="absolute inset-0 border-2 border-hairline rounded-full" />
+          <div className="absolute inset-0 border-2 border-transparent border-t-ink rounded-full animate-spin" />
         </div>
         <div className="text-center space-y-1">
-          <p className="text-lg font-['Syne'] font-bold text-[--ag-text]">Analyzing your answers…</p>
-          <p className="text-sm text-[--ag-muted]">Finding careers that match how you think</p>
+          <p className="text-lg font-semibold text-ink">Analyzing your answers…</p>
+          <p className="text-sm text-muted-foreground">Finding careers that match how you think</p>
         </div>
       </div>
     );
@@ -107,10 +107,10 @@ export function CareerQuiz({ onComplete, onBack }: Props) {
     return (
       <div className="space-y-6">
         <div className="flex items-center gap-2">
-          <Sparkles className="h-5 w-5 text-[--ag-accent]" />
-          <h2 className="text-2xl font-['Syne'] font-extrabold text-[--ag-text]">Your Top Matches</h2>
+          <Sparkles className="h-5 w-5 text-portal-text" />
+          <h2 className="text-2xl font-semibold text-ink">Your Top Matches</h2>
         </div>
-        <p className="text-sm text-[--ag-muted]">
+        <p className="text-sm text-muted-foreground">
           Based on your answers, these careers fit how you think and what drives you. Pick the one that resonates.
         </p>
 
@@ -120,37 +120,37 @@ export function CareerQuiz({ onComplete, onBack }: Props) {
             return (
               <div
                 key={r.key}
-                className={`border p-5 transition-all ${i === 0 ? "border-[--ag-accent] bg-[--ag-accent-dim]" : "border-[--ag-border] bg-[--ag-surface]"}`}
+                className={`border p-5 transition-all ${i === 0 ? "border-ink bg-portal-tint" : "border-hairline bg-surface"}`}
               >
                 <div className="flex items-start gap-4">
                   <span className="text-3xl leading-none mt-0.5">{path.emoji}</span>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap mb-0.5">
-                      <h3 className="font-bold text-[--ag-text]">{path.label}</h3>
+                      <h3 className="font-semibold text-ink">{path.label}</h3>
                       {i === 0 && (
-                        <span className="text-xs font-bold text-[--ag-accent] border border-[--ag-accent]/30 px-2 py-0.5">
+                        <span className="text-xs font-semibold text-portal-text border border-hairline px-2 py-0.5">
                           Best match
                         </span>
                       )}
-                      <span className="ml-auto text-xl font-extrabold text-[--ag-accent]">{r.pct}%</span>
+                      <span className="ml-auto text-xl font-semibold text-portal-text">{r.pct}%</span>
                     </div>
-                    <p className="text-xs text-[--ag-muted] mb-3">{path.tagline}</p>
-                    <div className="h-1 bg-[--ag-border] w-full mb-3">
-                      <div className="h-full bg-[--ag-accent] transition-all" style={{ width: `${r.pct}%` }} />
+                    <p className="text-xs text-muted-foreground mb-3">{path.tagline}</p>
+                    <div className="h-1 bg-surface-subtle w-full mb-3">
+                      <div className="h-full bg-ink transition-all" style={{ width: `${r.pct}%` }} />
                     </div>
                     <div className="flex flex-wrap gap-1.5 mb-4">
                       {path.coreSkills.slice(0, 3).map(s => (
-                        <span key={s} className="text-xs px-2 py-0.5 bg-[--ag-bg] border border-[--ag-border] text-[--ag-muted]">
+                        <span key={s} className="text-xs px-2 py-0.5 bg-canvas border border-hairline text-muted-foreground">
                           {s}
                         </span>
                       ))}
                     </div>
                     <Button
                       onClick={() => onComplete(r.key)}
-                      className={`w-full rounded-none font-bold uppercase tracking-widest text-xs h-10 ${
+                      className={`w-full  font-semibold  text-xs h-10 ${
                         i === 0
-                          ? "bg-[--ag-accent] text-white hover:brightness-110"
-                          : "bg-transparent border border-[--ag-border] text-[--ag-text] hover:border-[--ag-accent] hover:text-[--ag-accent]"
+                          ? "bg-ink text-white hover:brightness-110"
+                          : "bg-transparent border border-hairline text-ink hover:border-ink hover:text-portal-text"
                       }`}
                     >
                       Choose {path.label} <ArrowRight className="h-3.5 w-3.5 ml-2" />
@@ -164,7 +164,7 @@ export function CareerQuiz({ onComplete, onBack }: Props) {
 
         <button
           onClick={retake}
-          className="flex items-center gap-1.5 text-sm text-[--ag-muted] hover:text-[--ag-text] transition-colors"
+          className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-ink transition-colors"
         >
           <RotateCcw className="h-3.5 w-3.5" /> Retake quiz
         </button>
@@ -181,18 +181,18 @@ export function CareerQuiz({ onComplete, onBack }: Props) {
           <div
             key={i}
             className={`h-1 flex-1 transition-all duration-300 ${
-              i < step ? "bg-[--ag-accent]" : i === step ? "bg-[--ag-accent]/50" : "bg-[--ag-border]"
+              i < step ? "bg-ink" : i === step ? "bg-surface-subtle" : "bg-surface-subtle"
             }`}
           />
         ))}
       </div>
 
       <div>
-        <p className="text-xs font-bold uppercase tracking-widest text-[--ag-accent] mb-1">
+        <p className="text-xs font-semibold text-portal-text mb-1">
           Question {step + 1} of {QUIZ_QUESTIONS.length}
         </p>
-        <h2 className="text-2xl font-['Syne'] font-extrabold text-[--ag-text]">{currentQ.question}</h2>
-        <p className="text-sm text-[--ag-muted] mt-1">{currentQ.context}</p>
+        <h2 className="text-2xl font-semibold text-ink">{currentQ.question}</h2>
+        <p className="text-sm text-muted-foreground mt-1">{currentQ.context}</p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -202,12 +202,12 @@ export function CareerQuiz({ onComplete, onBack }: Props) {
             onClick={() => setSelectedOption(i)}
             className={`text-left p-4 border transition-all ${
               selectedOption === i
-                ? "border-[--ag-accent] bg-[--ag-accent-dim]"
-                : "border-[--ag-border] bg-[--ag-surface] hover:border-[--ag-accent]/50"
+                ? "border-ink bg-portal-tint"
+                : "border-hairline bg-surface hover:border-hairline"
             }`}
           >
-            <p className="font-semibold text-[--ag-text] text-sm leading-snug">{opt.text}</p>
-            <p className="text-xs text-[--ag-muted] mt-1 leading-snug">{opt.sub}</p>
+            <p className="font-semibold text-ink text-sm leading-snug">{opt.text}</p>
+            <p className="text-xs text-muted-foreground mt-1 leading-snug">{opt.sub}</p>
           </button>
         ))}
       </div>
@@ -216,7 +216,7 @@ export function CareerQuiz({ onComplete, onBack }: Props) {
         <Button
           variant="ghost"
           onClick={handleBack}
-          className="gap-2 text-[--ag-muted] hover:text-[--ag-text]"
+          className="gap-2 text-muted-foreground hover:text-ink"
         >
           <ArrowLeft className="h-4 w-4" />
           {step === 0 ? "Back" : "Previous"}
@@ -224,7 +224,7 @@ export function CareerQuiz({ onComplete, onBack }: Props) {
         <Button
           onClick={handleNext}
           disabled={selectedOption === null}
-          className="gap-2 rounded-none bg-[--ag-accent] text-white font-bold uppercase tracking-widest hover:brightness-110 disabled:opacity-40"
+          className="gap-2 bg-ink text-white font-semibold hover:brightness-110 disabled:opacity-40"
         >
           {isLastQuestion ? "See my matches" : "Next"}
           <ArrowRight className="h-4 w-4" />

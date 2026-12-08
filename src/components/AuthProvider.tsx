@@ -4,6 +4,8 @@ import type { User, Session } from "@supabase/supabase-js";
 import { useNavigate } from "react-router-dom";
 import { SkillMatchLogo } from "@/components/SkillMatchLogo";
 import { ShieldOff } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { aOrAn } from "@/lib/design/presentation";
 
 export type UserRole = "student" | "employer" | "admin";
 
@@ -187,12 +189,13 @@ export function ProtectedRoute({
 
     if (loading) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-[--ag-bg]">
-                <div className="flex flex-col items-center gap-6">
+            <div role="status" aria-live="polite" className="min-h-screen flex items-center justify-center bg-canvas">
+                <div className="flex flex-col items-center gap-lg">
                     <SkillMatchLogo size="md" iconOnly />
-                    <div className="h-[1px] w-[120px] bg-[--ag-border] overflow-hidden">
+                    <div aria-hidden="true" className="h-[1px] w-[120px] bg-hairline overflow-hidden">
                         <div className="h-full w-full animate-shimmer" />
                     </div>
+                    <span className="sr-only">Signing you in…</span>
                 </div>
             </div>
         );
@@ -202,37 +205,41 @@ export function ProtectedRoute({
 
     // Wrong portal — show access-denied screen
     if (requiredRole && userRole !== requiredRole) {
-        const myPortalName = userRole === "employer" ? "HR Portal" : "Job Seeker Portal";
+        const myPortalName = userRole === "employer" ? "employer portal" : "job seeker portal";
         const myPortalPath = userRole === "employer" ? "/hr/dashboard" : "/dashboard";
-        const registeredAs  = userRole === "student" ? "Job Seeker" : "Employer";
+        const registeredAs = userRole === "student" ? "job seeker" : "employer";
 
         return (
-            <div className="min-h-screen flex items-center justify-center bg-[--ag-bg]">
-                <div className="text-center space-y-6 max-w-sm px-6">
-                    <div className="h-20 w-20 border-2 border-[--ag-danger] bg-[--ag-danger]/10 flex items-center justify-center mx-auto">
-                        <ShieldOff className="h-10 w-10 text-[--ag-danger]" />
-                    </div>
-                    <div className="space-y-2">
-                        <h2 className="text-2xl font-['Syne'] font-extrabold text-[--ag-text]">Not Registered</h2>
-                        <p className="text-[--ag-muted] text-sm leading-relaxed">
-                            Your account is registered as a{" "}
-                            <span className="font-bold text-[--ag-text]">{registeredAs}</span>.
-                            You don't have access to this portal.
-                        </p>
-                    </div>
-                    <div className="space-y-3">
-                        <button
-                            onClick={() => navigate(myPortalPath, { replace: true })}
-                            className="w-full h-11 bg-[--ag-accent] text-white font-bold uppercase tracking-widest text-sm hover:brightness-110 transition-all"
-                        >
-                            Go to {myPortalName}
-                        </button>
-                        <button
+            <div className="min-h-screen flex items-center justify-center bg-canvas p-lg">
+                <div className="w-full max-w-sm text-center">
+                    <SkillMatchLogo className="h-8 mx-auto mb-xl" />
+
+                    <span
+                        aria-hidden="true"
+                        className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-attention-bg mb-lg"
+                    >
+                        <ShieldOff className="h-7 w-7 text-attention" />
+                    </span>
+
+                    <h1 className="text-page-title-mobile text-ink">This is the other portal</h1>
+                    {/* aOrAn, because this read "a Employer". */}
+                    <p className="mt-sm text-body-md text-muted-foreground leading-relaxed">
+                        You are signed in as {aOrAn(registeredAs)}{" "}
+                        <span className="text-ink">{registeredAs}</span>, so this side of
+                        SkillMatch isn't yours to open. Nothing is wrong with your account.
+                    </p>
+
+                    <div className="mt-lg space-y-sm">
+                        <Button className="w-full" onClick={() => navigate(myPortalPath, { replace: true })}>
+                            Go to your {myPortalName}
+                        </Button>
+                        <Button
+                            variant="outline"
+                            className="w-full"
                             onClick={async () => { await signOut(); navigate("/login", { replace: true }); }}
-                            className="w-full h-11 border border-[--ag-border] text-[--ag-muted] text-sm font-medium hover:border-[--ag-accent] hover:text-[--ag-accent] transition-all"
                         >
-                            Sign out &amp; use a different account
-                        </button>
+                            Sign out and use another account
+                        </Button>
                     </div>
                 </div>
             </div>

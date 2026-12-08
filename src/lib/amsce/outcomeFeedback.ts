@@ -43,6 +43,21 @@ export interface CalibrationReport {
   separation: number | null;
   /** Whether the sample is large enough to mean anything. */
   interpretable: boolean;
+  /**
+   * True when the query itself failed.
+   *
+   * Without this the page could not tell "nothing has happened yet"
+   * apart from "we could not reach the database", and it rendered the
+   * second as a quiet grey note under a row of dashes — which reads as
+   * a finding rather than a fault.
+   */
+  failed: boolean;
+  /**
+   * True when the feature's table has never been created, as opposed to
+   * a query that failed. Nothing the reader can act on, so the panel
+   * hides rather than reporting it.
+   */
+  unavailable: boolean;
   note: string;
 }
 
@@ -95,6 +110,26 @@ export async function recordHiringOutcome(
 }
 
 /**
+ * Whether an error means the feature was never installed.
+ *
+ * `hiring_outcome_feedback` ships as a migration an operator runs by
+ * hand. Until they do, every query against it fails — and an employer
+ * was being shown an amber "reload the page to try again" box on every
+ * visit for a table that will never appear by reloading. That is a
+ * deployment step, not something the reader did or can fix, so the
+ * panel hides itself and the console carries the message for whoever
+ * is running the deployment.
+ */
+function isMissingTable(error: any): boolean {
+  const code = String(error?.code ?? "");
+  const message = String(error?.message ?? "").toLowerCase();
+  return code === "42P01"                       // Postgres: undefined_table
+    || code === "PGRST205"                      // PostgREST: not in schema cache
+    || message.includes("does not exist")
+    || message.includes("schema cache");
+}
+
+/**
  * Does higher AMSCE confidence correspond to better hiring outcomes?
  *
  * Reports the comparison and, crucially, whether the sample supports
@@ -110,8 +145,16 @@ export async function buildCalibrationReport(employerId: string): Promise<Calibr
     .not("mean_confidence", "is", null);
 
   if (error) {
+    if (isMissingTable(error)) {
+      console.warn(
+        "[calibration] hiring_outcome_feedback is missing. Run " +
+        "supabase/amsce_outcome_feedback_migration.sql to enable the " +
+        "score-calibration panel.",
+      );
+      return { ...emptyReport("Outcome tracking isn't set up for this workspace."), unavailable: true };
+    }
     console.error("Couldn't build calibration report:", error);
-    return emptyReport("Couldn't load outcome data.");
+    return emptyReport("We couldn't read your hiring record just now. Reload the page to try again.", true);
   }
 
   const rows = data ?? [];
@@ -132,9 +175,13 @@ export async function buildCalibrationReport(employerId: string): Promise<Calibr
     meanConfidenceRejected: rejected,
     separation: hired !== null && rejected !== null ? hired - rejected : null,
     interpretable,
+    failed: false,
+    unavailable: false,
+    // Written for a recruiter, not for the person who built the
+    // scorer: it says what was compared and what to do about it.
     note: interpretable
-      ? "Compares AMSCE confidence against your recorded outcomes. Weights are not adjusted automatically — see the note on why."
-      : `Not enough decisions yet to read anything into this (${rows.length} of ${MIN_INTERPRETABLE_SAMPLE}). Shown for transparency, not for acting on.`,
+      ? "This compares the score we gave each candidate against who you actually hired or turned down."
+      : `You've recorded ${rows.length} decision${rows.length === 1 ? "" : "s"} so far. We need about ${MIN_INTERPRETABLE_SAMPLE} before this comparison says anything real, so treat it as a work in progress.`,
   };
 }
 
@@ -166,6 +213,10 @@ export interface VerdictReport {
   /** True when higher recommendations carry higher mean confidence. */
   ordersCorrectly: boolean | null;
   interpretable: boolean;
+  /** True when the query itself failed. See CalibrationReport.failed. */
+  failed: boolean;
+  /** True when the table has never been created. */
+  unavailable: boolean;
   note: string;
 }
 
@@ -179,8 +230,15 @@ export async function buildVerdictReport(employerId: string): Promise<VerdictRep
     .eq("employer_id", employerId);
 
   if (error) {
+    if (isMissingTable(error)) {
+      console.warn(
+        "[calibration] candidate_reviews is missing. Run " +
+        "supabase/candidate_reviews_migration.sql to enable review comparison.",
+      );
+      return { ...emptyVerdictReport("Reviews aren't set up for this workspace."), unavailable: true };
+    }
     console.error("Couldn't load reviews for comparison:", error);
-    return emptyVerdictReport("Couldn't load review data.");
+    return emptyVerdictReport("We couldn't read your reviews just now. Reload the page to try again.", true);
   }
 
   const candidateIds = Array.from(new Set((reviews ?? []).map((r: any) => r.candidate_id)));
@@ -236,29 +294,35 @@ export async function buildVerdictReport(employerId: string): Promise<VerdictRep
     totalReviews,
     ordersCorrectly,
     interpretable,
+    failed: false,
+    unavailable: false,
     note: interpretable
-      ? "Compares what your reviewers concluded against the evidence the platform gathered independently."
-      : `Shown for transparency — ${totalReviews} review${totalReviews === 1 ? "" : "s"} is too few to read a pattern into (${MIN_INTERPRETABLE_REVIEWS}+ needed).`,
+      ? "This compares what your reviewers decided against the evidence we gathered separately."
+      : `Your team has recorded ${totalReviews} review${totalReviews === 1 ? "" : "s"}. We need at least ${MIN_INTERPRETABLE_REVIEWS} before there's a pattern worth reading.`,
   };
 }
 
-function emptyVerdictReport(note: string): VerdictReport {
+function emptyVerdictReport(note: string, failed = false): VerdictReport {
   return {
     rows: RECOMMENDATION_ORDER.map(r => ({ recommendation: r, reviewCount: 0, meanConfidence: null })),
     totalReviews: 0,
     ordersCorrectly: null,
     interpretable: false,
+    failed,
+    unavailable: false,
     note,
   };
 }
 
-function emptyReport(note: string): CalibrationReport {
+function emptyReport(note: string, failed = false): CalibrationReport {
   return {
     sampleSize: 0,
     meanConfidenceHired: null,
     meanConfidenceRejected: null,
     separation: null,
     interpretable: false,
+    failed,
+    unavailable: false,
     note,
   };
 }

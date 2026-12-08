@@ -82,20 +82,20 @@ export function ResumeImportPanel({
   const reset = () => { setParsed(null); setPlan(null); setError(null); };
 
   return (
-    <div className="bg-[--ag-surface] border border-[--ag-border]">
+    <div className="bg-surface border border-hairline">
       <button onClick={() => setOpen(o => !o)} className="w-full flex items-center gap-2 p-4 text-left">
-        <FileText className="h-4 w-4 text-[--ag-accent]" />
-        <span className="font-['Syne'] font-bold text-[--ag-text] text-sm uppercase tracking-wide flex-1">
+        <FileText className="h-4 w-4 text-portal-text" />
+        <span className="font-semibold text-ink text-sm flex-1">
           Import from your resume
         </span>
-        <ChevronDown className={cn("h-4 w-4 text-[--ag-muted] transition-transform", open && "rotate-180")} />
+        <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform", open && "rotate-180")} />
       </button>
 
       {open && (
-        <div className="px-4 pb-4 space-y-3 border-t border-[--ag-border] pt-3">
+        <div className="px-4 pb-4 space-y-3 border-t border-hairline pt-3">
           {!plan && (
             <>
-              <p className="text-[11px] text-[--ag-muted] flex items-start gap-1.5">
+              <p className="text-[11px] text-muted-foreground flex items-start gap-1.5">
                 <Info className="h-3 w-3 mt-0.5 shrink-0" />
                 Already have a resume? Upload it and we'll fill in what we can — you
                 review everything before it's saved. Nothing is sent anywhere; the
@@ -106,7 +106,7 @@ export function ResumeImportPanel({
                 onClick={() => inputRef.current?.click()}
                 onDragOver={e => e.preventDefault()}
                 onDrop={e => { e.preventDefault(); const f = e.dataTransfer.files?.[0]; if (f) handleFile(f); }}
-                className="border border-dashed border-[--ag-border] hover:border-[--ag-accent]/50 p-5 text-center cursor-pointer transition-colors"
+                className="border border-dashed border-hairline hover:border-hairline p-5 text-center cursor-pointer transition-colors"
               >
                 <input
                   ref={inputRef}
@@ -116,14 +116,14 @@ export function ResumeImportPanel({
                   onChange={e => { const f = e.target.files?.[0]; if (f) handleFile(f); }}
                 />
                 {parsing ? (
-                  <div className="flex items-center justify-center gap-2 text-[--ag-muted] text-xs">
+                  <div className="flex items-center justify-center gap-2 text-muted-foreground text-xs">
                     <Loader2 className="h-4 w-4 animate-spin" /> Reading your resume…
                   </div>
                 ) : (
                   <>
-                    <Upload className="h-4 w-4 text-[--ag-muted] mx-auto mb-1.5" />
-                    <p className="text-xs text-[--ag-text] font-medium">Upload your resume</p>
-                    <p className="text-[11px] text-[--ag-muted] mt-0.5">PDF only — not a scan or photo</p>
+                    <Upload className="h-4 w-4 text-muted-foreground mx-auto mb-1.5" />
+                    <p className="text-xs text-ink font-medium">Upload your resume</p>
+                    <p className="text-[11px] text-muted-foreground mt-0.5">PDF only — not a scan or photo</p>
                   </>
                 )}
               </div>
@@ -131,20 +131,20 @@ export function ResumeImportPanel({
           )}
 
           {error && (
-            <p className="text-[11px] text-[--ag-danger] flex items-start gap-1.5">
+            <p className="text-[11px] text-attention flex items-start gap-1.5">
               <AlertCircle className="h-3 w-3 mt-0.5 shrink-0" /> {error}
             </p>
           )}
 
           {parsed?.warnings.map((w, i) => (
-            <p key={i} className="text-[11px] text-[--ag-warning] flex items-start gap-1.5">
+            <p key={i} className="text-[11px] text-attention flex items-start gap-1.5">
               <AlertCircle className="h-3 w-3 mt-0.5 shrink-0" /> {w}
             </p>
           ))}
 
           {plan && parsed && (
             <div className="space-y-3">
-              <p className="text-[11px] text-[--ag-muted] flex items-start gap-1.5 border border-[--ag-border] bg-[--ag-bg] p-2">
+              <p className="text-[11px] text-muted-foreground flex items-start gap-1.5 border border-hairline bg-canvas p-2">
                 <Info className="h-3 w-3 mt-0.5 shrink-0" />
                 Resume layouts vary, so check this before saving — especially dates and
                 job titles. Items already on your profile are unticked, and nothing you
@@ -182,13 +182,13 @@ export function ResumeImportPanel({
                     reset();
                   }}
                   disabled={applying || countSelected(plan) === 0}
-                  className="rounded-none bg-[--ag-accent] text-white font-bold uppercase tracking-widest text-xs"
+                  className="bg-ink text-white font-semibold text-xs"
                 >
                   {applying
                     ? <><Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" /> Importing…</>
                     : <><Check className="h-3.5 w-3.5 mr-1" /> Import {countSelected(plan)} items</>}
                 </Button>
-                <Button size="sm" variant="ghost" onClick={reset} className="rounded-none text-[--ag-muted]">
+                <Button size="sm" variant="ghost" onClick={reset} className="text-muted-foreground">
                   Start over
                 </Button>
               </div>

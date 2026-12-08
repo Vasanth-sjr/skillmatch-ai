@@ -4,26 +4,48 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
+// In-app buttons are black pills.
+//
+// The accents are not used for buttons: orange and azure signal WHICH
+// PORTAL you are in, and spending them on every action would make the
+// role signal meaningless. The two exceptions are the landing page's
+// role-choice calls to action (the `student` and `employer` variants
+// below, which are also the only 8px-radius buttons in the product) and
+// the action on a featured card.
+//
+// The focus ring reads --portal-ring, so it is orange for students,
+// azure for employers and black on neutral pages, without any component
+// having to know which portal it is in.
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-label-lg ring-offset-background transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2 disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:stroke-[1.5]",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm hover:shadow-md",
-        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        outline: "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
-        hero: "bg-primary text-primary-foreground font-bold shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 hover:bg-primary/95 hover:scale-[1.02] active:scale-[0.98]",
-        heroOutline: "border-2 border-primary bg-transparent text-primary hover:bg-primary hover:text-primary-foreground font-bold tracking-wide",
+        default: "bg-ink text-surface hover:bg-dark-gray disabled:bg-hairline disabled:text-muted-foreground disabled:cursor-not-allowed",
+        // "Needs action" amber. The palette has no red, so this is not a
+        // danger colour so much as an attention one.
+        destructive: "bg-attention text-surface hover:bg-attention/90",
+        outline: "border border-ink bg-transparent text-ink hover:bg-surface-subtle",
+        secondary: "bg-surface-subtle text-ink hover:bg-hairline",
+        ghost: "text-ink hover:bg-surface-subtle",
+        link: "text-ink underline-offset-4 hover:underline",
+        // Landing role CTAs. 8px radius, and the only place a raw accent
+        // fill is used for a button. Black on orange measures 5.6:1;
+        // white on orange would fail, which is why it is not used.
+        student: "rounded-cta bg-student text-on-student hover:bg-student-mid",
+        employer: "rounded-cta bg-employer text-on-employer hover:bg-employer-deep",
+        // Kept so existing `hero` usages keep compiling; both now render
+        // as the standard black pill rather than a shadowed, scaling one.
+        hero: "bg-ink text-surface hover:bg-dark-gray",
+        heroOutline: "border border-ink bg-transparent text-ink hover:bg-surface-subtle",
       },
       size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-9 rounded-md px-3",
-        lg: "h-12 rounded-lg px-8 text-base",
-        xl: "h-14 rounded-xl px-10 text-lg",
-        icon: "h-10 w-10",
+        // 44px on touch, per the design system's minimum target size.
+        default: "h-11 px-4 sm:h-10",
+        sm: "h-9 px-3 text-label-md",
+        lg: "h-12 px-8 text-body-lg",
+        xl: "h-14 px-10 text-body-lg",
+        icon: "h-11 w-11 sm:h-10 sm:w-10",
       },
     },
     defaultVariants: {

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
-import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
+import { Link } from "react-router-dom";
+import { StudentLayout } from "@/components/dashboard/StudentLayout";
 import { useAuth } from "@/components/AuthProvider";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -20,6 +20,7 @@ import { detectVerificationTriggers, VerificationTrigger } from "@/lib/amsce/ver
 import { recordTriggers, markTriggerActed, loadTriggerLog, TriggerLogRow } from "@/lib/amsce/triggerLog";
 import { VerificationPrompts } from "@/components/skills/VerificationPrompts";
 import { cn } from "@/lib/utils";
+import { PageHeader, Card, ProgressBar } from "@/components/ds/Primitives";
 import { Star, TrendingUp, AlertCircle, CheckCircle2, RefreshCw, Loader2, ChevronDown } from "lucide-react";
 
 // ─── Skill areas per career path ─────────────────────────────────────────────
@@ -100,13 +101,17 @@ const PATH_SKILLS: SkillAreaMap = {
   ],
 };
 
+// The words carry the scale. The old version also colour-coded each
+// level, and did it inconsistently — 1 and 3 were both amber while 2 was
+// orange — so the colour said nothing the label did not, and said it
+// wrongly. Only "not rated" is distinguished, by receding.
 const RATING_LABELS: Record<number, { label: string; color: string }> = {
-  0: { label: "Not rated", color: "text-[--ag-muted]" },
-  1: { label: "Never heard of it", color: "text-[--ag-danger]" },
-  2: { label: "Know the basics",   color: "text-orange-400" },
-  3: { label: "Built with it",     color: "text-[--ag-warning]" },
-  4: { label: "Comfortable",       color: "text-[--ag-accent]" },
-  5: { label: "Could teach it",    color: "text-[--ag-success]" },
+  0: { label: "Not rated",         color: "text-muted-foreground" },
+  1: { label: "Never heard of it", color: "text-ink" },
+  2: { label: "Know the basics",   color: "text-ink" },
+  3: { label: "Built with it",     color: "text-ink" },
+  4: { label: "Comfortable",       color: "text-ink" },
+  5: { label: "Could teach it",    color: "text-ink" },
 };
 
 type Ratings = Record<string, number>; // skill → most recent 1-5 rating
@@ -205,24 +210,42 @@ async function persistConfidenceScores(userId: string, path: string, results: Sk
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
+/**
+ * One step of the 1–5 self-rating.
+ *
+ * Selected steps climb the portal's own heat ramp, which is what the
+ * design system provides for an ordered scale. The previous ramp ran
+ * amber, orange, amber, black, black — not ordered, and two of its
+ * colours are not in the palette.
+ */
+const RATING_FILL: Record<number, { background: string; text: string }> = {
+  1: { background: "var(--heat-1)", text: "text-ink" },
+  2: { background: "var(--heat-2)", text: "text-ink" },
+  3: { background: "var(--heat-3)", text: "text-surface" },
+  4: { background: "var(--heat-4)", text: "text-surface" },
+  5: { background: "#000000",       text: "text-surface" },
+};
+
 function RatingButton({ value, active, disabled, onClick }: { value: number; active: boolean; disabled: boolean; onClick: () => void }) {
-  const colors: Record<number, string> = {
-    1: active ? "bg-[--ag-danger]   border-[--ag-danger]   text-white" : "border-[--ag-danger]/40   text-[--ag-danger]/70   hover:bg-[--ag-danger]/10",
-    2: active ? "bg-orange-500      border-orange-500       text-white" : "border-orange-400/40      text-orange-400/70      hover:bg-orange-400/10",
-    3: active ? "bg-[--ag-warning]  border-[--ag-warning]  text-white" : "border-[--ag-warning]/40  text-[--ag-warning]/70  hover:bg-[--ag-warning]/10",
-    4: active ? "bg-[--ag-accent]   border-[--ag-accent]   text-white" : "border-[--ag-accent]/40   text-[--ag-accent]/70   hover:bg-[--ag-accent]/10",
-    5: active ? "bg-[--ag-success]  border-[--ag-success]  text-white" : "border-[--ag-success]/40  text-[--ag-success]/70  hover:bg-[--ag-success]/10",
-  };
+  const fill = RATING_FILL[value];
   return (
     <button
+      type="button"
       onClick={onClick}
       disabled={disabled}
+      aria-pressed={active}
       className={cn(
-        "w-7 h-7 text-xs font-extrabold border transition-all flex items-center justify-center shrink-0",
+        "w-8 h-8 shrink-0 rounded-full border flex items-center justify-center",
+        "font-mono text-mono-score tabular-nums transition-colors duration-state-change",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)]",
         disabled && "opacity-40 cursor-wait",
-        colors[value],
+        active
+          ? cn("border-transparent", fill.text)
+          : "border-hairline bg-surface text-muted-foreground hover:bg-surface-subtle",
       )}
-      title={RATING_LABELS[value].label}
+      style={active ? { background: fill.background } : undefined}
+      title={`${value} — ${RATING_LABELS[value].label}`}
+      aria-label={`${value} of 5: ${RATING_LABELS[value].label}`}
     >
       {value}
     </button>
@@ -231,9 +254,9 @@ function RatingButton({ value, active, disabled, onClick }: { value: number; act
 
 function confidenceBadgeClasses(state: ConfidenceState): string {
   switch (state) {
-    case "High":   return "bg-[--ag-success]/10 border-[--ag-success]/40 text-[--ag-success]";
-    case "Medium": return "bg-[--ag-warning]/10 border-[--ag-warning]/40 text-[--ag-warning]";
-    default:       return "bg-[--ag-danger]/10  border-[--ag-danger]/40  text-[--ag-danger]";
+    case "High":   return "bg-surface-subtle border-hairline text-ink";
+    case "Medium": return "bg-attention-bg border-attention-border text-attention";
+    default:       return "bg-attention-bg  border-attention-border  text-attention";
   }
 }
 
@@ -253,7 +276,7 @@ function SkillRow({
     <div className="px-4 py-3">
       <div className="flex items-center gap-3">
         <div className="flex-1 min-w-0">
-          <p className="text-sm text-[--ag-text] font-medium truncate">{skill}</p>
+          <p className="text-sm text-ink font-medium truncate">{skill}</p>
           {rating > 0 && (
             <p className={cn("text-xs mt-0.5", RATING_LABELS[rating].color)}>{RATING_LABELS[rating].label}</p>
           )}
@@ -273,7 +296,7 @@ function SkillRow({
 
       {rating > 0 && (
         computing && !confidence ? (
-          <p className="mt-2 text-[11px] text-[--ag-muted] flex items-center gap-1.5">
+          <p className="mt-2 text-[11px] text-muted-foreground flex items-center gap-1.5">
             <Loader2 className="h-3 w-3 animate-spin" /> Calibrating against your evidence…
           </p>
         ) : confidence ? (
@@ -282,18 +305,18 @@ function SkillRow({
               onClick={() => setExpanded(e => !e)}
               className="flex items-center gap-2"
             >
-              <span className={cn("text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 border", confidenceBadgeClasses(confidence.confidenceState))}>
+              <span className={cn("text-[10px] font-semibold  px-1.5 py-0.5 border", confidenceBadgeClasses(confidence.confidenceState))}>
                 {confidence.confidenceState} confidence
               </span>
-              <span className="text-[11px] font-['JetBrains_Mono'] text-[--ag-muted]">
+              <span className="text-[11px] font-mono text-muted-foreground">
                 AMSCE {confidence.skillScore.toFixed(1)}/5
               </span>
-              <ChevronDown className={cn("h-3 w-3 text-[--ag-muted] transition-transform", expanded && "rotate-180")} />
+              <ChevronDown className={cn("h-3 w-3 text-muted-foreground transition-transform", expanded && "rotate-180")} />
             </button>
             {expanded && (
-              <ul className="mt-2 space-y-1 border-l-2 border-[--ag-border] pl-3">
+              <ul className="mt-2 space-y-1 border-l-2 border-hairline pl-3">
                 {confidence.explainability.map((line, i) => (
-                  <li key={i} className="text-[11px] text-[--ag-muted]">{line}</li>
+                  <li key={i} className="text-[11px] text-muted-foreground">{line}</li>
                 ))}
               </ul>
             )}
@@ -320,27 +343,24 @@ function CategoryBlock({
   const pct = Math.round((avg / 5) * 100);
 
   return (
-    <div className="bg-[--ag-bg] border border-[--ag-border] overflow-hidden">
+    <div className="bg-canvas border border-hairline overflow-hidden">
       {/* Category header */}
-      <div className="px-4 py-3 bg-[--ag-surface] border-b border-[--ag-border] flex items-center justify-between">
-        <p className="text-xs font-extrabold uppercase tracking-wider text-[--ag-text]">{category}</p>
+      <div className="px-4 py-3 bg-surface border-b border-hairline flex items-center justify-between">
+        <p className="text-xs font-semibold text-ink">{category}</p>
         {scores.length > 0 && (
           <div className="flex items-center gap-2">
-            <div className="w-20 h-1.5 bg-[--ag-border]">
-              <div
-                className={cn("h-full transition-all duration-500",
-                  avg >= 4 ? "bg-[--ag-success]" : avg >= 3 ? "bg-[--ag-accent]" : avg >= 2 ? "bg-[--ag-warning]" : "bg-[--ag-danger]"
-                )}
-                style={{ width: `${pct}%` }}
-              />
-            </div>
-            <span className="text-xs font-['JetBrains_Mono'] font-bold text-[--ag-muted]">{avg.toFixed(1)}/5</span>
+            <ProgressBar
+              className="w-20"
+              label={`${category}: average self-rating ${avg.toFixed(1)} of 5`}
+              value={pct}
+            />
+            <span className="font-mono text-mono-score tabular-nums text-muted-foreground">{avg.toFixed(1)}/5</span>
           </div>
         )}
       </div>
 
       {/* Skills */}
-      <div className="divide-y divide-[--ag-border]">
+      <div className="divide-y divide-hairline">
         {skills.map(skill => (
           <SkillRow
             key={skill}
@@ -548,47 +568,42 @@ export default function SkillReviews() {
     overallAvg >= 2   ? "C" : "D";
 
   return (
-    <div className="min-h-screen bg-[--ag-bg]">
-      <DashboardSidebar />
-      <div className="pl-64 min-h-screen">
-        <DashboardHeader />
-        <main className="p-6 space-y-6 pb-12">
+    <StudentLayout>
+        <div className="pb-12">
+          <PageHeader
+            title="Skill reviews"
+            subtitle="Rate yourself honestly. AMSCE weighs each rating against your resume, interviews and learning activity rather than taking it at face value."
+          />
 
-          {/* Header */}
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-[--ag-muted] mb-1">Self Assessment</p>
-            <h1 className="text-3xl font-['Syne'] font-extrabold text-[--ag-text] tracking-tight flex items-center gap-3">
-              <Star className="h-8 w-8 text-[--ag-accent]" />
-              Skill Reviews
-            </h1>
-            <p className="text-sm text-[--ag-muted] mt-1">
-              Rate yourself honestly on each skill · AMSCE calibrates it against your resume, interviews & learning activity
-            </p>
-          </div>
-
-          {/* Rating guide */}
-          <div className="flex flex-wrap gap-3">
-            {[1,2,3,4,5].map(v => (
-              <div key={v} className="flex items-center gap-2">
-                <span className={cn(
-                  "w-6 h-6 text-xs font-extrabold border flex items-center justify-center",
-                  v === 1 ? "bg-[--ag-danger]/10   border-[--ag-danger]/40   text-[--ag-danger]" :
-                  v === 2 ? "bg-orange-400/10       border-orange-400/40       text-orange-400" :
-                  v === 3 ? "bg-[--ag-warning]/10  border-[--ag-warning]/40  text-[--ag-warning]" :
-                  v === 4 ? "bg-[--ag-accent]/10   border-[--ag-accent]/40   text-[--ag-accent]" :
-                            "bg-[--ag-success]/10  border-[--ag-success]/40  text-[--ag-success]"
-                )}>{v}</span>
-                <span className="text-xs text-[--ag-muted]">{RATING_LABELS[v].label}</span>
-              </div>
-            ))}
-          </div>
+          <div className="space-y-md">
+          {/* Rating guide — the same ramp the buttons use. */}
+          <Card>
+            <p className="text-label-md text-ink mb-sm">What the numbers mean</p>
+            <ul className="flex flex-wrap gap-x-lg gap-y-sm">
+              {[1,2,3,4,5].map(v => (
+                <li key={v} className="flex items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "w-6 h-6 rounded-full flex items-center justify-center font-mono text-mono-score tabular-nums",
+                      RATING_FILL[v].text,
+                    )}
+                    style={{ background: RATING_FILL[v].background }}
+                  >
+                    {v}
+                  </span>
+                  <span className="text-body-sm text-muted-foreground">{RATING_LABELS[v].label}</span>
+                </li>
+              ))}
+            </ul>
+          </Card>
 
           <div className="grid lg:grid-cols-[1fr_280px] gap-6">
             {/* Skills list */}
             <div className="space-y-4">
               {/* Path selector */}
               <div className="flex items-center gap-3 flex-wrap">
-                <p className="text-xs font-bold uppercase tracking-wider text-[--ag-muted] shrink-0">Career Path:</p>
+                <p className="text-xs font-semibold text-muted-foreground shrink-0">Career Path:</p>
                 <div className="flex flex-wrap gap-2">
                   {(Object.keys(PATH_SKILLS) as CareerPathKey[]).map(key => {
                     const p = CAREER_PATHS[key];
@@ -597,10 +612,10 @@ export default function SkillReviews() {
                         key={key}
                         onClick={() => setSelectedPath(key)}
                         className={cn(
-                          "flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold border transition-all",
+                          "flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border transition-all",
                           selectedPath === key
-                            ? "bg-[--ag-accent] border-[--ag-accent] text-white"
-                            : "bg-[--ag-surface] border-[--ag-border] text-[--ag-muted] hover:text-[--ag-text] hover:border-[--ag-accent]/30",
+                            ? "bg-ink border-ink text-white"
+                            : "bg-surface border-hairline text-muted-foreground hover:text-ink hover:border-hairline",
                         )}
                       >
                         <span>{p.emoji}</span> {p.label}
@@ -612,9 +627,9 @@ export default function SkillReviews() {
 
               {/* Category blocks */}
               {loading ? (
-                <div className="flex items-center justify-center gap-2 py-16 text-[--ag-muted]">
+                <div className="flex items-center justify-center gap-2 py-16 text-muted-foreground">
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  <span className="text-sm font-['JetBrains_Mono']">Loading your rating history…</span>
+                  <span className="text-sm font-mono">Loading your rating history…</span>
                 </div>
               ) : (
                 areas.map(area => (
@@ -634,7 +649,7 @@ export default function SkillReviews() {
               {!loading && totalRated > 0 && (
                 <button
                   onClick={resetAll}
-                  className="flex items-center gap-2 text-xs text-[--ag-muted] hover:text-[--ag-danger] transition-colors"
+                  className="flex items-center gap-2 text-xs text-muted-foreground hover:text-attention transition-colors"
                 >
                   <RefreshCw className="h-3.5 w-3.5" /> Reset all ratings for {goalPath.label}
                 </button>
@@ -645,56 +660,50 @@ export default function SkillReviews() {
             <div className="space-y-4">
 
               {/* Overall score */}
-              <div className="rounded-none bg-[--ag-surface] border border-[--ag-border] p-5 text-center space-y-3">
-                <p className="text-xs font-bold uppercase tracking-widest text-[--ag-muted]">{goalPath.emoji} {goalPath.label}</p>
+              <Card className="text-center space-y-sm">
+                <p className="text-label-md text-muted-foreground">{goalPath.label}</p>
                 {totalRated === 0 ? (
                   <>
-                    <div className="text-5xl font-['JetBrains_Mono'] font-extrabold text-[--ag-border]">—</div>
-                    <p className="text-xs text-[--ag-muted]">Rate your first skill to start</p>
+                    <p className="font-mono text-mono-kpi text-light-gray">—</p>
+                    <p className="text-body-sm text-muted-foreground">Rate your first skill to start.</p>
                   </>
                 ) : (
                   <>
-                    <div className={cn(
-                      "text-6xl font-['JetBrains_Mono'] font-extrabold",
-                      overallAvg >= 4 ? "text-[--ag-success]" : overallAvg >= 3 ? "text-[--ag-accent]" :
-                      overallAvg >= 2 ? "text-[--ag-warning]" : "text-[--ag-danger]",
-                    )}>
+                    {/* One colour. A number that turns amber below 3
+                        reads as a verdict on the student for being
+                        honest about a skill they are still learning. */}
+                    <p className="font-mono text-mono-kpi-mobile sm:text-mono-kpi text-ink">
                       {overallAvg.toFixed(1)}
-                    </div>
-                    <div className="text-sm text-[--ag-muted]">/ 5.0 average</div>
-                    <span className={cn(
-                      "inline-block px-3 py-1 text-xs font-extrabold uppercase tracking-widest border",
-                      overallAvg >= 4 ? "bg-[--ag-success]/10 border-[--ag-success]/40 text-[--ag-success]" :
-                      overallAvg >= 3 ? "bg-[--ag-accent]/10  border-[--ag-accent]/40  text-[--ag-accent]"  :
-                      overallAvg >= 2 ? "bg-[--ag-warning]/10 border-[--ag-warning]/40 text-[--ag-warning]" :
-                                        "bg-[--ag-danger]/10  border-[--ag-danger]/40  text-[--ag-danger]",
-                    )}>
+                    </p>
+                    <p className="text-body-sm text-muted-foreground">out of 5.0, your own rating</p>
+                    <span className="inline-block px-3 py-1 rounded-full bg-surface-subtle text-label-md text-ink">
                       Grade {overallGrade}
                     </span>
-                    <div className="w-full h-1.5 bg-[--ag-border] mt-2">
-                      <div
-                        className={cn("h-full transition-all duration-700",
-                          overallAvg >= 4 ? "bg-[--ag-success]" : overallAvg >= 3 ? "bg-[--ag-accent]" :
-                          overallAvg >= 2 ? "bg-[--ag-warning]" : "bg-[--ag-danger]"
-                        )}
-                        style={{ width: `${overallPct}%` }}
-                      />
-                    </div>
+                    <ProgressBar
+                      className="mt-sm"
+                      label={`Average self-rating ${overallAvg.toFixed(1)} of 5`}
+                      value={overallPct}
+                    />
                   </>
                 )}
 
-                {/* Progress */}
-                <div className="pt-3 border-t border-[--ag-border] space-y-1">
-                  <div className="flex justify-between text-xs">
-                    <span className="text-[--ag-muted]">Skills rated</span>
-                    <span className="font-['JetBrains_Mono'] font-bold text-[--ag-text]">{totalRated}/{totalSkills}</span>
+                {/* How far through the list they are. The fill was
+                    surface-subtle on a surface-subtle track, so the bar
+                    was invisible at every value. */}
+                <div className="pt-md border-t border-hairline space-y-1.5 text-left">
+                  <div className="flex justify-between gap-sm text-body-sm">
+                    <span className="text-muted-foreground">Skills rated</span>
+                    <span className="font-mono text-mono-score tabular-nums text-ink">
+                      {totalRated}/{totalSkills}
+                    </span>
                   </div>
-                  <div className="h-1 bg-[--ag-border]">
-                    <div className="h-full bg-[--ag-accent]/40 transition-all" style={{ width: `${completionPct}%` }} />
-                  </div>
-                  <p className="text-xs text-[--ag-muted]">{completionPct}% assessment complete</p>
+                  <ProgressBar
+                    label={`${totalRated} of ${totalSkills} skills rated`}
+                    value={completionPct}
+                  />
+                  <p className="text-body-sm text-muted-foreground">{completionPct}% done</p>
                 </div>
-              </div>
+              </Card>
 
               {/* AMSCE — Verification Trigger */}
               <VerificationPrompts
@@ -712,88 +721,81 @@ export default function SkillReviews() {
 
               {/* Strengths */}
               {strengths.length > 0 && (
-                <div className="rounded-none bg-[--ag-surface] border border-[--ag-success]/30 p-4">
-                  <p className="text-xs font-extrabold uppercase tracking-wider text-[--ag-success] mb-3 flex items-center gap-2">
-                    <CheckCircle2 className="h-3.5 w-3.5" /> Your Strengths ({strengths.length})
+                <Card>
+                  <p className="text-title-md text-ink mb-sm flex items-center gap-2">
+                    <CheckCircle2 aria-hidden="true" className="h-4 w-4" /> Your strengths ({strengths.length})
                   </p>
-                  <div className="space-y-1.5">
+                  <ul className="space-y-sm">
                     {strengths.map(s => (
-                      <div key={s} className="flex items-center justify-between">
-                        <span className="text-xs text-[--ag-text]">{s}</span>
+                      <li key={s} className="flex items-center justify-between gap-sm">
+                        <span className="text-body-md text-ink min-w-0 truncate">{s}</span>
                         <span className={cn(
-                          "text-[10px] font-bold px-1.5 py-0.5 border",
-                          ratings[s] === 5
-                            ? "bg-[--ag-success]/10 border-[--ag-success]/30 text-[--ag-success]"
-                            : "bg-[--ag-accent]/10  border-[--ag-accent]/30  text-[--ag-accent]",
+                          "shrink-0 px-2.5 py-0.5 rounded-full text-label-md",
+                          ratings[s] === 5 ? "bg-ink text-surface" : "bg-portal-tint text-ink",
                         )}>
-                          {ratings[s] === 5 ? "Expert" : "Confident"}
+                          {ratings[s] === 5 ? "Could teach it" : "Comfortable"}
                         </span>
-                      </div>
+                      </li>
                     ))}
-                  </div>
-                </div>
+                  </ul>
+                </Card>
               )}
 
               {/* Focus areas */}
               {focusAreas.length > 0 && (
-                <div className="rounded-none bg-[--ag-surface] border border-[--ag-warning]/30 p-4">
-                  <p className="text-xs font-extrabold uppercase tracking-wider text-[--ag-warning] mb-3 flex items-center gap-2">
-                    <AlertCircle className="h-3.5 w-3.5" /> Focus On These
+                <Card>
+                  <p className="text-title-md text-ink mb-sm flex items-center gap-2">
+                    <AlertCircle aria-hidden="true" className="h-4 w-4" /> Where to go next
                   </p>
-                  <div className="space-y-1.5">
+                  <ul className="space-y-sm">
                     {focusAreas.map(s => (
-                      <div key={s} className="flex items-center justify-between">
-                        <span className="text-xs text-[--ag-text]">{s}</span>
-                        <span className="text-[10px] font-bold px-1.5 py-0.5 border bg-[--ag-warning]/10 border-[--ag-warning]/30 text-[--ag-warning]">
-                          {ratings[s] === 1 ? "Start here" : "Needs work"}
+                      <li key={s} className="flex items-center justify-between gap-sm">
+                        <span className="text-body-md text-ink min-w-0 truncate">{s}</span>
+                        <span className="shrink-0 px-2.5 py-0.5 rounded-full bg-surface-subtle text-label-md text-muted-foreground">
+                          {ratings[s] === 1 ? "Start here" : "Build on it"}
                         </span>
-                      </div>
+                      </li>
                     ))}
-                  </div>
-                  <a
-                    href="/events"
-                    className="mt-4 flex items-center gap-1 text-xs font-bold text-[--ag-accent] hover:underline"
+                  </ul>
+                  <Link
+                    to="/learning"
+                    className="mt-md inline-flex items-center gap-1.5 text-label-md text-ink underline underline-offset-4"
                   >
-                    <TrendingUp className="h-3.5 w-3.5" /> Find learning resources →
-                  </a>
-                </div>
+                    <TrendingUp aria-hidden="true" className="h-3.5 w-3.5" /> Find learning resources
+                  </Link>
+                </Card>
               )}
 
               {/* Category breakdown */}
               {totalRated > 0 && (
-                <div className="rounded-none bg-[--ag-surface] border border-[--ag-border] p-4">
-                  <p className="text-xs font-bold uppercase tracking-wider text-[--ag-muted] mb-3">By Category</p>
-                  <div className="space-y-3">
+                <Card>
+                  <p className="text-title-md text-ink mb-sm">By category</p>
+                  <div className="space-y-md">
                     {areas.map(area => {
                       const scores = area.skills.map(s => ratings[s] ?? 0).filter(v => v > 0);
                       const avg = scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : 0;
                       return (
-                        <div key={area.category} className="space-y-1">
-                          <div className="flex justify-between text-xs">
-                            <span className="text-[--ag-muted]">{area.category}</span>
-                            <span className="font-['JetBrains_Mono'] font-bold text-[--ag-text]">
-                              {scores.length ? avg.toFixed(1) : "—"}
+                        <div key={area.category} className="space-y-1.5">
+                          <div className="flex justify-between gap-sm text-body-sm">
+                            <span className="text-muted-foreground min-w-0 truncate">{area.category}</span>
+                            <span className="shrink-0 font-mono text-mono-score tabular-nums text-ink">
+                              {scores.length ? `${avg.toFixed(1)}/5` : "—"}
                             </span>
                           </div>
-                          <div className="h-1 bg-[--ag-border]">
-                            <div
-                              className={cn("h-full transition-all duration-500",
-                                avg >= 4 ? "bg-[--ag-success]" : avg >= 3 ? "bg-[--ag-accent]" :
-                                avg >= 2 ? "bg-[--ag-warning]" : avg > 0 ? "bg-[--ag-danger]" : "bg-transparent"
-                              )}
-                              style={{ width: `${(avg / 5) * 100}%` }}
-                            />
-                          </div>
+                          <ProgressBar
+                            label={`${area.category}: ${scores.length ? avg.toFixed(1) : "no"} of 5`}
+                            value={(avg / 5) * 100}
+                          />
                         </div>
                       );
                     })}
                   </div>
-                </div>
+                </Card>
               )}
             </div>
           </div>
-        </main>
-      </div>
-    </div>
+          </div>
+        </div>
+  </StudentLayout>
   );
 }

@@ -14,14 +14,87 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
-        display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+        // Two families, no more. IBM Plex Sans for everything readable,
+        // JetBrains Mono for data only — scores, counts, IDs, dates in
+        // tables — never for headings or buttons.
+        sans: ['"IBM Plex Sans"', 'system-ui', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
       },
       fontSize: {
-        'hero-metric': ['4.5rem', { lineHeight: '1', letterSpacing: '-0.03em', fontWeight: '800' }],
-        'section-title': ['2.75rem', { lineHeight: '1.1', letterSpacing: '-0.02em', fontWeight: '700' }],
+        // The design system's type scale. Names are semantic: the source
+        // design called the 36px and 28px steps "serif-lg" and
+        // "serif-md", which was a lie — no serif is loaded or allowed.
+        'display-lg':        ['56px', { lineHeight: '62px', letterSpacing: '-1.5px',  fontWeight: '300' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.8px',  fontWeight: '300' }],
+        'page-title':        ['36px', { lineHeight: '44px', letterSpacing: '-0.3px',  fontWeight: '400' }],
+        'page-title-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.2px',  fontWeight: '400' }],
+        'section-title':     ['28px', { lineHeight: '34px', letterSpacing: '-0.2px',  fontWeight: '400' }],
+        'headline-lg':       ['32px', { lineHeight: '40px', letterSpacing: '-0.5px',  fontWeight: '500' }],
+        'headline-lg-mobile':['24px', { lineHeight: '30px', letterSpacing: '-0.3px',  fontWeight: '500' }],
+        'title-lg':          ['18px', { lineHeight: '26px', letterSpacing: '-0.1px',  fontWeight: '600' }],
+        'title-md':          ['15px', { lineHeight: '22px', letterSpacing: '0px',     fontWeight: '600' }],
+        'body-lg':           ['16px', { lineHeight: '24px', letterSpacing: '0px',     fontWeight: '400' }],
+        'body-md':           ['14px', { lineHeight: '20px', letterSpacing: '0px',     fontWeight: '400' }],
+        'body-sm':           ['12px', { lineHeight: '16px', letterSpacing: '0px',     fontWeight: '400' }],
+        'label-lg':          ['14px', { lineHeight: '20px', letterSpacing: '0px',     fontWeight: '500' }],
+        'label-md':          ['13px', { lineHeight: '18px', letterSpacing: '0px',     fontWeight: '500' }],
+        'mono-kpi':          ['28px', { lineHeight: '34px', letterSpacing: '-0.5px',  fontWeight: '500' }],
+        'mono-kpi-mobile':   ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'mono-score':        ['13px', { lineHeight: '18px', letterSpacing: '0px',     fontWeight: '400' }],
       },
       colors: {
+        // ── Design system palette ──────────────────────────────────────
+        // Added alongside shadcn's keys, never replacing them. `border`
+        // and `muted` already belong to shadcn and resolve through
+        // hsl(var(--…)); the hairline and muted-text equivalents are
+        // named differently here for that reason.
+        canvas: '#F9F9F9',
+        surface: '#FFFFFF',
+        'surface-subtle': '#F4F4F4',
+        ink: '#000000',
+        // Alias so class lists can be lifted from the reference HTML
+        // unchanged. Two of its names CANNOT be copied verbatim:
+        //   text-muted  -> text-muted-foreground  (shadcn owns `muted`
+        //                  as a background token; copying it literally
+        //                  renders text in near-white #F4F4F4)
+        //   font-label  -> drop it (every family in the reference
+        //                  resolves to IBM Plex Sans, which is the
+        //                  default here already)
+        'on-surface': '#000000',
+        'on-surface-variant': '#646464',
+        'dark-gray': '#333333',
+        'text-muted': '#646464',
+        'light-gray': '#A7A7A7',
+        hairline: '#E6E6E6',
+        onyx: '#141414',
+        charcoal: '#2B2B2B',
+
+        student: '#E85002',
+        'on-student': '#000000',
+        'student-tint': '#FFE9DB',
+        'student-deep': '#C10801',
+        'student-mid': '#F16001',
+        'student-warm': '#D9C3AB',
+
+        employer: '#00638E',
+        'on-employer': '#FFFFFF',
+        'employer-deep': '#004A6B',
+        'employer-mid': '#8CB9CC',
+        'employer-tint': '#BFD8E3',
+
+        attention: '#B45309',
+        'attention-bg': '#FEF3C7',
+        'attention-border': '#F59E0B',
+
+        // Role-neutral aliases. A component styled with these works in
+        // both portals; the shell's data-portal decides which accent
+        // they resolve to.
+        portal: 'var(--portal-accent)',
+        'on-portal': 'var(--portal-on-accent)',
+        'portal-tint': 'var(--portal-tint)',
+        'portal-text': 'var(--portal-text)',
+        'portal-mid': 'var(--portal-mid)',
+        'portal-warm': 'var(--portal-warm)',
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -71,29 +144,61 @@ export default {
           purple: "hsl(var(--metric-purple))",
           cyan: "hsl(var(--metric-cyan))",
         },
-        warning: {
-          DEFAULT: "hsl(var(--warning))",
-          foreground: "hsl(var(--warning-foreground))",
-          light: "hsl(var(--warning-light))",
-        },
-        success: {
-          DEFAULT: "hsl(var(--success))",
-          foreground: "hsl(var(--success-foreground))",
-          light: "hsl(var(--success-light))",
-        },
-        danger: {
-          DEFAULT: "hsl(var(--danger))",
-          foreground: "hsl(var(--danger-foreground))",
-          light: "hsl(var(--danger-light))",
-        },
-        authentic: "hsl(var(--authentic))",
-        suspicious: "hsl(var(--suspicious))",
-        flagged: "hsl(var(--flagged))",
+        // `warning`, `success`, `danger`, `authentic`, `suspicious` and
+        // `flagged` used to live here. Phase 1 had already repointed
+        // them at amber and black, because this palette has no red and
+        // no green — which left six colour names that promised a hue
+        // they could not deliver. Nothing referenced them once the dead
+        // candidate card went, so they are gone: `text-success` that
+        // renders black is a worse trap than no `text-success` at all.
+        // Anything that needs to say "look at this" uses `attention`.
       },
       borderRadius: {
+        // shadcn's three keys stay bound to --radius so its primitives
+        // keep behaving as they do today.
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+        // The design system's radii are role-calibrated and named for
+        // what they wrap, which is why they are separate keys rather
+        // than a single scale.
+        cta: "8px",       // landing call-to-action buttons
+        input: "14px",    // inputs, selects, inset blocks
+        card: "20px",     // app cards
+        sidebar: "28px",  // floating sidebar and main panel
+        hero: "36px",     // mobile hero header bottom corners
+      },
+      spacing: {
+        xs: "4px",
+        sm: "8px",
+        md: "16px",
+        lg: "24px",
+        xl: "32px",
+        "2xl": "48px",
+        sidebar: "256px",
+        topbar: "64px",
+      },
+      backgroundImage: {
+        // One featured card per screen, plus the mobile hero and the
+        // canvas wash. Gradients appear nowhere else.
+        'portal-feature': 'var(--portal-feature)',
+        'portal-wash': 'var(--portal-wash)',
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+      zIndex: {
+        // Defined once so nothing has to reach for z-[999] to win.
+        content: '0',
+        topbar: '20',
+        sidebar: '30',
+        bottombar: '40',
+        popover: '50',
+        drawer: '60',
+        toast: '70',
       },
       keyframes: {
         "accordion-down": {

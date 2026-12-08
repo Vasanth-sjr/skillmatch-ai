@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
-import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
-import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
+import { StudentLayout } from "@/components/dashboard/StudentLayout";
+import { PageHeader, Card } from "@/components/ds/Primitives";
+import { FitScore } from "@/components/ds/FitScore";
+import { EvidenceSquare } from "@/components/ds/EvidenceMarker";
+import { EmptyState, SkeletonBlock, LoadingRegion } from "@/components/ds/States";
+import { pluralize } from "@/lib/design/presentation";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/components/AuthProvider";
 import { useToast } from "@/hooks/use-toast";
@@ -52,9 +56,9 @@ function calcMatch(job: JobPosting, userGoal: string | null, userSkills: string[
 }
 
 function matchColor(pct: number) {
-  if (pct >= 70) return "text-[--ag-success] bg-[--ag-success]/10 border-[--ag-success]/30";
-  if (pct >= 40) return "text-[--ag-accent] bg-[--ag-accent]/10 border-[--ag-accent]/30";
-  return "text-[--ag-muted] bg-[--ag-bg] border-[--ag-border]";
+  if (pct >= 70) return "text-ink bg-surface-subtle border-hairline";
+  if (pct >= 40) return "text-portal-text bg-surface-subtle border-hairline";
+  return "text-muted-foreground bg-canvas border-hairline";
 }
 
 export default function Careers() {
@@ -153,32 +157,34 @@ export default function Careers() {
     const domain = job.career_domain ? CAREER_PATHS[job.career_domain as CareerPathKey] : null;
 
     return (
-      <div className="bg-[--ag-surface] border border-[--ag-border] p-5 hover:border-[--ag-accent]/50 hover:shadow-[0_4px_20px_-5px_rgba(14,116,144,0.12)] transition-all group">
+      <div className="bg-surface border border-hairline rounded-card p-lg hover:bg-surface-subtle/40 transition-colors duration-state-change min-w-0">
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-3 mb-2">
-              <div className="h-9 w-9 bg-[--ag-accent-dim] flex items-center justify-center shrink-0">
-                <Building2 className="h-4 w-4 text-[--ag-accent]" />
+              <div className="h-9 w-9 rounded-full bg-surface-subtle flex items-center justify-center shrink-0">
+                <Building2 className="h-5 w-5 stroke-[1.5] text-muted-foreground" aria-hidden="true" />
               </div>
-              <div>
-                <h3 className="font-['Syne'] font-bold text-[--ag-text] group-hover:text-[--ag-accent] transition-colors">
+              <div className="min-w-0">
+                <h3 className="text-title-lg text-ink truncate" title={job.title}>
                   {job.title}
                 </h3>
-                <p className="text-xs text-[--ag-muted] font-['JetBrains_Mono']">{companyName}</p>
+                <p className="font-mono text-mono-score text-muted-foreground truncate" title={companyName}>
+                  {companyName}
+                </p>
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[--ag-muted] mb-3">
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-body-sm text-muted-foreground mb-3">
               {job.location && <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{job.location}</span>}
               <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{job.job_type}</span>
               {job.work_mode && <span className="font-medium">{job.work_mode}</span>}
               {job.experience_level && <span className="font-medium">{job.experience_level}</span>}
-              {job.salary_range && <span className="font-['JetBrains_Mono'] text-[--ag-text] font-bold">{job.salary_range}</span>}
-              <span className="text-[--ag-border]">{relativeDate(job.created_at)}</span>
+              {job.salary_range && <span className="font-mono text-mono-score text-ink">{job.salary_range}</span>}
+              <span className="font-mono text-mono-score">{relativeDate(job.created_at)}</span>
             </div>
 
             {domain && (
-              <span className="text-xs font-bold text-[--ag-accent] mr-2">{domain.emoji} {domain.label}</span>
+              <span className="text-label-md text-portal-text">{domain.label}</span>
             )}
 
             {job.required_skills?.length > 0 && (
@@ -187,9 +193,10 @@ export default function Careers() {
                   const matches = userSkills.some(us => us.toLowerCase() === s.toLowerCase());
                   return (
                     <span key={s}
-                      className={cn("text-xs px-2 py-0.5 font-bold uppercase tracking-wider border",
-                        matches ? "border-[--ag-success]/40 bg-[--ag-success]/10 text-[--ag-success]" : "border-[--ag-border] bg-[--ag-bg] text-[--ag-muted]"
+                      className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-label-md",
+                        matches ? "bg-portal-tint text-ink" : "bg-surface-subtle text-muted-foreground"
                       )}>
+                      {matches && <EvidenceSquare tier="self-reported" />}
                       {s}
                     </span>
                   );
@@ -198,23 +205,18 @@ export default function Careers() {
             )}
 
             {job.description && (
-              <p className="text-sm text-[--ag-muted] mt-3 line-clamp-2">{job.description}</p>
+              <p className="text-body-md text-muted-foreground mt-3 line-clamp-2">{job.description}</p>
             )}
           </div>
 
           <div className="flex flex-col items-end gap-3 shrink-0">
-            {pct > 0 && (
-              <span className={cn("px-2.5 py-1 border text-xs font-['JetBrains_Mono'] font-extrabold", matchColor(pct))}>
-                {pct}% match
-              </span>
-            )}
+            {pct > 0 && <FitScore value={pct} variant="pill" />}
             {hasApplied ? (
-              <div className="flex items-center gap-1.5 text-[--ag-success] text-xs font-bold">
-                <CheckCircle className="h-4 w-4" /> Applied
-              </div>
+              <span className="inline-flex items-center gap-1.5 text-label-md text-muted-foreground">
+                <CheckCircle className="h-5 w-5 stroke-[1.5]" aria-hidden="true" /> Applied
+              </span>
             ) : (
-              <Button size="sm" onClick={() => openApplyModal(job)}
-                className="rounded-none bg-[--ag-accent] text-white font-bold uppercase tracking-wider text-xs hover:brightness-110">
+              <Button size="sm" onClick={() => openApplyModal(job)} className="w-full sm:w-auto">
                 Apply
               </Button>
             )}
@@ -225,35 +227,33 @@ export default function Careers() {
   };
 
   return (
-    <div className="min-h-screen bg-[--ag-bg]">
+    <>
 
       {/* Apply modal */}
       {applyTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setApplyTarget(null)} />
-          <div className="relative bg-[--ag-surface] border border-[--ag-border] w-full max-w-lg shadow-2xl">
+          <div role="dialog" aria-modal="true" aria-label="Apply to role" className="relative bg-surface border border-hairline rounded-card w-full max-w-lg shadow-lg">
             {/* Modal header */}
-            <div className="flex items-start justify-between p-5 border-b border-[--ag-border]">
+            <div className="flex items-start justify-between gap-md p-lg border-b border-hairline">
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-[--ag-muted] mb-1">Applying to</p>
-                <h2 className="font-['Syne'] font-bold text-[--ag-text] text-lg">{applyTarget.job.title}</h2>
-                <p className="text-sm text-[--ag-muted]">{applyTarget.companyName}</p>
+                <p className="text-label-md text-muted-foreground mb-1">Applying to</p>
+                <h2 className="text-title-lg text-ink">{applyTarget.job.title}</h2>
+                <p className="text-body-md text-muted-foreground">{applyTarget.companyName}</p>
               </div>
-              <button onClick={() => setApplyTarget(null)} className="text-[--ag-muted] hover:text-[--ag-text] transition-colors p-1">
-                <X className="h-5 w-5" />
+              <button onClick={() => setApplyTarget(null)} aria-label="Close" className="shrink-0 inline-flex items-center justify-center h-11 w-11 -mr-2 -mt-2 rounded-full text-muted-foreground hover:text-ink hover:bg-surface-subtle transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)]">
+                <X className="h-5 w-5 stroke-[1.5]" />
               </button>
             </div>
 
-            <div className="p-5 space-y-4">
+            <div className="p-lg space-y-lg">
               {/* Match score */}
               {applyTarget.matchPct > 0 && (
-                <div className="flex items-center gap-3 p-3 bg-[--ag-bg] border border-[--ag-border]">
-                  <span className={cn("text-sm font-['JetBrains_Mono'] font-extrabold px-2 py-0.5 border", matchColor(applyTarget.matchPct))}>
-                    {applyTarget.matchPct}% match
-                  </span>
+                <div className="flex items-center gap-3 flex-wrap rounded-input bg-surface-subtle p-md">
+                  <FitScore value={applyTarget.matchPct} variant="pill" />
                   {matchedUserSkills.length > 0 && (
-                    <p className="text-xs text-[--ag-muted]">
-                      You have: <span className="font-bold text-[--ag-text]">{matchedUserSkills.join(", ")}</span>
+                    <p className="text-body-sm text-muted-foreground min-w-0">
+                      You list: <span className="text-ink">{matchedUserSkills.join(", ")}</span>
                     </p>
                   )}
                 </div>
@@ -261,34 +261,33 @@ export default function Careers() {
 
               {/* Cover note */}
               <div className="space-y-2">
-                <label className="text-xs font-bold uppercase tracking-wider text-[--ag-muted]">
-                  Cover Note <span className="normal-case font-normal text-[--ag-muted]/60">(optional)</span>
+                <label htmlFor="cover-note" className="block text-label-md text-ink">
+                  Cover note <span className="text-muted-foreground">(optional)</span>
                 </label>
                 <textarea
+                  id="cover-note"
                   value={coverNote}
                   onChange={e => setCoverNote(e.target.value)}
                   placeholder="Briefly introduce yourself and why you're a great fit for this role…"
                   rows={4}
                   maxLength={500}
-                  className="w-full rounded-none border border-[--ag-border] bg-[--ag-bg] px-3 py-2 text-sm text-[--ag-text] focus:outline-none focus:border-[--ag-accent] resize-none"
+                  className="w-full rounded-input border border-hairline bg-surface px-3 py-2 text-body-md text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] resize-none"
                 />
-                <p className="text-xs text-[--ag-muted] text-right font-['JetBrains_Mono']">{coverNote.length}/500</p>
+                <p className="text-right font-mono text-mono-score text-muted-foreground">{coverNote.length}/500</p>
               </div>
 
               {/* Profile summary reminder */}
-              <div className="text-xs text-[--ag-muted] p-3 bg-[--ag-bg] border border-[--ag-border]">
+              <div className="text-body-sm text-muted-foreground rounded-input bg-surface-subtle p-md">
                 Your profile (skills, experience, education) is automatically sent with your application.
               </div>
             </div>
 
             {/* Actions */}
-            <div className="flex gap-3 p-5 pt-0">
-              <Button onClick={submitApply} disabled={applying}
-                className="flex-1 rounded-none bg-[--ag-accent] text-white font-bold uppercase tracking-widest text-xs hover:brightness-110 disabled:opacity-60 flex items-center justify-center gap-2">
-                {applying ? "Sending…" : <><Send className="h-3.5 w-3.5" /> Send Application</>}
+            <div className="flex gap-sm p-lg pt-0">
+              <Button onClick={submitApply} disabled={applying} className="flex-1">
+                {applying ? "Sending…" : <><Send aria-hidden="true" /> Send application</>}
               </Button>
-              <Button variant="outline" onClick={() => setApplyTarget(null)}
-                className="rounded-none border-[--ag-border] text-[--ag-muted] hover:text-[--ag-text] text-xs font-bold uppercase tracking-widest">
+              <Button variant="outline" onClick={() => setApplyTarget(null)}>
                 Cancel
               </Button>
             </div>
@@ -296,58 +295,57 @@ export default function Careers() {
         </div>
       )}
 
-      <DashboardSidebar />
-      <div className="pl-64 min-h-screen">
-        <DashboardHeader />
-        <main className="p-6 space-y-6">
-          {/* Header */}
-          <div className="flex items-center justify-between flex-wrap gap-3">
-            <div>
-              <h1 className="text-3xl font-['Syne'] font-extrabold text-[--ag-text] tracking-tight">
-                Career Opportunities
-              </h1>
-              <p className="text-[--ag-muted] mt-1 text-sm">
-                {goalPath
-                  ? <>Showing jobs matched to your path: <span className="font-bold text-[--ag-text]">{goalPath.emoji} {goalPath.label}</span></>
-                  : "Browse all open positions"}
-              </p>
-            </div>
-          </div>
+      <StudentLayout>
+        <div className="space-y-6">
+          <PageHeader
+            title="Careers"
+            subtitle={goalPath
+              ? `Roles matched to your path: ${goalPath.label}`
+              : "Browse all open positions"}
+          />
 
-          {/* Search */}
           <div className="relative max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[--ag-muted]" />
+            <label htmlFor="job-search" className="sr-only">Search roles</label>
+            <Search
+              className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none"
+              aria-hidden="true"
+            />
             <Input
+              id="job-search"
+              type="search"
               placeholder="Search by title, location…"
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="pl-9 rounded-none border-[--ag-border] bg-[--ag-surface] focus:border-[--ag-accent]"
+              className="pl-9"
             />
           </div>
 
           {loading ? (
-            <div className="space-y-3">
-              {[1, 2, 3].map(i => (
-                <div key={i} className="h-36 bg-[--ag-surface] border border-[--ag-border] animate-pulse" />
-              ))}
-            </div>
+            <LoadingRegion label="Loading roles">
+              <div className="space-y-sm">
+                {[1, 2, 3].map(i => <SkeletonBlock key={i} className="h-36 w-full rounded-card" />)}
+              </div>
+            </LoadingRegion>
           ) : filtered.length === 0 ? (
-            <div className="text-center py-20 border border-dashed border-[--ag-border]">
-              <Briefcase className="h-10 w-10 text-[--ag-border] mx-auto mb-3" />
-              <p className="font-bold text-[--ag-muted]">No jobs posted yet</p>
-              <p className="text-xs text-[--ag-muted] mt-1">Check back soon — employers are posting new roles.</p>
-            </div>
+            <Card>
+              <EmptyState
+                title={search ? "No roles match that search" : "No roles posted yet"}
+                description={search
+                  ? "Try a shorter search, or clear it to see everything open."
+                  : "Employers post roles here as they open. Nothing is listed right now."}
+              />
+            </Card>
           ) : (
             <div className="space-y-8">
               {/* Matched jobs */}
               {matched.length > 0 && (
                 <div className="space-y-3">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold uppercase tracking-widest text-[--ag-accent]">
-                      Matched for you
+                    <h2 className="text-title-lg text-ink shrink-0">Matched for you</h2>
+                    <div className="h-px flex-1 bg-hairline" />
+                    <span className="shrink-0 font-mono text-mono-score tabular-nums text-muted-foreground">
+                      {pluralize(matched.length, "role")}
                     </span>
-                    <div className="h-px flex-1 bg-[--ag-accent]/20" />
-                    <span className="text-xs text-[--ag-muted]">{matched.length} job{matched.length !== 1 ? "s" : ""}</span>
                   </div>
                   {matched.map(job => <JobCard key={job.id} job={job} />)}
                 </div>
@@ -357,19 +355,21 @@ export default function Careers() {
               {others.length > 0 && (
                 <div className="space-y-3">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold uppercase tracking-widest text-[--ag-muted]">
+                    <h2 className="text-title-lg text-ink shrink-0">
                       {matched.length > 0 ? "Other opportunities" : "All opportunities"}
+                    </h2>
+                    <div className="h-px flex-1 bg-hairline" />
+                    <span className="shrink-0 font-mono text-mono-score tabular-nums text-muted-foreground">
+                      {pluralize(others.length, "role")}
                     </span>
-                    <div className="h-px flex-1 bg-[--ag-border]" />
-                    <span className="text-xs text-[--ag-muted]">{others.length} job{others.length !== 1 ? "s" : ""}</span>
                   </div>
                   {others.map(job => <JobCard key={job.id} job={job} />)}
                 </div>
               )}
             </div>
           )}
-        </main>
-      </div>
-    </div>
+        </div>
+      </StudentLayout>
+    </>
   );
 }

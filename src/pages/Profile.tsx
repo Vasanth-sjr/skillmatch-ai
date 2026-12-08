@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
-import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
+import { StudentLayout } from "@/components/dashboard/StudentLayout";
 import { useAuth } from "@/components/AuthProvider";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -14,6 +13,7 @@ import {
 } from "@/lib/certificates/verifyCertificate";
 import { CertificateVerificationBadge, BadgeState } from "@/components/profile/CertificateVerificationBadge";
 import { CertificateUpload } from "@/components/profile/CertificateUpload";
+import { Card, ProgressBar } from "@/components/ds/Primitives";
 import {
   extractPdfText, analyzeCertificateDocument, validateCertificateFile,
   DocumentAnalysis,
@@ -208,11 +208,16 @@ function Sel({ value, onChange, options, placeholder, className }: {
   return (
     <div className={cn("relative", className)}>
       <select value={value} onChange={e => onChange(e.target.value)}
-        className="w-full h-10 rounded-none border border-[--ag-border] bg-[--ag-bg] px-3 pr-8 text-sm text-[--ag-text] focus:outline-none focus:border-[--ag-accent] appearance-none">
+        className={cn(
+          "w-full h-11 rounded-input border border-hairline bg-canvas pl-md pr-10",
+          "text-body-md text-ink appearance-none cursor-pointer",
+          "transition-colors duration-state-change focus:outline-none focus:border-ink",
+          "focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2",
+        )}>
         <option value="">{placeholder ?? "Select…"}</option>
         {options.map(o => <option key={o} value={o}>{o}</option>)}
       </select>
-      <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 h-4 w-4 text-[--ag-muted] pointer-events-none" />
+      <ChevronDown aria-hidden="true" className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
     </div>
   );
 }
@@ -225,57 +230,56 @@ function ExpForm({ draft, onChange, saving, onSave, onDelete, onCancel }: {
 }) {
   const upd = (k: keyof ExpEntry, v: string | boolean) => onChange({ ...draft, [k]: v });
   return (
-    <div className="border border-[--ag-accent]/40 bg-[--ag-bg] p-4 space-y-3 mt-2">
+    <div className="rounded-card border border-hairline bg-surface-subtle p-md space-y-md mt-sm">
       <div className="grid sm:grid-cols-2 gap-3">
         <div className="space-y-1">
-          <Label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">Job Title *</Label>
+          <Label className="text-label-md text-ink">Job Title *</Label>
           <Input value={draft.title} onChange={e => upd("title", e.target.value)} placeholder="e.g. Frontend Intern"
-            className="rounded-none border-[--ag-border] bg-[--ag-surface] focus:border-[--ag-accent] text-sm" />
+            className="h-11 rounded-input border-hairline bg-canvas text-body-md focus:border-ink focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2" />
         </div>
         <div className="space-y-1">
-          <Label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">Company *</Label>
+          <Label className="text-label-md text-ink">Company *</Label>
           <Input value={draft.company} onChange={e => upd("company", e.target.value)} placeholder="e.g. Infosys"
-            className="rounded-none border-[--ag-border] bg-[--ag-surface] focus:border-[--ag-accent] text-sm" />
+            className="h-11 rounded-input border-hairline bg-canvas text-body-md focus:border-ink focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2" />
         </div>
         <div className="space-y-1">
-          <Label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">Start Date</Label>
+          <Label className="text-label-md text-ink">Start Date</Label>
           <div className="flex gap-2">
             <Sel value={draft.startMonth} onChange={v => upd("startMonth", v)} options={MONTHS} placeholder="Month" className="flex-1" />
             <Sel value={draft.startYear} onChange={v => upd("startYear", v)} options={YEARS_PAST} placeholder="Year" className="flex-1" />
           </div>
         </div>
         <div className="space-y-1">
-          <Label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">End Date</Label>
+          <Label className="text-label-md text-ink">End Date</Label>
           {draft.current ? (
-            <div className="h-10 flex items-center"><span className="text-sm font-bold text-[--ag-accent]">Present</span></div>
+            <div className="h-10 flex items-center"><span className="text-label-md text-ink">Present</span></div>
           ) : (
             <div className="flex gap-2">
               <Sel value={draft.endMonth} onChange={v => upd("endMonth", v)} options={MONTHS} placeholder="Month" className="flex-1" />
               <Sel value={draft.endYear} onChange={v => upd("endYear", v)} options={YEARS_PAST} placeholder="Year" className="flex-1" />
             </div>
           )}
-          <label className="flex items-center gap-2 text-xs text-[--ag-muted] cursor-pointer select-none mt-1">
-            <input type="checkbox" checked={draft.current} onChange={e => upd("current", e.target.checked)} className="accent-[--ag-accent]" />
+          <label className="flex items-center gap-2 mt-1 text-body-md text-ink cursor-pointer select-none">
+            <input type="checkbox" checked={draft.current} onChange={e => upd("current", e.target.checked)} className="accent-portal-text" />
             Currently working here
           </label>
         </div>
         <div className="sm:col-span-2 space-y-1">
-          <Label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">Description</Label>
+          <Label className="text-label-md text-ink">Description</Label>
           <textarea rows={2} value={draft.description} onChange={e => upd("description", e.target.value)}
             placeholder="Key responsibilities or achievements…"
-            className="w-full rounded-none border border-[--ag-border] bg-[--ag-surface] px-3 py-2 text-sm text-[--ag-text] focus:outline-none focus:border-[--ag-accent] resize-none" />
+            className="w-full rounded-input border border-hairline bg-canvas px-md py-sm text-body-md text-ink resize-y transition-colors duration-state-change focus:outline-none focus:border-ink focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2" />
         </div>
       </div>
       <div className="flex items-center justify-between pt-1">
         <div className="flex gap-2">
-          <Button size="sm" onClick={onSave} disabled={saving || !draft.title.trim() || !draft.company.trim()}
-            className="rounded-none bg-[--ag-accent] text-white font-bold uppercase tracking-widest text-xs">
+          <Button size="sm" onClick={onSave} disabled={saving || !draft.title.trim() || !draft.company.trim()}>
             {saving ? "Saving…" : <><Check className="h-3.5 w-3.5 mr-1" />Save</>}
           </Button>
-          <Button size="sm" variant="ghost" onClick={onCancel} className="rounded-none text-[--ag-muted]">Cancel</Button>
+          <Button size="sm" variant="ghost" onClick={onCancel} className="text-muted-foreground">Cancel</Button>
         </div>
         {onDelete && (
-          <button onClick={onDelete} className="flex items-center gap-1 text-xs text-[--ag-muted] hover:text-[--ag-danger] transition-colors">
+          <button onClick={onDelete} className="inline-flex items-center gap-1.5 text-label-md text-muted-foreground hover:text-attention transition-colors duration-state-change rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2">
             <Trash2 className="h-3.5 w-3.5" /> Delete
           </button>
         )}
@@ -292,41 +296,40 @@ function EduForm({ draft, onChange, saving, onSave, onDelete, onCancel }: {
 }) {
   const upd = (k: keyof EduEntry, v: string) => onChange({ ...draft, [k]: v });
   return (
-    <div className="border border-[--ag-accent]/40 bg-[--ag-bg] p-4 space-y-3 mt-2">
+    <div className="rounded-card border border-hairline bg-surface-subtle p-md space-y-md mt-sm">
       <div className="grid sm:grid-cols-2 gap-3">
         <div className="space-y-1">
-          <Label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">Degree *</Label>
+          <Label className="text-label-md text-ink">Degree *</Label>
           <Sel value={draft.degree} onChange={v => upd("degree", v)} options={DEGREES} placeholder="Select degree" />
         </div>
         <div className="space-y-1">
-          <Label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">Field of Study</Label>
+          <Label className="text-label-md text-ink">Field of Study</Label>
           <Input value={draft.fieldOfStudy} onChange={e => upd("fieldOfStudy", e.target.value)} placeholder="e.g. Computer Science"
-            className="rounded-none border-[--ag-border] bg-[--ag-bg] focus:border-[--ag-accent] text-sm" />
+            className="h-11 rounded-input border-hairline bg-canvas text-body-md focus:border-ink focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2" />
         </div>
         <div className="sm:col-span-2 space-y-1">
-          <Label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">Institution *</Label>
+          <Label className="text-label-md text-ink">Institution *</Label>
           <Input value={draft.institution} onChange={e => upd("institution", e.target.value)} placeholder="e.g. Anna University, Chennai"
-            className="rounded-none border-[--ag-border] bg-[--ag-bg] focus:border-[--ag-accent] text-sm" />
+            className="h-11 rounded-input border-hairline bg-canvas text-body-md focus:border-ink focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2" />
         </div>
         <div className="space-y-1">
-          <Label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">Start Year</Label>
+          <Label className="text-label-md text-ink">Start Year</Label>
           <Sel value={draft.startYear} onChange={v => upd("startYear", v)} options={GRAD_YEARS} placeholder="Year" />
         </div>
         <div className="space-y-1">
-          <Label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">End / Expected Year</Label>
+          <Label className="text-label-md text-ink">End / Expected Year</Label>
           <Sel value={draft.endYear} onChange={v => upd("endYear", v)} options={GRAD_YEARS} placeholder="Year" />
         </div>
       </div>
       <div className="flex items-center justify-between pt-1">
         <div className="flex gap-2">
-          <Button size="sm" onClick={onSave} disabled={saving || !draft.degree.trim() || !draft.institution.trim()}
-            className="rounded-none bg-[--ag-accent] text-white font-bold uppercase tracking-widest text-xs">
+          <Button size="sm" onClick={onSave} disabled={saving || !draft.degree.trim() || !draft.institution.trim()}>
             {saving ? "Saving…" : <><Check className="h-3.5 w-3.5 mr-1" />Save</>}
           </Button>
-          <Button size="sm" variant="ghost" onClick={onCancel} className="rounded-none text-[--ag-muted]">Cancel</Button>
+          <Button size="sm" variant="ghost" onClick={onCancel} className="text-muted-foreground">Cancel</Button>
         </div>
         {onDelete && (
-          <button onClick={onDelete} className="flex items-center gap-1 text-xs text-[--ag-muted] hover:text-[--ag-danger] transition-colors">
+          <button onClick={onDelete} className="inline-flex items-center gap-1.5 text-label-md text-muted-foreground hover:text-attention transition-colors duration-state-change rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2">
             <Trash2 className="h-3.5 w-3.5" /> Delete
           </button>
         )}
@@ -343,46 +346,45 @@ function ProjectForm({ draft, onChange, saving, onSave, onDelete, onCancel }: {
 }) {
   const upd = (k: keyof ProjectEntry, v: string) => onChange({ ...draft, [k]: v });
   return (
-    <div className="border border-[--ag-accent]/40 bg-[--ag-bg] p-4 space-y-3 mt-2">
+    <div className="rounded-card border border-hairline bg-surface-subtle p-md space-y-md mt-sm">
       <div className="grid sm:grid-cols-2 gap-3">
         <div className="space-y-1 sm:col-span-2">
-          <Label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">Project Title *</Label>
+          <Label className="text-label-md text-ink">Project Title *</Label>
           <Input value={draft.title} onChange={e => upd("title", e.target.value)} placeholder="e.g. Job Portal with AI Matching"
-            className="rounded-none border-[--ag-border] bg-[--ag-surface] focus:border-[--ag-accent] text-sm" />
+            className="h-11 rounded-input border-hairline bg-canvas text-body-md focus:border-ink focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2" />
         </div>
         <div className="space-y-1 sm:col-span-2">
-          <Label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">Description</Label>
+          <Label className="text-label-md text-ink">Description</Label>
           <textarea rows={2} value={draft.description} onChange={e => upd("description", e.target.value)}
             placeholder="What the project does, your role, key outcomes…"
-            className="w-full rounded-none border border-[--ag-border] bg-[--ag-surface] px-3 py-2 text-sm text-[--ag-text] focus:outline-none focus:border-[--ag-accent] resize-none" />
+            className="w-full rounded-input border border-hairline bg-canvas px-md py-sm text-body-md text-ink resize-y transition-colors duration-state-change focus:outline-none focus:border-ink focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2" />
         </div>
         <div className="space-y-1 sm:col-span-2">
-          <Label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">Tech Stack</Label>
+          <Label className="text-label-md text-ink">Tech Stack</Label>
           <Input value={draft.techStack} onChange={e => upd("techStack", e.target.value)}
             placeholder="React, Node.js, PostgreSQL, Supabase…  (comma separated)"
-            className="rounded-none border-[--ag-border] bg-[--ag-surface] focus:border-[--ag-accent] text-sm" />
+            className="h-11 rounded-input border-hairline bg-canvas text-body-md focus:border-ink focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2" />
         </div>
         <div className="space-y-1">
-          <Label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">Live URL</Label>
+          <Label className="text-label-md text-ink">Live URL</Label>
           <Input value={draft.url} onChange={e => upd("url", e.target.value)} placeholder="https://yourproject.com"
-            className="rounded-none border-[--ag-border] bg-[--ag-surface] focus:border-[--ag-accent] text-sm" />
+            className="h-11 rounded-input border-hairline bg-canvas text-body-md focus:border-ink focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2" />
         </div>
         <div className="space-y-1">
-          <Label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">GitHub URL</Label>
+          <Label className="text-label-md text-ink">GitHub URL</Label>
           <Input value={draft.githubUrl} onChange={e => upd("githubUrl", e.target.value)} placeholder="https://github.com/you/repo"
-            className="rounded-none border-[--ag-border] bg-[--ag-surface] focus:border-[--ag-accent] text-sm" />
+            className="h-11 rounded-input border-hairline bg-canvas text-body-md focus:border-ink focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2" />
         </div>
       </div>
       <div className="flex items-center justify-between pt-1">
         <div className="flex gap-2">
-          <Button size="sm" onClick={onSave} disabled={saving || !draft.title.trim()}
-            className="rounded-none bg-[--ag-accent] text-white font-bold uppercase tracking-widest text-xs">
+          <Button size="sm" onClick={onSave} disabled={saving || !draft.title.trim()}>
             {saving ? "Saving…" : <><Check className="h-3.5 w-3.5 mr-1" />Save</>}
           </Button>
-          <Button size="sm" variant="ghost" onClick={onCancel} className="rounded-none text-[--ag-muted]">Cancel</Button>
+          <Button size="sm" variant="ghost" onClick={onCancel} className="text-muted-foreground">Cancel</Button>
         </div>
         {onDelete && (
-          <button onClick={onDelete} className="flex items-center gap-1 text-xs text-[--ag-muted] hover:text-[--ag-danger] transition-colors">
+          <button onClick={onDelete} className="inline-flex items-center gap-1.5 text-label-md text-muted-foreground hover:text-attention transition-colors duration-state-change rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2">
             <Trash2 className="h-3.5 w-3.5" /> Delete
           </button>
         )}
@@ -416,55 +418,55 @@ function CertForm({
   const verifyUrl = manualVerifyUrl(draft.issuer, draft.credentialId);
 
   return (
-    <div className="border border-[--ag-accent]/40 bg-[--ag-bg] p-4 space-y-3 mt-2">
+    <div className="rounded-card border border-hairline bg-surface-subtle p-md space-y-md mt-sm">
       <div className="grid sm:grid-cols-2 gap-3">
         <div className="space-y-1 sm:col-span-2">
-          <Label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">Certificate Name *</Label>
+          <Label className="text-label-md text-ink">Certificate Name *</Label>
           <Input value={draft.name} onChange={e => upd("name", e.target.value)}
             placeholder="e.g. Google Data Analytics Professional Certificate"
-            className="rounded-none border-[--ag-border] bg-[--ag-surface] focus:border-[--ag-accent] text-sm" />
+            className="h-11 rounded-input border-hairline bg-canvas text-body-md focus:border-ink focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2" />
         </div>
         <div className="space-y-1">
-          <Label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">Issuing Organization *</Label>
+          <Label className="text-label-md text-ink">Issuing Organization *</Label>
           <Sel value={draft.issuer} onChange={v => upd("issuer", v)} options={CERT_ISSUERS} placeholder="Select issuer" />
         </div>
         <div className="space-y-1">
-          <Label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">Credential ID</Label>
+          <Label className="text-label-md text-ink">Credential ID</Label>
           <Input value={draft.credentialId} onChange={e => upd("credentialId", e.target.value)} placeholder="e.g. ABCD1234"
             className={cn(
-              "rounded-none border-[--ag-border] bg-[--ag-surface] focus:border-[--ag-accent] text-sm",
-              format.status === "bad_format" && "border-[--ag-danger] focus:border-[--ag-danger]",
+              "h-11 rounded-input border-hairline bg-canvas text-body-md focus:border-ink focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2",
+              format.status === "bad_format" && "border-attention focus:border-attention",
             )} />
           {format.status === "bad_format" && (
-            <p className="text-[11px] text-[--ag-danger] flex items-start gap-1 pt-0.5">
+            <p className="text-[11px] text-attention flex items-start gap-1 pt-0.5">
               <AlertCircle className="h-3 w-3 mt-px shrink-0" /> {format.message}
             </p>
           )}
           {format.status === "ok" && draft.credentialId && issuer?.supportsAutoVerify && (
-            <p className="text-[11px] text-[--ag-muted] pt-0.5">
+            <p className="text-[11px] text-muted-foreground pt-0.5">
               Format looks right — we'll verify it with {issuer.label} after you save.
             </p>
           )}
           {format.status === "ok" && draft.credentialId && issuer && !issuer.supportsAutoVerify && issuer.manualOnlyReason && (
-            <p className="text-[11px] text-[--ag-muted] pt-0.5">{issuer.manualOnlyReason}.</p>
+            <p className="text-[11px] text-muted-foreground pt-0.5">{issuer.manualOnlyReason}.</p>
           )}
         </div>
         <div className="space-y-1">
-          <Label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">Issue Date</Label>
+          <Label className="text-label-md text-ink">Issue Date</Label>
           <Input type="month" value={draft.issueDate} onChange={e => upd("issueDate", e.target.value)}
-            className="rounded-none border-[--ag-border] bg-[--ag-surface] focus:border-[--ag-accent] text-sm" />
+            className="h-11 rounded-input border-hairline bg-canvas text-body-md focus:border-ink focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2" />
         </div>
         <div className="space-y-1">
-          <Label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">Expiry Date (if any)</Label>
+          <Label className="text-label-md text-ink">Expiry Date (if any)</Label>
           <Input type="month" value={draft.expiryDate} onChange={e => upd("expiryDate", e.target.value)}
-            className="rounded-none border-[--ag-border] bg-[--ag-surface] focus:border-[--ag-accent] text-sm" />
+            className="h-11 rounded-input border-hairline bg-canvas text-body-md focus:border-ink focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2" />
         </div>
       </div>
       {/* Certificate document — the printed verify URL is often the only
           handle we get on issuers that can't be checked server-side. */}
       <div className="space-y-1">
-        <Label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">
-          Certificate File {issuer && !issuer.supportsAutoVerify && <span className="text-[--ag-accent]">— recommended</span>}
+        <Label className="text-label-md text-ink">
+          Certificate File {issuer && !issuer.supportsAutoVerify && <span className="text-portal-text">— recommended</span>}
         </Label>
         <CertificateUpload
           fileName={pendingFile?.name ?? draft.fileName ?? null}
@@ -476,10 +478,10 @@ function CertForm({
       </div>
 
       {verifyUrl && draft.credentialId && format.status === "ok" && (
-        <div className="flex items-center gap-2 p-2 border border-[--ag-border] bg-[--ag-surface]">
-          <BadgeCheck className="h-4 w-4 text-[--ag-accent] shrink-0" />
+        <div className="flex items-center gap-2 p-2 border border-hairline bg-surface">
+          <BadgeCheck className="h-4 w-4 text-portal-text shrink-0" />
           <a href={verifyUrl} target="_blank" rel="noreferrer"
-            className="text-xs font-bold text-[--ag-accent] hover:underline flex items-center gap-1">
+            className="inline-flex items-center gap-1 text-label-md text-ink underline underline-offset-4 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2">
             Check for yourself on {issuer?.label ?? draft.issuer} <ExternalLink className="h-3 w-3" />
           </a>
         </div>
@@ -487,14 +489,13 @@ function CertForm({
       <div className="flex items-center justify-between pt-1">
         <div className="flex gap-2">
           <Button size="sm" onClick={onSave}
-            disabled={saving || !draft.name.trim() || !draft.issuer || format.status === "bad_format"}
-            className="rounded-none bg-[--ag-accent] text-white font-bold uppercase tracking-widest text-xs">
+            disabled={saving || !draft.name.trim() || !draft.issuer || format.status === "bad_format"}>
             {saving ? "Saving…" : <><Check className="h-3.5 w-3.5 mr-1" />Save</>}
           </Button>
-          <Button size="sm" variant="ghost" onClick={onCancel} className="rounded-none text-[--ag-muted]">Cancel</Button>
+          <Button size="sm" variant="ghost" onClick={onCancel} className="text-muted-foreground">Cancel</Button>
         </div>
         {onDelete && (
-          <button onClick={onDelete} className="flex items-center gap-1 text-xs text-[--ag-muted] hover:text-[--ag-danger] transition-colors">
+          <button onClick={onDelete} className="inline-flex items-center gap-1.5 text-label-md text-muted-foreground hover:text-attention transition-colors duration-state-change rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2">
             <Trash2 className="h-3.5 w-3.5" /> Delete
           </button>
         )}
@@ -509,17 +510,21 @@ function SectionHeader({ icon: Icon, title, count, onEdit, editing }: {
   icon: React.ElementType; title: string; count?: number; onEdit?: () => void; editing?: boolean;
 }) {
   return (
-    <div className="flex items-center justify-between mb-4">
-      <h3 className="font-['Syne'] font-bold text-[--ag-text] text-sm flex items-center gap-2 uppercase tracking-wide">
-        <Icon className="h-4 w-4 text-[--ag-accent]" />
+    <div className="flex items-center justify-between gap-sm mb-md">
+      <h3 className="text-title-md text-ink flex items-center gap-2">
+        <Icon className="h-4 w-4 text-portal-text" />
         {title}
         {count !== undefined && (
-          <span className="text-[--ag-muted] font-['JetBrains_Mono'] normal-case tracking-normal font-normal text-xs">({count})</span>
+          <span className="font-mono text-mono-score tabular-nums text-muted-foreground">({count})</span>
         )}
       </h3>
       {onEdit && !editing && (
-        <button onClick={onEdit} className="flex items-center gap-1 text-xs text-[--ag-muted] hover:text-[--ag-accent] transition-colors">
-          <Edit3 className="h-3.5 w-3.5" /> Edit
+        <button
+          onClick={onEdit}
+          aria-label={`Edit ${title.toLowerCase()}`}
+          className="inline-flex items-center gap-1.5 shrink-0 text-label-md text-muted-foreground hover:text-ink transition-colors duration-state-change rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2"
+        >
+          <Edit3 aria-hidden="true" className="h-3.5 w-3.5" /> Edit
         </button>
       )}
     </div>
@@ -530,12 +535,11 @@ function SectionHeader({ icon: Icon, title, count, onEdit, editing }: {
 
 function SaveRow({ saving, onSave, onCancel }: { saving: boolean; onSave: () => void; onCancel: () => void }) {
   return (
-    <div className="flex gap-2 mt-3">
-      <Button size="sm" onClick={onSave} disabled={saving}
-        className="rounded-none bg-[--ag-accent] text-white font-bold uppercase tracking-widest text-xs">
+    <div className="flex flex-wrap gap-sm mt-md">
+      <Button size="sm" onClick={onSave} disabled={saving}>
         {saving ? "Saving…" : <><Check className="h-3.5 w-3.5 mr-1" />Save</>}
       </Button>
-      <Button size="sm" variant="ghost" onClick={onCancel} className="rounded-none text-[--ag-muted]">Cancel</Button>
+      <Button size="sm" variant="ghost" onClick={onCancel} className="text-muted-foreground">Cancel</Button>
     </div>
   );
 }
@@ -998,32 +1002,35 @@ export default function Profile() {
   const initials = (fullName || user?.email || "U").charAt(0).toUpperCase();
 
   return (
-    <div className="min-h-screen bg-[--ag-bg]">
-      <DashboardSidebar />
-      <div className="pl-64 min-h-screen">
-        <DashboardHeader />
-        <main className="p-6 max-w-5xl mx-auto space-y-5 pb-12">
+    <StudentLayout>
+        <div className="max-w-5xl mx-auto space-y-md pb-2xl">
 
-          {/* Header card */}
-          <div className="bg-[--ag-surface] border border-[--ag-border] p-6">
-            <div className="flex items-start gap-5">
-              <div className="h-20 w-20 bg-[--ag-accent] flex items-center justify-center shrink-0">
-                <span className="text-3xl font-['Syne'] font-extrabold text-white">{initials}</span>
+          {/* Header card. The avatar is a circle like every other
+              avatar in the product — it was the one square one — and it
+              shrinks on a phone, where an 80px block beside a wrapping
+              name left the name about nine characters of room. */}
+          <Card className="p-lg sm:p-xl">
+            <div className="flex items-start gap-md sm:gap-lg">
+              <div
+                aria-hidden="true"
+                className="h-14 w-14 sm:h-20 sm:w-20 rounded-full bg-ink flex items-center justify-center shrink-0"
+              >
+                <span className="text-headline-lg-mobile sm:text-headline-lg text-surface">{initials}</span>
               </div>
               <div className="flex-1 min-w-0">
                 {editSection === "header" ? (
                   <div className="space-y-3">
                     <div className="grid sm:grid-cols-2 gap-3">
                       <div className="space-y-1">
-                        <Label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">Full Name *</Label>
+                        <Label className="text-label-md text-ink">Full Name *</Label>
                         <Input value={fullName} onChange={e => setFullName(e.target.value)} placeholder="Your full name"
-                          className="rounded-none border-[--ag-border] bg-[--ag-bg] focus:border-[--ag-accent]" />
+                          className="h-11 rounded-input border-hairline bg-canvas text-body-md focus:border-ink focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2" />
                       </div>
                       <div className="space-y-1">
-                        <Label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">Headline</Label>
+                        <Label className="text-label-md text-ink">Headline</Label>
                         <Input value={headline} onChange={e => setHeadline(e.target.value)}
                           placeholder="e.g. Final year CSE student | React dev"
-                          className="rounded-none border-[--ag-border] bg-[--ag-bg] focus:border-[--ag-accent]" />
+                          className="h-11 rounded-input border-hairline bg-canvas text-body-md focus:border-ink focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2" />
                       </div>
                     </div>
                     <SaveRow saving={saving} onSave={() => save({ full_name: fullName, headline: headline || null })} onCancel={() => setEditSection(null)} />
@@ -1032,28 +1039,28 @@ export default function Profile() {
                   <div>
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <h1 className="text-2xl font-['Syne'] font-extrabold text-[--ag-text]">
-                          {fullName || <span className="text-[--ag-muted]">Add your name</span>}
+                        <h1 className="text-page-title-mobile sm:text-page-title text-ink [overflow-wrap:anywhere]">
+                          {fullName || <span className="text-muted-foreground">Add your name</span>}
                         </h1>
                         {headline
-                          ? <p className="text-[--ag-muted] text-sm mt-0.5">{headline}</p>
-                          : <p className="text-[--ag-muted]/50 text-sm mt-0.5 italic">Add a headline…</p>}
-                        <p className="text-xs text-[--ag-muted] font-['JetBrains_Mono'] mt-1">{user?.email}</p>
+                          ? <p className="mt-1 text-body-md text-muted-foreground">{headline}</p>
+                          : <p className="mt-1 text-body-md text-muted-foreground">Add a headline…</p>}
+                        <p className="mt-1 font-mono text-mono-score tabular-nums text-muted-foreground">{user?.email}</p>
                       </div>
                       <button onClick={() => setEditSection("header")}
-                        className="flex items-center gap-1 text-xs text-[--ag-muted] hover:text-[--ag-accent] transition-colors shrink-0 mt-1">
+                        className="inline-flex items-center gap-1.5 shrink-0 mt-1 text-label-md text-muted-foreground hover:text-ink transition-colors duration-state-change rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2">
                         <Edit3 className="h-3.5 w-3.5" /> Edit
                       </button>
                     </div>
                     {goalPath ? (
-                      <div className="mt-3 inline-flex items-center gap-2 px-3 py-1.5 border border-[--ag-accent]/30 bg-[--ag-accent-dim]">
+                      <div className="mt-3 inline-flex items-center gap-2 px-3 py-1.5 border border-hairline bg-portal-tint">
                         <span>{goalPath.emoji}</span>
-                        <span className="text-xs font-bold text-[--ag-accent] uppercase tracking-wider">{goalPath.label}</span>
+                        <span className="text-label-md text-portal-text">{goalPath.label}</span>
                       </div>
                     ) : (
-                      <p className="text-xs text-[--ag-muted] mt-2 italic">
+                      <p className="text-body-sm text-muted-foreground mt-2 italic">
                         No career goal set —{" "}
-                        <a href="/onboarding/jobseeker" className="text-[--ag-accent] underline">update via onboarding</a>
+                        <a href="/onboarding/jobseeker" className="text-portal-text underline">update via onboarding</a>
                       </p>
                     )}
                   </div>
@@ -1061,26 +1068,25 @@ export default function Profile() {
               </div>
             </div>
 
-            {/* Completion bar */}
-            <div className="mt-5 pt-5 border-t border-[--ag-border]">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-bold uppercase tracking-widest text-[--ag-muted]">Profile Strength</span>
-                <span className={cn("text-sm font-['JetBrains_Mono'] font-extrabold",
-                  completionScore >= 80 ? "text-[--ag-success]" : completionScore >= 50 ? "text-[--ag-accent]" : "text-[--ag-muted]")}>
+            {/* Completion bar. Its fill used to read
+                `completionScore >= 80 ? "bg-ink" : "bg-ink"` — two
+                branches, one colour, so the condition had been dead
+                since whatever it originally distinguished was removed. */}
+            <div className="mt-lg pt-lg border-t border-hairline">
+              <div className="flex items-baseline justify-between gap-sm mb-sm">
+                <span className="text-label-md text-ink">Profile strength</span>
+                <span className="font-mono text-mono-score tabular-nums text-ink">
                   {completionScore}%
                 </span>
               </div>
-              <div className="h-1.5 bg-[--ag-border]">
-                <div className={cn("h-full transition-all duration-500", completionScore >= 80 ? "bg-[--ag-success]" : "bg-[--ag-accent]")}
-                  style={{ width: `${completionScore}%` }} />
-              </div>
+              <ProgressBar value={completionScore} label="Profile strength" />
               {completionMissing.length > 0 && (
-                <p className="text-xs text-[--ag-muted] mt-2">
-                  Missing: <span className="text-[--ag-text]">{completionMissing.join(" · ")}</span>
+                <p className="mt-sm text-body-sm text-muted-foreground">
+                  Still missing: <span className="text-ink">{completionMissing.join(" · ")}</span>
                 </p>
               )}
             </div>
-          </div>
+          </Card>
 
           <ResumeImportPanel
             currentProfile={{
@@ -1107,36 +1113,36 @@ export default function Profile() {
             <div className="space-y-5">
 
               {/* About */}
-              <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
+              <div className="bg-surface rounded-card border border-hairline p-lg min-w-0">
                 <SectionHeader icon={User} title="About" onEdit={() => setEditSection("about")} editing={editSection === "about"} />
                 {editSection === "about" ? (
                   <div className="space-y-3">
                     <div className="space-y-1">
-                      <Label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">Bio</Label>
+                      <Label className="text-label-md text-ink">Bio</Label>
                       <textarea rows={4} value={bio} onChange={e => setBio(e.target.value)}
                         placeholder="A short intro — background, interests, what you're building toward…"
-                        className="w-full rounded-none border border-[--ag-border] bg-[--ag-bg] px-3 py-2 text-sm text-[--ag-text] focus:outline-none focus:border-[--ag-accent] resize-none" />
+                        className="w-full rounded-input border border-hairline bg-canvas px-md py-sm text-body-md text-ink resize-y transition-colors duration-state-change focus:outline-none focus:border-ink focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2" />
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">Location</Label>
+                      <Label className="text-label-md text-ink">Location</Label>
                       <Input value={location} onChange={e => setLocation(e.target.value)} placeholder="e.g. Chennai, India"
-                        className="rounded-none border-[--ag-border] bg-[--ag-bg] focus:border-[--ag-accent]" />
+                        className="h-11 rounded-input border-hairline bg-canvas text-body-md focus:border-ink focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2" />
                     </div>
                     <SaveRow saving={saving} onSave={() => save({ bio: bio || null, location: location || null })} onCancel={() => setEditSection(null)} />
                   </div>
                 ) : (
                   <div className="space-y-2">
                     {bio
-                      ? <p className="text-sm text-[--ag-muted] leading-relaxed">{bio}</p>
-                      : <p className="text-sm text-[--ag-muted]/50 italic">Add a short bio…</p>}
+                      ? <p className="text-body-md text-muted-foreground">{bio}</p>
+                      : <p className="text-body-md text-muted-foreground">Add a short bio…</p>}
                     {location && (
-                      <p className="text-xs text-[--ag-muted] flex items-center gap-1.5 mt-2">
+                      <p className="text-body-sm text-muted-foreground flex items-center gap-1.5 mt-2">
                         <MapPin className="h-3.5 w-3.5" /> {location}
                       </p>
                     )}
                     {profile?.career_status && (
-                      <p className="text-xs text-[--ag-muted] mt-1">
-                        Status: <span className="font-bold text-[--ag-text]">{profile.career_status}</span>
+                      <p className="text-body-sm text-muted-foreground mt-1">
+                        Status: <span className="text-ink">{profile.career_status}</span>
                       </p>
                     )}
                   </div>
@@ -1144,7 +1150,7 @@ export default function Profile() {
               </div>
 
               {/* Links */}
-              <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
+              <div className="bg-surface rounded-card border border-hairline p-lg min-w-0">
                 <SectionHeader icon={Link2} title="Links" onEdit={() => setEditSection("links")} editing={editSection === "links"} />
                 {editSection === "links" ? (
                   <div className="space-y-3">
@@ -1154,9 +1160,9 @@ export default function Profile() {
                       { label: "Portfolio", val: portfolioUrl, set: setPortfolioUrl, ph: "yourportfolio.com" },
                     ].map(({ label, val, set, ph }) => (
                       <div key={label} className="space-y-1">
-                        <Label className="text-xs font-semibold uppercase tracking-wider text-[--ag-muted]">{label}</Label>
+                        <Label className="text-label-md text-ink">{label}</Label>
                         <Input value={val} onChange={e => set(e.target.value)} placeholder={ph}
-                          className="rounded-none border-[--ag-border] bg-[--ag-bg] focus:border-[--ag-accent] text-sm" />
+                          className="h-11 rounded-input border-hairline bg-canvas text-body-md focus:border-ink focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2" />
                       </div>
                     ))}
                     <SaveRow saving={saving}
@@ -1165,11 +1171,11 @@ export default function Profile() {
                   </div>
                 ) : (
                   <div className="space-y-2.5">
-                    {linkedinUrl && <a href={linkedinUrl} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-sm text-[--ag-accent] hover:underline"><Linkedin className="h-4 w-4" /> LinkedIn</a>}
-                    {githubUrl && <a href={githubUrl} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-sm text-[--ag-accent] hover:underline"><Github className="h-4 w-4" /> GitHub</a>}
-                    {portfolioUrl && <a href={portfolioUrl} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-sm text-[--ag-accent] hover:underline"><Globe className="h-4 w-4" /> Portfolio</a>}
+                    {linkedinUrl && <a href={linkedinUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-body-md text-ink underline underline-offset-4 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2"><Linkedin className="h-4 w-4" /> LinkedIn</a>}
+                    {githubUrl && <a href={githubUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-body-md text-ink underline underline-offset-4 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2"><Github className="h-4 w-4" /> GitHub</a>}
+                    {portfolioUrl && <a href={portfolioUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-body-md text-ink underline underline-offset-4 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2"><Globe className="h-4 w-4" /> Portfolio</a>}
                     {!linkedinUrl && !githubUrl && !portfolioUrl && (
-                      <p className="text-sm text-[--ag-muted]/50 italic">Add links to stand out to employers</p>
+                      <p className="text-body-md text-muted-foreground">Add links to stand out to employers</p>
                     )}
                   </div>
                 )}
@@ -1180,7 +1186,7 @@ export default function Profile() {
             <div className="lg:col-span-2 space-y-5">
 
               {/* Skills */}
-              <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
+              <div className="bg-surface rounded-card border border-hairline p-lg min-w-0">
                 <SectionHeader icon={Award} title="Skills" count={skills.length} onEdit={() => setEditSection("skills")} editing={editSection === "skills"} />
                 {editSection === "skills" ? (
                   <div className="space-y-4">
@@ -1198,25 +1204,25 @@ export default function Profile() {
                     />
                     <div className="flex flex-wrap gap-2 min-h-8">
                       {skills.map(s => (
-                        <span key={s} className="flex items-center gap-1.5 px-2.5 py-1 bg-[--ag-accent-dim] border border-[--ag-accent]/30 text-[--ag-accent] text-xs font-bold">
+                        <span key={s} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-subtle text-label-md text-ink">
                           {s}
-                          <button onClick={() => setSkills(p => p.filter(x => x !== s))} className="hover:text-[--ag-danger] transition-colors">
+                          <button onClick={() => setSkills(p => p.filter(x => x !== s))} className="hover:text-attention transition-colors">
                             <X className="h-3 w-3" />
                           </button>
                         </span>
                       ))}
-                      {skills.length === 0 && <p className="text-xs text-[--ag-muted] italic">No skills yet — add from suggestions below or type your own</p>}
+                      {skills.length === 0 && <p className="text-body-sm text-muted-foreground italic">No skills yet — add from suggestions below or type your own</p>}
                     </div>
 
                     {domainSkills.length > 0 && (
                       <div>
-                        <p className="text-xs font-bold uppercase tracking-wider text-[--ag-muted] mb-2">
+                        <p className="text-label-md text-muted-foreground mb-sm">
                           Suggested for {goalPath?.emoji} {goalPath?.label}
                         </p>
                         <div className="flex flex-wrap gap-1.5">
                           {domainSkills.filter(s => !skills.includes(s)).slice(0, 14).map(s => (
                             <button key={s} onClick={() => addSkill(s)}
-                              className="flex items-center gap-1 px-2.5 py-1 border border-dashed border-[--ag-border] text-[--ag-muted] text-xs hover:border-[--ag-accent] hover:text-[--ag-accent] transition-colors">
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-dashed border-hairline text-label-md text-muted-foreground transition-colors duration-state-change hover:border-ink hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2">
                               <Plus className="h-2.5 w-2.5" /> {s}
                             </button>
                           ))}
@@ -1236,13 +1242,13 @@ export default function Profile() {
                           }}
                           onBlur={() => setTimeout(() => setSkillSuggestions([]), 150)}
                           placeholder="Type any skill + Enter"
-                          className="rounded-none border-[--ag-border] bg-[--ag-bg] focus:border-[--ag-accent]"
+                          className="h-11 rounded-input border-hairline bg-canvas text-body-md focus:border-ink focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2"
                         />
                         {skillSuggestions.length > 0 && (
-                          <div className="absolute top-full left-0 right-0 z-20 bg-[--ag-surface] border border-[--ag-accent]/30 shadow-lg mt-0.5">
+                          <div className="absolute top-full left-0 right-0 z-20 bg-surface border border-hairline shadow-lg mt-0.5">
                             {skillSuggestions.map(s => (
                               <button key={s} onMouseDown={e => { e.preventDefault(); addSkill(s); }}
-                                className="w-full text-left px-3 py-2 text-sm text-[--ag-text] hover:bg-[--ag-accent-dim] hover:text-[--ag-accent] transition-colors">
+                                className="w-full text-left px-md py-sm text-body-md text-ink hover:bg-surface-subtle transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-inset">
                                 {s}
                               </button>
                             ))}
@@ -1250,7 +1256,7 @@ export default function Profile() {
                         )}
                       </div>
                       <Button onClick={() => { if (skillInput.trim()) addSkill(skillInput); }}
-                        className="rounded-none bg-[--ag-accent] text-white hover:brightness-110 px-4">
+                        className="bg-ink text-white hover:brightness-110 px-4">
                         <Plus className="h-4 w-4" />
                       </Button>
                     </div>
@@ -1259,17 +1265,17 @@ export default function Profile() {
                   </div>
                 ) : (
                   skills.length === 0 ? (
-                    <p className="text-sm text-[--ag-muted]/50 italic">Add skills to improve your job match score</p>
+                    <p className="text-body-md text-muted-foreground">Add skills to improve your job match score</p>
                   ) : (
                     <div className="flex flex-wrap gap-2">
                       {skills.map(s => {
                         const inDomain = domainSkills.includes(s);
                         return (
                           <span key={s} className={cn(
-                            "px-2.5 py-1 text-xs font-bold uppercase tracking-wider border",
+                            "inline-flex items-center px-2.5 py-1 rounded-full text-label-md",
                             inDomain
-                              ? "text-[--ag-accent] bg-[--ag-accent-dim] border-[--ag-accent]/30"
-                              : "text-[--ag-muted] bg-[--ag-bg] border-[--ag-border]"
+                              ? "bg-portal-tint text-portal-text"
+                              : "bg-surface-subtle text-muted-foreground"
                           )}>
                             {s}
                           </span>
@@ -1281,7 +1287,7 @@ export default function Profile() {
               </div>
 
               {/* Experience */}
-              <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
+              <div className="bg-surface rounded-card border border-hairline p-lg min-w-0">
                 <SectionHeader icon={Briefcase} title="Experience" count={experience.length} />
                 <div className="space-y-4">
                   {experience.map(exp => {
@@ -1304,16 +1310,16 @@ export default function Profile() {
                       );
                     }
                     return (
-                      <div key={exp.id} className="border-l-2 border-[--ag-accent]/30 pl-4 group py-0.5">
+                      <div key={exp.id} className="border-l-2 border-hairline pl-4 group py-0.5">
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex-1 min-w-0">
-                            <p className="font-bold text-[--ag-text] text-sm">{exp.title || "Untitled"}</p>
-                            <p className="text-xs text-[--ag-accent] font-medium">{exp.company}</p>
-                            {expDuration(exp) && <p className="text-xs text-[--ag-muted] mt-0.5 font-['JetBrains_Mono']">{expDuration(exp)}</p>}
-                            {exp.description && <p className="text-xs text-[--ag-muted] mt-1.5 leading-relaxed">{exp.description}</p>}
+                            <p className="text-title-md text-ink">{exp.title || "Untitled"}</p>
+                            <p className="text-label-md text-portal-text">{exp.company}</p>
+                            {expDuration(exp) && <p className="text-body-sm text-muted-foreground mt-0.5 font-mono">{expDuration(exp)}</p>}
+                            {exp.description && <p className="text-body-sm text-muted-foreground mt-1.5 leading-relaxed">{exp.description}</p>}
                           </div>
                           <button onClick={() => { setExpDraft({ ...exp }); setEditSection(`exp_${exp.id}`); }}
-                            className="opacity-0 group-hover:opacity-100 text-[--ag-muted] hover:text-[--ag-accent] transition-all shrink-0">
+                            className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-portal-text transition-all shrink-0">
                             <Edit3 className="h-3.5 w-3.5" />
                           </button>
                         </div>
@@ -1337,7 +1343,7 @@ export default function Profile() {
                         setExpDraft({ id: genId(), title: "", company: "", startMonth: "", startYear: "", endMonth: "", endYear: "", current: false, description: "" });
                         setEditSection("experience_new");
                       }}
-                      className="flex items-center gap-2 text-xs text-[--ag-muted] hover:text-[--ag-accent] transition-colors mt-1">
+                      className="inline-flex items-center gap-2 mt-1 text-label-md text-muted-foreground hover:text-ink transition-colors duration-state-change rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2">
                       <Plus className="h-3.5 w-3.5" /> Add Experience
                     </button>
                   )}
@@ -1345,7 +1351,7 @@ export default function Profile() {
               </div>
 
               {/* Education */}
-              <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
+              <div className="bg-surface rounded-card border border-hairline p-lg min-w-0">
                 <SectionHeader icon={GraduationCap} title="Education" count={education.length} />
                 <div className="space-y-4">
                   {education.map(edu => {
@@ -1368,21 +1374,21 @@ export default function Profile() {
                       );
                     }
                     return (
-                      <div key={edu.id} className="border-l-2 border-[--ag-accent]/30 pl-4 group py-0.5">
+                      <div key={edu.id} className="border-l-2 border-hairline pl-4 group py-0.5">
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex-1 min-w-0">
-                            <p className="font-bold text-[--ag-text] text-sm">
+                            <p className="text-title-md text-ink">
                               {edu.degree}{edu.fieldOfStudy ? ` — ${edu.fieldOfStudy}` : ""}
                             </p>
-                            <p className="text-xs text-[--ag-accent] font-medium">{edu.institution}</p>
+                            <p className="text-label-md text-portal-text">{edu.institution}</p>
                             {(edu.startYear || edu.endYear) && (
-                              <p className="text-xs text-[--ag-muted] mt-0.5 font-['JetBrains_Mono']">
+                              <p className="text-body-sm text-muted-foreground mt-0.5 font-mono">
                                 {[edu.startYear, edu.endYear].filter(Boolean).join(" – ")}
                               </p>
                             )}
                           </div>
                           <button onClick={() => { setEduDraft({ ...edu }); setEditSection(`edu_${edu.id}`); }}
-                            className="opacity-0 group-hover:opacity-100 text-[--ag-muted] hover:text-[--ag-accent] transition-all shrink-0">
+                            className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-portal-text transition-all shrink-0">
                             <Edit3 className="h-3.5 w-3.5" />
                           </button>
                         </div>
@@ -1406,7 +1412,7 @@ export default function Profile() {
                         setEduDraft({ id: genId(), degree: "", fieldOfStudy: "", institution: "", startYear: "", endYear: "" });
                         setEditSection("education_new");
                       }}
-                      className="flex items-center gap-2 text-xs text-[--ag-muted] hover:text-[--ag-accent] transition-colors mt-1">
+                      className="inline-flex items-center gap-2 mt-1 text-label-md text-muted-foreground hover:text-ink transition-colors duration-state-change rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2">
                       <Plus className="h-3.5 w-3.5" /> Add Education
                     </button>
                   )}
@@ -1414,7 +1420,7 @@ export default function Profile() {
               </div>
 
               {/* Projects */}
-              <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
+              <div className="bg-surface rounded-card border border-hairline p-lg min-w-0">
                 <SectionHeader icon={FolderOpen} title="Projects" count={projects.length} />
                 <div className="space-y-4">
                   {projects.map(proj => {
@@ -1438,35 +1444,35 @@ export default function Profile() {
                     }
                     const stack = proj.techStack ? proj.techStack.split(",").map(s => s.trim()).filter(Boolean) : [];
                     return (
-                      <div key={proj.id} className="border-l-2 border-[--ag-accent]/30 pl-4 group py-0.5">
+                      <div key={proj.id} className="border-l-2 border-hairline pl-4 group py-0.5">
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 flex-wrap mb-0.5">
-                              <p className="font-bold text-[--ag-text] text-sm">{proj.title}</p>
+                              <p className="text-title-md text-ink">{proj.title}</p>
                               {proj.url && (
                                 <a href={proj.url} target="_blank" rel="noreferrer"
-                                  className="flex items-center gap-0.5 text-xs text-[--ag-accent] hover:underline">
+                                  className="inline-flex items-center gap-1 text-label-md text-ink underline underline-offset-4 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2">
                                   <Globe className="h-3 w-3" /> Live
                                 </a>
                               )}
                               {proj.githubUrl && (
                                 <a href={proj.githubUrl} target="_blank" rel="noreferrer"
-                                  className="flex items-center gap-0.5 text-xs text-[--ag-accent] hover:underline">
+                                  className="inline-flex items-center gap-1 text-label-md text-ink underline underline-offset-4 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2">
                                   <Github className="h-3 w-3" /> GitHub
                                 </a>
                               )}
                             </div>
-                            {proj.description && <p className="text-xs text-[--ag-muted] leading-relaxed mb-2">{proj.description}</p>}
+                            {proj.description && <p className="text-body-sm text-muted-foreground leading-relaxed mb-2">{proj.description}</p>}
                             {stack.length > 0 && (
                               <div className="flex flex-wrap gap-1">
                                 {stack.map(t => (
-                                  <span key={t} className="text-xs px-1.5 py-0.5 bg-[--ag-bg] border border-[--ag-border] text-[--ag-muted] font-bold">{t}</span>
+                                  <span key={t} className="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-subtle text-body-sm text-muted-foreground">{t}</span>
                                 ))}
                               </div>
                             )}
                           </div>
                           <button onClick={() => { setProjDraft({ ...proj }); setEditSection(`proj_${proj.id}`); }}
-                            className="opacity-0 group-hover:opacity-100 text-[--ag-muted] hover:text-[--ag-accent] transition-all shrink-0">
+                            className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-portal-text transition-all shrink-0">
                             <Edit3 className="h-3.5 w-3.5" />
                           </button>
                         </div>
@@ -1490,7 +1496,7 @@ export default function Profile() {
                         setProjDraft({ id: genId(), title: "", description: "", techStack: "", url: "", githubUrl: "" });
                         setEditSection("project_new");
                       }}
-                      className="flex items-center gap-2 text-xs text-[--ag-muted] hover:text-[--ag-accent] transition-colors mt-1">
+                      className="inline-flex items-center gap-2 mt-1 text-label-md text-muted-foreground hover:text-ink transition-colors duration-state-change rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2">
                       <Plus className="h-3.5 w-3.5" /> Add Project
                     </button>
                   )}
@@ -1498,7 +1504,7 @@ export default function Profile() {
               </div>
 
               {/* Certifications */}
-              <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
+              <div className="bg-surface rounded-card border border-hairline p-lg min-w-0">
                 <SectionHeader icon={BadgeCheck} title="Certifications" count={certifications.length} />
                 <div className="space-y-4">
                   {certifications.map(cert => {
@@ -1536,12 +1542,12 @@ export default function Profile() {
                       ? "checking"
                       : result?.status ?? (certIssuer?.supportsAutoVerify ? "unchecked" : "unsupported");
                     return (
-                      <div key={cert.id} className="border-l-2 border-[--ag-accent]/30 pl-4 group py-0.5">
+                      <div key={cert.id} className="border-l-2 border-hairline pl-4 group py-0.5">
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex-1 min-w-0">
-                            <p className="font-bold text-[--ag-text] text-sm">{cert.name}</p>
-                            <p className="text-xs text-[--ag-accent] font-medium">{cert.issuer}</p>
-                            <div className="flex items-center gap-3 mt-0.5 text-xs text-[--ag-muted] font-['JetBrains_Mono']">
+                            <p className="text-title-md text-ink">{cert.name}</p>
+                            <p className="text-label-md text-portal-text">{cert.issuer}</p>
+                            <div className="flex items-center gap-3 mt-0.5 text-body-sm text-muted-foreground font-mono">
                               {cert.issueDate && <span>Issued {cert.issueDate}</span>}
                               {cert.credentialId && <span>ID: {cert.credentialId}</span>}
                             </div>
@@ -1569,15 +1575,15 @@ export default function Profile() {
                               return (
                                 <div className="mt-1.5 flex items-center gap-2 flex-wrap">
                                   <span className={cn(
-                                    "inline-block px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider border",
-                                    trust.level === "verified"     ? "bg-[--ag-success]/10 border-[--ag-success]/40 text-[--ag-success]" :
-                                    trust.level === "corroborated" ? "bg-[--ag-accent]/10  border-[--ag-accent]/40  text-[--ag-accent]"  :
-                                    trust.level === "disputed"     ? "bg-[--ag-danger]/10  border-[--ag-danger]/40  text-[--ag-danger]"  :
-                                                                     "bg-[--ag-border]/40  border-[--ag-border]     text-[--ag-muted]",
+                                    "inline-flex items-center px-2 py-0.5 rounded-full text-body-sm",
+                                    trust.level === "verified"     ? "bg-ink text-surface" :
+                                    trust.level === "corroborated" ? "bg-surface-subtle text-ink" :
+                                    trust.level === "disputed"     ? "bg-attention-bg text-attention" :
+                                                                     "bg-surface-subtle text-muted-foreground",
                                   )}>
                                     {trust.label}
                                   </span>
-                                  <span className="text-[11px] text-[--ag-muted]">{trust.detail}</span>
+                                  <span className="text-[11px] text-muted-foreground">{trust.detail}</span>
                                 </div>
                               );
                             })()}
@@ -1585,14 +1591,14 @@ export default function Profile() {
                             {cert.filePath && (
                               <button
                                 onClick={() => viewCertificate(cert.filePath!)}
-                                className="mt-1.5 inline-flex items-center gap-1 text-xs text-[--ag-muted] hover:text-[--ag-accent] transition-colors"
+                                className="mt-1.5 inline-flex items-center gap-1 text-body-sm text-muted-foreground hover:text-portal-text transition-colors"
                               >
                                 <FileText className="h-3 w-3" /> {cert.fileName ?? "View certificate"}
                               </button>
                             )}
                           </div>
                           <button onClick={() => openCertForEdit(cert)}
-                            className="opacity-0 group-hover:opacity-100 text-[--ag-muted] hover:text-[--ag-accent] transition-all shrink-0">
+                            className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-portal-text transition-all shrink-0">
                             <Edit3 className="h-3.5 w-3.5" />
                           </button>
                         </div>
@@ -1623,7 +1629,7 @@ export default function Profile() {
                         setCertDraft({ id: genId(), name: "", issuer: "", credentialId: "", issueDate: "", expiryDate: "" });
                         setEditSection("cert_new");
                       }}
-                      className="flex items-center gap-2 text-xs text-[--ag-muted] hover:text-[--ag-accent] transition-colors mt-1">
+                      className="inline-flex items-center gap-2 mt-1 text-label-md text-muted-foreground hover:text-ink transition-colors duration-state-change rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring)] focus-visible:ring-offset-2">
                       <Plus className="h-3.5 w-3.5" /> Add Certification
                     </button>
                   )}
@@ -1632,8 +1638,7 @@ export default function Profile() {
 
             </div>
           </div>
-        </main>
-      </div>
-    </div>
+        </div>
+  </StudentLayout>
   );
 }

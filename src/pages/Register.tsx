@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { SkillMatchLogo } from "@/components/SkillMatchLogo";
+import { AuthLayout } from "@/components/auth/AuthLayout";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/components/AuthProvider";
 import { Eye, EyeOff, UserPlus, Mail, CheckCircle, ShieldCheck } from "lucide-react";
@@ -19,6 +19,7 @@ const Register = () => {
     const [confirmPassword, setConfirmPassword] = useState("");
     const [role, setRole] = useState<"student" | "employer">(urlRole);
     const [showPassword, setShowPassword] = useState(false);
+    const [showConfirm, setShowConfirm] = useState(false);
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
     const { toast } = useToast();
@@ -134,44 +135,28 @@ const Register = () => {
     };
 
     return (
-        <div className="min-h-screen bg-[--ag-surface] flex">
-            {/* Left side - branding */}
-            <div className="hidden lg:flex lg:w-1/2 bg-[--ag-bg] border-r border-[--ag-border] items-center justify-center relative overflow-hidden">
-                <div className="absolute inset-0 geometric-pattern-light" />
-                <div className="relative text-center text-[--ag-text] space-y-6 px-12">
-                    <div className="flex justify-center">
-                        <div className="h-20 w-20 rounded-none bg-[--ag-surface] border border-[--ag-border] flex items-center justify-center">
-                            <SkillMatchLogo size="lg" iconOnly />
-                        </div>
-                    </div>
-                    <h2 className="text-5xl font-['Syne'] font-extrabold tracking-tight">Join SkillMatch AI</h2>
-                    <p className="text-lg text-[--ag-muted] max-w-md leading-relaxed">
-                        Create your account and start connecting with the right opportunities powered by AI.
-                    </p>
-                </div>
-            </div>
-
-            {/* Right side - form */}
-            <div className="flex-1 flex items-center justify-center p-8">
-                <div className="w-full max-w-md space-y-8">
-                    <div className="lg:hidden flex justify-center mb-8">
-                        <SkillMatchLogo size="lg" />
-                    </div>
-
-                    <div className="space-y-2">
-                        <h1 className="text-4xl font-['Syne'] font-extrabold text-[--ag-text] tracking-tight">Create account</h1>
-                        <p className="text-[--ag-muted]">Get started with SkillMatch AI</p>
-                    </div>
-
+        <AuthLayout
+            title="Join SkillMatch AI"
+            subtitle="Create your account and start matching on evidence"
+            footer={
+                <>
+                    Already have an account?{" "}
+                    <Link to="/login" className="text-ink underline underline-offset-4">
+                        Sign in
+                    </Link>
+                </>
+            }
+        >
+            <div>
                     {emailSent ? (
-                        <div className="rounded-none border-2 border-[--ag-accent] bg-[--ag-accent-dim] p-8 text-center space-y-5">
-                            <div className="mx-auto h-16 w-16 rounded-none bg-[--ag-surface] border border-[--ag-accent]/30 flex items-center justify-center">
-                                <Mail className="h-8 w-8 text-[--ag-accent]" />
+                        <div className="rounded-card border border-hairline bg-canvas p-lg text-center space-y-lg">
+                            <div className="mx-auto h-14 w-14 rounded-full bg-surface border border-hairline flex items-center justify-center">
+                                <Mail className="h-6 w-6 stroke-[1.5] text-ink" />
                             </div>
                             <div>
-                                <h2 className="text-2xl font-['Syne'] font-extrabold text-[--ag-text]">Enter your code</h2>
-                                <p className="text-sm text-[--ag-muted] max-w-sm mx-auto mt-2">
-                                    We sent a 6-digit code to <strong className="text-[--ag-text]">{email}</strong>.
+                                <h2 className="text-title-lg text-ink">Enter your code</h2>
+                                <p className="text-body-md text-muted-foreground max-w-sm mx-auto mt-2">
+                                    We sent a 6-digit code to <strong className="text-ink [overflow-wrap:anywhere]">{email}</strong>.
                                     Enter it below — no need to open your inbox.
                                 </p>
                             </div>
@@ -186,36 +171,33 @@ const Register = () => {
                                     value={otp}
                                     onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
                                     required
-                                    className="h-14 text-center text-2xl tracking-[0.5em] font-['JetBrains_Mono'] font-bold bg-[--ag-surface] border-[--ag-border] focus:border-[--ag-accent] rounded-none"
+                                    className="h-14 text-center text-mono-kpi tracking-[0.4em] font-mono"
                                 />
                                 <Button
                                     type="submit"
-                                    variant="hero"
                                     disabled={verifying || otp.length !== 6}
-                                    className="w-full h-11 gap-2 rounded-none bg-[--ag-accent] text-[#07080F] font-bold uppercase tracking-widest hover:brightness-110 disabled:opacity-40"
+                                    className="w-full"
                                 >
-                                    {verifying ? "Verifying..." : "Verify & Continue"}
-                                    {!verifying && <ShieldCheck className="h-4 w-4" />}
+                                    {verifying ? "Verifying…" : "Verify and continue"}
                                 </Button>
                             </form>
 
-                            <div className="flex items-center justify-center gap-2 text-xs text-[--ag-muted] pt-2">
-                                <CheckCircle className="h-3.5 w-3.5 text-[--ag-success]" />
+                            <div className="flex items-center justify-center flex-wrap gap-1.5 text-body-sm text-muted-foreground pt-2">
                                 Didn't get it? Check spam, or
                                 <button
                                     type="button"
                                     onClick={handleResendOtp}
                                     disabled={resending}
-                                    className="text-[--ag-accent] font-semibold hover:underline disabled:opacity-50"
+                                    className="text-ink underline underline-offset-4 disabled:text-muted-foreground"
                                 >
-                                    {resending ? "sending..." : "resend code"}
+                                    {resending ? "sending…" : "resend code"}
                                 </button>
                             </div>
 
                             <button
                                 type="button"
                                 onClick={() => { setEmailSent(false); setOtp(""); }}
-                                className="text-xs text-[--ag-muted] hover:text-[--ag-text] transition-colors"
+                                className="text-body-sm text-muted-foreground hover:text-ink transition-colors duration-state-change"
                             >
                                 ← Use a different email
                             </button>
@@ -223,7 +205,7 @@ const Register = () => {
                     ) : (
                         <form onSubmit={handleRegister} className="space-y-5">
                             <div className="space-y-2">
-                                <Label htmlFor="fullName" className="text-[--ag-text]">Full Name</Label>
+                                <Label htmlFor="fullName" className="text-label-md text-ink">Full Name</Label>
                                 <Input
                                     id="fullName"
                                     type="text"
@@ -231,12 +213,12 @@ const Register = () => {
                                     value={fullName}
                                     onChange={(e) => setFullName(e.target.value)}
                                     required
-                                    className="h-11 bg-[--ag-bg] border-[--ag-border] focus:border-[--ag-accent] focus:shadow-[0_0_10px_rgba(0,216,255,0.2)] rounded-none"
+                                    
                                 />
                             </div>
 
                             <div className="space-y-2">
-                                <Label htmlFor="email" className="text-[--ag-text]">Email</Label>
+                                <Label htmlFor="email" className="text-label-md text-ink">Email</Label>
                                 <Input
                                     id="email"
                                     type="email"
@@ -244,20 +226,21 @@ const Register = () => {
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
                                     required
-                                    className="h-11 bg-[--ag-bg] border-[--ag-border] focus:border-[--ag-accent] focus:shadow-[0_0_10px_rgba(0,216,255,0.2)] rounded-none"
+                                    
                                 />
                             </div>
 
                             {/* Role selection */}
                             <div className="space-y-2">
-                                <Label className="text-[--ag-text]">I am a</Label>
+                                <span className="block text-label-md text-ink">I am a</span>
                                 <div className="grid grid-cols-2 gap-3">
                                     <button
                                         type="button"
                                         onClick={() => setRole("student")}
-                                        className={`p-3 rounded-none border border-[--ag-border] text-sm font-bold uppercase tracking-wider transition-all ${role === "student"
-                                            ? "border-[--ag-accent] bg-[--ag-accent-dim] text-[--ag-accent]"
-                                            : "text-[--ag-muted] hover:border-[--ag-accent]/30 bg-[--ag-bg]"
+                                        aria-pressed={role === "student"}
+                                        className={`h-11 rounded-full border text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-student focus-visible:ring-offset-2 ${role === "student"
+                                            ? "border-student bg-student text-on-student"
+                                            : "border-hairline bg-surface text-ink hover:bg-surface-subtle"
                                             }`}
                                     >
                                         Student
@@ -265,9 +248,10 @@ const Register = () => {
                                     <button
                                         type="button"
                                         onClick={() => setRole("employer")}
-                                        className={`p-3 rounded-none border border-[--ag-border] text-sm font-bold uppercase tracking-wider transition-all ${role === "employer"
-                                            ? "border-[--ag-accent] bg-[--ag-accent-dim] text-[--ag-accent]"
-                                            : "text-[--ag-muted] hover:border-[--ag-accent]/30 bg-[--ag-bg]"
+                                        aria-pressed={role === "employer"}
+                                        className={`h-11 rounded-full border text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-employer focus-visible:ring-offset-2 ${role === "employer"
+                                            ? "border-employer bg-employer text-on-employer"
+                                            : "border-hairline bg-surface text-ink hover:bg-surface-subtle"
                                             }`}
                                     >
                                         Employer
@@ -276,7 +260,7 @@ const Register = () => {
                             </div>
 
                             <div className="space-y-2">
-                                <Label htmlFor="password" className="text-[--ag-text]">Password</Label>
+                                <Label htmlFor="password" className="text-label-md text-ink">Password</Label>
                                 <div className="relative">
                                     <Input
                                         id="password"
@@ -285,52 +269,57 @@ const Register = () => {
                                         value={password}
                                         onChange={(e) => setPassword(e.target.value)}
                                         required
-                                        className="h-11 pr-10 bg-[--ag-bg] border-[--ag-border] focus:border-[--ag-accent] focus:shadow-[0_0_10px_rgba(0,216,255,0.2)] rounded-none"
+                                        className="pr-11"
                                     />
                                     <button
                                         type="button"
                                         onClick={() => setShowPassword(!showPassword)}
-                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[--ag-muted] hover:text-[--ag-text]"
+                                        aria-label={showPassword ? "Hide password" : "Show password"}
+                                        aria-pressed={showPassword}
+                                        className="absolute right-1 top-1/2 -translate-y-1/2 inline-flex items-center justify-center h-9 w-9 rounded-full text-muted-foreground hover:text-ink hover:bg-surface-subtle transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
                                     >
-                                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                        {showPassword ? <EyeOff className="h-5 w-5 stroke-[1.5]" /> : <Eye className="h-5 w-5 stroke-[1.5]" />}
                                     </button>
                                 </div>
                             </div>
 
                             <div className="space-y-2">
-                                <Label htmlFor="confirmPassword" className="text-[--ag-text]">Confirm Password</Label>
-                                <Input
-                                    id="confirmPassword"
-                                    type="password"
-                                    placeholder="••••••••"
-                                    value={confirmPassword}
-                                    onChange={(e) => setConfirmPassword(e.target.value)}
-                                    required
-                                    className="h-11 bg-[--ag-bg] border-[--ag-border] focus:border-[--ag-accent] focus:shadow-[0_0_10px_rgba(0,216,255,0.2)] rounded-none"
-                                />
+                                <Label htmlFor="confirmPassword" className="text-label-md text-ink">Confirm Password</Label>
+                                <div className="relative">
+                                    <Input
+                                        id="confirmPassword"
+                                        type={showConfirm ? "text" : "password"}
+                                        autoComplete="new-password"
+                                        placeholder="••••••••"
+                                        value={confirmPassword}
+                                        onChange={(e) => setConfirmPassword(e.target.value)}
+                                        required
+                                        className="pr-11"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowConfirm(!showConfirm)}
+                                        aria-label={showConfirm ? "Hide password" : "Show password"}
+                                        aria-pressed={showConfirm}
+                                        className="absolute right-1 top-1/2 -translate-y-1/2 inline-flex items-center justify-center h-9 w-9 rounded-full text-muted-foreground hover:text-ink hover:bg-surface-subtle transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+                                    >
+                                        {showConfirm ? <EyeOff className="h-5 w-5 stroke-[1.5]" /> : <Eye className="h-5 w-5 stroke-[1.5]" />}
+                                    </button>
+                                </div>
                             </div>
 
                             <Button
                                 type="submit"
-                                variant="hero"
-                                className="w-full h-11 gap-2 rounded-none bg-[--ag-accent] text-[#07080F] font-bold uppercase tracking-widest hover:brightness-110"
+                                className="w-full"
                                 disabled={loading}
                             >
-                                {loading ? "Creating account..." : "Create Account"}
-                                {!loading && <UserPlus className="h-4 w-4" />}
+                                {loading ? "Creating account…" : "Create account"}
                             </Button>
                         </form>
                     )}
 
-                    <p className="text-center text-sm text-[--ag-muted]">
-                        Already have an account?{" "}
-                        <Link to="/login" className="text-[--ag-accent] font-semibold hover:underline underline-offset-4">
-                            Sign in
-                        </Link>
-                    </p>
-                </div>
             </div>
-        </div>
+        </AuthLayout>
     );
 };
 

@@ -68,7 +68,7 @@ const ACTION_FOR_MODULE: Record<string, Omit<VerificationAction, "projectedGain"
   "Learning Activity": {
     label: "Open a learning resource",
     detail: "Shows active engagement with the skill",
-    href: "/events",
+    href: "/learning",
   },
 };
 

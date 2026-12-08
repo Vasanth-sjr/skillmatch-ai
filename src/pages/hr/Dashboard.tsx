@@ -1,16 +1,24 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+// Employer dashboard.
+//
+// Every figure comes from this employer's own postings and the
+// applications against them. Nothing is estimated and nothing is
+// averaged across the platform.
+
+import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { DashboardLayout } from "@/components/hr/DashboardLayout";
 import { useAuth } from "@/components/AuthProvider";
 import { supabase } from "@/integrations/supabase/client";
-import { CAREER_PATHS, CareerPathKey } from "@/data/careerPaths";
-import {
-  Briefcase, Users, CheckCircle2, TrendingUp,
-  ChevronRight, Building2, Plus,
-} from "lucide-react";
-import { cn } from "@/lib/utils";
-
-// ─── Types ────────────────────────────────────────────────────────────────────
+import { Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { PageHeader, Card, StatBlock } from "@/components/ds/Primitives";
+import { FeaturedCard } from "@/components/ds/FeaturedCard";
+import { ActivityChart } from "@/components/ds/ActivityChart";
+import { PipelineBar } from "@/components/ds/PipelineBar";
+import { StatusPill } from "@/components/ds/StatusPill";
+import { EvidenceLegend } from "@/components/ds/EvidenceMarker";
+import { EmptyState, SkeletonBlock, LoadingRegion } from "@/components/ds/States";
+import { pluralize, initials } from "@/lib/design/presentation";
 
 interface ApplicationSummary {
   id: string;
@@ -19,62 +27,26 @@ interface ApplicationSummary {
   job_title: string;
   applicant_name: string | null;
   applicant_email: string | null;
-  career_goal: string | null;
 }
 
 interface JobRow {
   id: string;
   title: string;
   is_active: boolean;
-  applications: { id: string; status: string; applied_at: string; applicant: {
-    id: string; full_name: string | null; email: string | null; career_goal: string | null;
-  } | null }[];
+  applications: {
+    id: string; status: string; applied_at: string;
+    applicant: { id: string; full_name: string | null; email: string | null; career_goal: string | null } | null;
+  }[];
 }
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function relativeDate(iso: string) {
-  const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
-  if (days === 0) return "Today";
-  if (days === 1) return "Yesterday";
-  if (days < 7) return `${days}d ago`;
-  return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+function shortDate(iso: string) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  return d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 }
-
-const STATUS_STYLES: Record<string, string> = {
-  applied:     "bg-[--ag-accent]/10 text-[--ag-accent] border-[--ag-accent]/30",
-  reviewing:   "bg-yellow-50 text-yellow-700 border-yellow-200",
-  shortlisted: "bg-green-50 text-green-700 border-green-200",
-  rejected:    "bg-red-50 text-red-600 border-red-200",
-  hired:       "bg-purple-50 text-purple-700 border-purple-200",
-};
-
-const PIPELINE_STAGES = ["applied", "reviewing", "shortlisted", "hired"] as const;
-
-// ─── Stat card ────────────────────────────────────────────────────────────────
-
-function StatCard({ label, value, icon: Icon, accent, sub }: {
-  label: string; value: string | number; icon: React.ElementType; accent?: boolean; sub?: string;
-}) {
-  return (
-    <div className={cn("bg-[--ag-surface] border p-5", accent ? "border-[--ag-accent]/40" : "border-[--ag-border]")}>
-      <div className="flex items-center justify-between mb-3">
-        <p className="text-xs font-bold uppercase tracking-widest text-[--ag-muted]">{label}</p>
-        <Icon className={cn("h-4 w-4", accent ? "text-[--ag-accent]" : "text-[--ag-muted]")} />
-      </div>
-      <p className={cn("text-3xl font-['JetBrains_Mono'] font-extrabold", accent ? "text-[--ag-accent]" : "text-[--ag-text]")}>
-        {value}
-      </p>
-      {sub && <p className="text-xs text-[--ag-muted] mt-1">{sub}</p>}
-    </div>
-  );
-}
-
-// ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function HRDashboard() {
   const { user, profile } = useAuth();
-  const navigate = useNavigate();
 
   const [jobs, setJobs] = useState<JobRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -101,11 +73,11 @@ export default function HRDashboard() {
     load();
   }, [user]);
 
-  const companyName = profile?.company_name || profile?.full_name || "your company";
-  const displayName = profile?.full_name || user?.user_metadata?.full_name || user?.email?.split("@")[0] || "there";
+  const companyName = profile?.company_name || profile?.full_name || "Your company";
 
   const activeJobs = jobs.filter(j => j.is_active).length;
-  const allApps: ApplicationSummary[] = jobs.flatMap(j =>
+
+  const allApps: ApplicationSummary[] = useMemo(() => jobs.flatMap(j =>
     (j.applications || []).map(a => ({
       id: a.id,
       status: a.status,
@@ -113,193 +85,213 @@ export default function HRDashboard() {
       job_title: j.title,
       applicant_name: a.applicant?.full_name ?? null,
       applicant_email: a.applicant?.email ?? null,
-      career_goal: a.applicant?.career_goal ?? null,
     }))
-  ).sort((a, b) => new Date(b.applied_at).getTime() - new Date(a.applied_at).getTime());
+  ).sort((a, b) => new Date(b.applied_at).getTime() - new Date(a.applied_at).getTime()), [jobs]);
 
   const totalApps = allApps.length;
-  const shortlisted = allApps.filter(a => a.status === "shortlisted" || a.status === "hired").length;
+  // Only candidates actually sitting at "shortlisted".
+  //
+  // This used to count hires as well, so the stat read 2 while the
+  // pipeline bar directly beneath it — and the same stat on Reports —
+  // both read 1. One word cannot mean two things on one screen.
+  const shortlisted = allApps.filter(a => a.status === "shortlisted").length;
   const hired = allApps.filter(a => a.status === "hired").length;
+  const unreviewed = allApps.filter(a => a.status === "applied").length;
 
-  const pipelineCounts: Record<string, number> = {};
-  PIPELINE_STAGES.forEach(s => { pipelineCounts[s] = allApps.filter(a => a.status === s).length; });
-  const maxPipeline = Math.max(...Object.values(pipelineCounts), 1);
+  const activity = useMemo(
+    () => allApps.map(a => ({ date: a.applied_at })),
+    [allApps],
+  );
 
   return (
     <DashboardLayout>
-      <div className="space-y-6">
+      <PageHeader
+        title="Hiring Overview"
+        subtitle={companyName}
+        actions={
+          <Button size="sm" asChild>
+            <Link to="/hr/jobs"><Plus aria-hidden="true" /> Post a job</Link>
+          </Button>
+        }
+      />
 
-        {/* Welcome header */}
-        <div className="bg-[--ag-surface] border border-[--ag-border] p-6 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-48 h-48 bg-[--ag-accent]/5 rounded-full -translate-y-24 translate-x-24" />
-          <div className="relative flex items-start justify-between gap-4">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-[--ag-muted] mb-1">HR Dashboard</p>
-              <h1 className="text-3xl font-['Syne'] font-extrabold text-[--ag-text] tracking-tight">
-                Welcome, {displayName}
-              </h1>
-              {profile?.company_name && (
-                <div className="inline-flex items-center gap-2 mt-2 px-3 py-1 bg-[--ag-accent-dim] border border-[--ag-accent]/30">
-                  <Building2 className="h-3.5 w-3.5 text-[--ag-accent]" />
-                  <span className="text-xs font-bold text-[--ag-accent]">{profile.company_name}</span>
-                </div>
-              )}
-            </div>
-            <button onClick={() => navigate("/hr/jobs")}
-              className="flex items-center gap-2 bg-[--ag-accent] text-white px-4 py-2.5 text-sm font-bold hover:brightness-110 transition-all shrink-0">
-              <Plus className="h-4 w-4" /> Post Job
-            </button>
+      <div className="space-y-md">
+        <FeaturedCard
+          chip={activeJobs > 0 ? pluralize(activeJobs, "open role") : "No open roles"}
+          headline={unreviewed > 0 ? "Candidates waiting on you" : "Your pipeline is up to date"}
+          supporting={
+            unreviewed > 0
+              ? `${pluralize(unreviewed, "applicant")} not yet reviewed across your open roles.`
+              : undefined
+          }
+          action={
+            <Button asChild>
+              <Link to="/hr/candidates">View candidates</Link>
+            </Button>
+          }
+        />
+
+        <Card>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-lg">
+            <StatBlock
+              label="Open roles"
+              value={loading ? <SkeletonBlock className="h-8 w-12" /> : activeJobs}
+              // Only worth saying when some postings are closed. It read
+              // "6 postings in total" under a 6, which says nothing.
+              delta={loading || jobs.length === activeJobs
+                ? undefined
+                : `${pluralize(jobs.length, "posting")} in total`}
+            />
+            <StatBlock
+              label="Total applicants"
+              value={loading ? <SkeletonBlock className="h-8 w-12" /> : totalApps}
+            />
+            <StatBlock
+              label="Shortlisted"
+              value={loading ? <SkeletonBlock className="h-8 w-12" /> : shortlisted}
+              delta={totalApps > 0 ? `${Math.round((shortlisted / totalApps) * 100)}% of applicants` : undefined}
+            />
+            <StatBlock
+              label="Hired"
+              value={loading ? <SkeletonBlock className="h-8 w-12" /> : hired}
+            />
           </div>
-        </div>
+        </Card>
 
-        {/* Stats grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard label="Active Jobs" value={loading ? "—" : activeJobs} icon={Briefcase} accent
-            sub={loading ? undefined : `${jobs.length} total postings`} />
-          <StatCard label="Total Applicants" value={loading ? "—" : totalApps} icon={Users} />
-          <StatCard label="Shortlisted" value={loading ? "—" : shortlisted} icon={CheckCircle2} />
-          <StatCard label="Hired" value={loading ? "—" : hired} icon={TrendingUp} />
-        </div>
+        <Card>
+          {loading
+            ? <LoadingRegion label="Loading pipeline"><SkeletonBlock className="h-16 w-full" /></LoadingRegion>
+            : <PipelineBar statuses={allApps.map(a => a.status)} />}
+        </Card>
 
-        <div className="grid lg:grid-cols-3 gap-6">
-          {/* Hiring pipeline */}
-          <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
-            <h2 className="font-['Syne'] font-bold text-[--ag-text] text-sm uppercase tracking-wide mb-5">
-              Hiring Pipeline
-            </h2>
-            {loading ? (
-              <div className="space-y-4">
-                {[1, 2, 3, 4].map(i => <div key={i} className="h-8 bg-[--ag-bg] animate-pulse" />)}
-              </div>
-            ) : totalApps === 0 ? (
-              <div className="text-center py-8">
-                <p className="text-sm text-[--ag-muted]">No applications yet</p>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {PIPELINE_STAGES.map(stage => {
-                  const count = pipelineCounts[stage];
-                  const pct = Math.round((count / maxPipeline) * 100);
-                  return (
-                    <div key={stage}>
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="text-xs font-bold text-[--ag-text] capitalize">{stage}</span>
-                        <span className="text-xs font-['JetBrains_Mono'] font-bold text-[--ag-muted]">{count}</span>
-                      </div>
-                      <div className="h-2 bg-[--ag-bg] border border-[--ag-border]">
-                        <div
-                          className={cn("h-full transition-all",
-                            stage === "hired" ? "bg-purple-500" :
-                            stage === "shortlisted" ? "bg-green-500" :
-                            stage === "reviewing" ? "bg-yellow-400" : "bg-[--ag-accent]"
-                          )}
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-                <div className="pt-3 border-t border-[--ag-border]">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-[--ag-muted]">Conversion rate</span>
-                    <span className="text-xs font-['JetBrains_Mono'] font-bold text-[--ag-accent]">
-                      {totalApps > 0 ? Math.round((hired / totalApps) * 100) : 0}%
-                    </span>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Recent applicants */}
-          <div className="lg:col-span-2 bg-[--ag-surface] border border-[--ag-border] p-5">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="font-['Syne'] font-bold text-[--ag-text] text-sm uppercase tracking-wide">
-                Recent Applicants
-              </h2>
-              <button onClick={() => navigate("/hr/candidates")}
-                className="text-xs text-[--ag-accent] hover:underline flex items-center gap-1">
-                View all <ChevronRight className="h-3.5 w-3.5" />
-              </button>
-            </div>
-
-            {loading ? (
-              <div className="space-y-3">
-                {[1, 2, 3].map(i => <div key={i} className="h-16 bg-[--ag-bg] animate-pulse border border-[--ag-border]" />)}
-              </div>
-            ) : allApps.length === 0 ? (
-              <div className="text-center py-12 border border-dashed border-[--ag-border]">
-                <Users className="h-8 w-8 text-[--ag-border] mx-auto mb-3" />
-                <p className="text-sm font-bold text-[--ag-muted]">No applicants yet</p>
-                <button onClick={() => navigate("/hr/jobs")}
-                  className="mt-3 text-xs text-[--ag-accent] hover:underline">
-                  Post a job to start receiving applications →
-                </button>
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {allApps.slice(0, 6).map(app => {
-                  const goalPath = app.career_goal ? CAREER_PATHS[app.career_goal as CareerPathKey] : null;
-                  return (
-                    <div key={app.id}
-                      onClick={() => navigate("/hr/candidates")}
-                      className="flex items-center justify-between gap-3 p-3 bg-[--ag-bg] border border-[--ag-border] hover:border-[--ag-accent]/30 transition-colors cursor-pointer">
-                      <div className="flex items-center gap-3 flex-1 min-w-0">
-                        <div className="h-8 w-8 bg-[--ag-accent-dim] flex items-center justify-center shrink-0 font-bold text-[--ag-accent] text-sm">
-                          {app.applicant_name ? app.applicant_name.charAt(0).toUpperCase() : "?"}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="font-bold text-[--ag-text] text-sm truncate">{app.applicant_name ?? "Unknown"}</p>
-                          <p className="text-xs text-[--ag-muted] truncate">
-                            {app.job_title}
-                            {goalPath && <span className="ml-2">{goalPath.emoji} {goalPath.label}</span>}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-3 shrink-0">
-                        <span className={cn("text-xs font-bold px-2 py-0.5 border capitalize", STATUS_STYLES[app.status] ?? STATUS_STYLES.applied)}>
-                          {app.status}
-                        </span>
-                        <span className="text-xs text-[--ag-muted] font-['JetBrains_Mono']">{relativeDate(app.applied_at)}</span>
-                        <ChevronRight className="h-3.5 w-3.5 text-[--ag-muted]" />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Active jobs list */}
-        {!loading && jobs.filter(j => j.is_active).length > 0 && (
-          <div className="bg-[--ag-surface] border border-[--ag-border] p-5">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="font-['Syne'] font-bold text-[--ag-text] text-sm uppercase tracking-wide">
-                Active Postings
-              </h2>
-              <button onClick={() => navigate("/hr/jobs")}
-                className="text-xs text-[--ag-accent] hover:underline flex items-center gap-1">
-                Manage jobs <ChevronRight className="h-3.5 w-3.5" />
-              </button>
-            </div>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {jobs.filter(j => j.is_active).slice(0, 6).map(job => {
-                const appCount = (job.applications || []).length;
-                return (
-                  <div key={job.id}
-                    onClick={() => navigate(`/hr/candidates?job=${job.id}`)}
-                    className="p-4 bg-[--ag-bg] border border-[--ag-border] hover:border-[--ag-accent]/40 transition-colors cursor-pointer">
-                    <p className="font-bold text-[--ag-text] text-sm truncate mb-1">{job.title}</p>
-                    <p className="text-xs text-[--ag-muted] font-['JetBrains_Mono']">
-                      {appCount} applicant{appCount !== 1 ? "s" : ""}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+        {loading ? (
+          <LoadingRegion label="Loading applicant activity">
+            <Card><SkeletonBlock className="h-56 w-full" /></Card>
+          </LoadingRegion>
+        ) : (
+          <ActivityChart
+            title="Applications received"
+            noun="application"
+            events={activity}
+            // No streaks on the employer side. A streak is a measure of
+            // your own habit, which is why it belongs on the student's
+            // chart — an employer does not choose when applications
+            // arrive, so "current streak 0d" reads as a reprimand for
+            // something nobody did.
+            showStreaks={false}
+            emptyMessage="Applications appear here as candidates apply to your roles."
+            staleMessage="Every application you have received is older than 12 weeks, which is the window this chart covers."
+          />
         )}
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-md">
+          {/* ── Recent applicants ───────────────────────────────────── */}
+          <Card className="lg:col-span-2">
+            <div className="flex items-center justify-between gap-md mb-md">
+              <h2 className="text-title-lg text-ink">Recent applicants</h2>
+              <Link to="/hr/candidates" className="text-label-md text-ink underline underline-offset-4 shrink-0">
+                View all
+              </Link>
+            </div>
+
+            {loading ? (
+              <LoadingRegion label="Loading applicants">
+                <div className="space-y-sm">
+                  {[0, 1, 2].map(i => <SkeletonBlock key={i} className="h-12 w-full" />)}
+                </div>
+              </LoadingRegion>
+            ) : allApps.length === 0 ? (
+              <EmptyState
+                title="No applicants yet"
+                description="People who apply to your postings will appear here, ranked by evidence."
+                action={<Button asChild><Link to="/hr/jobs">Post a job</Link></Button>}
+              />
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[520px]">
+                  <thead>
+                    <tr className="bg-surface-subtle">
+                      <th scope="col" className="text-left text-label-md text-muted-foreground px-3 py-2 rounded-l-full">Candidate</th>
+                      <th scope="col" className="text-left text-label-md text-muted-foreground px-3 py-2">Role</th>
+                      <th scope="col" className="text-left text-label-md text-muted-foreground px-3 py-2">Status</th>
+                      <th scope="col" className="text-left text-label-md text-muted-foreground px-3 py-2 rounded-r-full">Applied</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {allApps.slice(0, 5).map(app => {
+                      const name = app.applicant_name ?? app.applicant_email ?? "Unnamed candidate";
+                      return (
+                        <tr key={app.id} className="border-b border-hairline last:border-0">
+                          <td className="px-3 py-3 min-w-0">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span
+                                aria-hidden="true"
+                                className="shrink-0 inline-flex items-center justify-center h-8 w-8 rounded-full bg-surface-subtle text-label-md text-ink"
+                              >
+                                {initials(name)}
+                              </span>
+                              <span className="text-title-md text-ink truncate" title={name}>{name}</span>
+                            </div>
+                          </td>
+                          <td className="px-3 py-3 min-w-0">
+                            <span className="text-body-md text-muted-foreground truncate block" title={app.job_title}>
+                              {app.job_title}
+                            </span>
+                          </td>
+                          <td className="px-3 py-3"><StatusPill status={app.status} /></td>
+                          <td className="px-3 py-3 font-mono text-mono-score text-muted-foreground whitespace-nowrap">
+                            {shortDate(app.applied_at)}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </Card>
+
+          {/* ── Active postings ─────────────────────────────────────── */}
+          <Card className="min-w-0">
+            <h2 className="text-title-lg text-ink mb-md">Active postings</h2>
+
+            {loading ? (
+              <LoadingRegion label="Loading postings">
+                <div className="space-y-sm">
+                  {[0, 1].map(i => <SkeletonBlock key={i} className="h-10 w-full" />)}
+                </div>
+              </LoadingRegion>
+            ) : jobs.filter(j => j.is_active).length === 0 ? (
+              <EmptyState
+                title="Nothing open"
+                description="You have no active postings right now."
+                action={<Button size="sm" asChild><Link to="/hr/jobs">Post a job</Link></Button>}
+              />
+            ) : (
+              <ul className="space-y-sm">
+                {jobs.filter(j => j.is_active).map(job => (
+                  <li key={job.id} className="flex items-start justify-between gap-md min-w-0">
+                    <Link
+                      to="/hr/candidates"
+                      className="text-body-md text-ink truncate hover:underline underline-offset-4"
+                      title={job.title}
+                    >
+                      {job.title}
+                    </Link>
+                    {/* pluralize, because this read "1 applicants". */}
+                    <span className="shrink-0 font-mono text-mono-score tabular-nums text-muted-foreground">
+                      {pluralize(job.applications?.length ?? 0, "applicant")}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        </div>
+
+        <footer className="pt-md border-t border-hairline">
+          <EvidenceLegend />
+        </footer>
       </div>
     </DashboardLayout>
   );

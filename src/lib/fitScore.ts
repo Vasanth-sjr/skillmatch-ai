@@ -82,6 +82,36 @@ const BACKING_CREDIT: Record<SkillBacking, number> = {
   corroborated: 1.0,
 };
 
+// ── THE TWO TABLES THE UI IS ALLOWED TO SHOW ─────────────────────────
+//
+// Both are derived from the constants above rather than retyped, and
+// both are exported so that every surface describing the score reads
+// the same numbers. The audit found the Reports page printing a
+// weighting this file had stopped using — Skills 40 / Domain 20 /
+// Experience 20 / Portfolio 10 / Profile 10 — directly above the real
+// figures, because somebody had hand-copied the footnote once and the
+// scorer moved on without it. A hand-copied number is a number that
+// will eventually be wrong.
+
+/** The three components of a fit score, named for a hiring manager. */
+export const FIT_WEIGHTS = [
+  { label: "Skills you asked for", max: WEIGHT.skills, key: "skillsScore" },
+  { label: "Career direction", max: WEIGHT.domain, key: "domainScore" },
+  { label: "Relevant certificates", max: WEIGHT.credentials, key: "credentialScore" },
+] as const;
+
+/**
+ * What one required skill is worth, by how well it is backed.
+ *
+ * Ordered strongest first, which is the order it reads in.
+ */
+export const BACKING_LADDER = [
+  { backing: "corroborated", label: "Corroborated by evidence", credit: BACKING_CREDIT.corroborated },
+  { backing: "demonstrated", label: "Shown in their experience", credit: BACKING_CREDIT.demonstrated },
+  { backing: "claimed", label: "Listed, nothing further", credit: BACKING_CREDIT.claimed },
+  { backing: "none", label: "Not found in the profile", credit: BACKING_CREDIT.none },
+] as const;
+
 function skillIdentity(s: string): string {
   return canonical(s);
 }

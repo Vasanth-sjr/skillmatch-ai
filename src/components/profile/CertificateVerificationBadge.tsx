@@ -15,32 +15,32 @@ const PRESENTATION: Record<string, { label: string; icon: React.ElementType; cla
   verified: {
     label: "Verified",
     icon: BadgeCheck,
-    classes: "bg-[--ag-success]/10 border-[--ag-success]/40 text-[--ag-success]",
+    classes: "bg-surface-subtle border-hairline text-ink",
   },
   invalid: {
     label: "Invalid",
     icon: ShieldX,
-    classes: "bg-[--ag-danger]/10 border-[--ag-danger]/40 text-[--ag-danger]",
+    classes: "bg-attention-bg border-attention-border text-attention",
   },
   inconclusive: {
     label: "Unconfirmed",
     icon: ShieldQuestion,
-    classes: "bg-[--ag-warning]/10 border-[--ag-warning]/40 text-[--ag-warning]",
+    classes: "bg-attention-bg border-attention-border text-attention",
   },
   unreachable: {
     label: "Couldn't check",
     icon: ShieldAlert,
-    classes: "bg-[--ag-border]/40 border-[--ag-border] text-[--ag-muted]",
+    classes: "bg-surface-subtle border-hairline text-muted-foreground",
   },
   unsupported: {
     label: "Manual check only",
     icon: ShieldQuestion,
-    classes: "bg-[--ag-border]/40 border-[--ag-border] text-[--ag-muted]",
+    classes: "bg-surface-subtle border-hairline text-muted-foreground",
   },
   unchecked: {
     label: "Not checked",
     icon: ShieldQuestion,
-    classes: "bg-[--ag-border]/40 border-[--ag-border] text-[--ag-muted]",
+    classes: "bg-surface-subtle border-hairline text-muted-foreground",
   },
 };
 
@@ -55,7 +55,7 @@ export function CertificateVerificationBadge({
 }) {
   if (state === "checking") {
     return (
-      <div className="flex items-center gap-1.5 mt-1.5 text-xs text-[--ag-muted]">
+      <div className="flex items-center gap-1.5 mt-1.5 text-xs text-muted-foreground">
         <Loader2 className="h-3 w-3 animate-spin" />
         <span>Checking with {issuerLabel}…</span>
       </div>
@@ -69,7 +69,7 @@ export function CertificateVerificationBadge({
     <div className="mt-1.5 space-y-1">
       <div className="flex items-center gap-2 flex-wrap">
         <span className={cn(
-          "inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider border",
+          "inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-semibold  border",
           p.classes,
         )}>
           <Icon className="h-3 w-3" /> {p.label}
@@ -80,7 +80,7 @@ export function CertificateVerificationBadge({
             href={manualUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 text-xs font-bold text-[--ag-accent] hover:underline"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-portal-text hover:underline"
           >
             Check for yourself <ExternalLink className="h-2.5 w-2.5" />
           </a>
@@ -89,14 +89,14 @@ export function CertificateVerificationBadge({
         {onRecheck && state !== "unsupported" && (
           <button
             onClick={onRecheck}
-            className="inline-flex items-center gap-1 text-xs text-[--ag-muted] hover:text-[--ag-accent] transition-colors"
+            className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-portal-text transition-colors"
           >
             <RefreshCw className="h-2.5 w-2.5" /> Re-check
           </button>
         )}
       </div>
 
-      {message && <p className="text-[11px] text-[--ag-muted]">{message}</p>}
+      {message && <p className="text-[11px] text-muted-foreground">{message}</p>}
     </div>
   );
 }

@@ -64,27 +64,27 @@ export default function JobSeekerOnboarding() {
   const { heading, body } = leftCopy[stage];
 
   return (
-    <div className="min-h-screen bg-[--ag-bg] flex">
+    <div className="min-h-screen bg-canvas flex">
       {/* ── Left panel ── */}
-      <div className="hidden lg:flex lg:w-5/12 bg-[--ag-surface] border-r border-[--ag-border] flex-col justify-between p-12">
+      <div className="hidden lg:flex lg:w-5/12 bg-surface border-r border-hairline flex-col justify-between p-12">
         <SkillMatchLogo size="md" />
         <div className="space-y-6">
-          <p className="text-xs font-bold uppercase tracking-widest text-[--ag-accent]">Job Seeker Setup</p>
-          <h2 className="text-4xl font-['Syne'] font-extrabold text-[--ag-text] leading-tight">{heading}</h2>
-          <p className="text-[--ag-muted] leading-relaxed">{body}</p>
+          <p className="text-xs font-semibold text-portal-text">Job Seeker Setup</p>
+          <h2 className="text-4xl font-semibold text-ink leading-tight">{heading}</h2>
+          <p className="text-muted-foreground leading-relaxed">{body}</p>
 
           {stage !== "quiz" && (
-            <div className="space-y-3 pt-4 border-t border-[--ag-border]">
+            <div className="space-y-3 pt-4 border-t border-hairline">
               {["AI-generated career roadmap", "Personalised job matches", "Skill gap analysis"].map(f => (
                 <div key={f} className="flex items-center gap-3">
-                  <CheckCircle className="h-4 w-4 text-[--ag-accent] shrink-0" />
-                  <span className="text-sm text-[--ag-muted]">{f}</span>
+                  <CheckCircle className="h-4 w-4 text-portal-text shrink-0" />
+                  <span className="text-sm text-muted-foreground">{f}</span>
                 </div>
               ))}
             </div>
           )}
         </div>
-        <p className="text-xs text-[--ag-muted]">© 2026 SkillMatch AI</p>
+        <p className="text-xs text-muted-foreground">© 2026 SkillMatch AI</p>
       </div>
 
       {/* ── Right panel ── */}
@@ -95,8 +95,8 @@ export default function JobSeekerOnboarding() {
           {stage === "status" && (
             <div className="space-y-6">
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-[--ag-accent] mb-1">Step 1 of 2</p>
-                <h1 className="text-3xl font-['Syne'] font-extrabold text-[--ag-text]">What best describes you?</h1>
+                <p className="text-xs font-semibold text-portal-text mb-1">Step 1 of 2</p>
+                <h1 className="text-3xl font-semibold text-ink">What best describes you?</h1>
               </div>
 
               <div className="space-y-3">
@@ -106,12 +106,12 @@ export default function JobSeekerOnboarding() {
                     onClick={() => setCareerStatus(s.key)}
                     className={`w-full text-left p-4 border transition-all ${
                       careerStatus === s.key
-                        ? "border-[--ag-accent] bg-[--ag-accent-dim]"
-                        : "border-[--ag-border] bg-[--ag-surface] hover:border-[--ag-accent]/50"
+                        ? "border-ink bg-portal-tint"
+                        : "border-hairline bg-surface hover:border-hairline"
                     }`}
                   >
-                    <p className="font-bold text-[--ag-text]">{s.label}</p>
-                    <p className="text-sm text-[--ag-muted]">{s.sub}</p>
+                    <p className="font-semibold text-ink">{s.label}</p>
+                    <p className="text-sm text-muted-foreground">{s.sub}</p>
                   </button>
                 ))}
               </div>
@@ -120,7 +120,7 @@ export default function JobSeekerOnboarding() {
                 <Button
                   onClick={() => setStage("path_choice")}
                   disabled={!careerStatus}
-                  className="gap-2 rounded-none bg-[--ag-accent] text-white font-bold uppercase tracking-widest hover:brightness-110 disabled:opacity-40"
+                  className="gap-2 bg-ink text-white font-semibold hover:brightness-110 disabled:opacity-40"
                 >
                   Continue <ArrowRight className="h-4 w-4" />
                 </Button>
@@ -132,33 +132,33 @@ export default function JobSeekerOnboarding() {
           {stage === "path_choice" && (
             <div className="space-y-6">
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-[--ag-accent] mb-1">Step 2 of 2</p>
-                <h1 className="text-3xl font-['Syne'] font-extrabold text-[--ag-text]">Do you know your career path?</h1>
-                <p className="text-sm text-[--ag-muted] mt-2">Be honest — it's completely okay not to know. That's what we're here for.</p>
+                <p className="text-xs font-semibold text-portal-text mb-1">Step 2 of 2</p>
+                <h1 className="text-3xl font-semibold text-ink">Do you know your career path?</h1>
+                <p className="text-sm text-muted-foreground mt-2">Be honest — it's completely okay not to know. That's what we're here for.</p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <button
                   onClick={() => setStage("role_picker")}
-                  className="p-6 border border-[--ag-border] bg-[--ag-surface] hover:border-[--ag-accent] hover:bg-[--ag-accent-dim] transition-all text-left"
+                  className="p-6 border border-hairline bg-surface hover:border-ink hover:bg-portal-tint transition-all text-left"
                 >
                   <div className="text-4xl mb-4">🎯</div>
-                  <p className="font-bold text-[--ag-text] text-lg">Yes, I know</p>
-                  <p className="text-sm text-[--ag-muted] mt-1">I have a clear role in mind — let me pick it</p>
+                  <p className="font-semibold text-ink text-lg">Yes, I know</p>
+                  <p className="text-sm text-muted-foreground mt-1">I have a clear role in mind — let me pick it</p>
                 </button>
                 <button
                   onClick={() => setStage("quiz")}
-                  className="p-6 border-2 border-[--ag-accent] bg-[--ag-accent-dim] hover:brightness-95 transition-all text-left"
+                  className="p-6 border-2 border-ink bg-portal-tint hover:brightness-95 transition-all text-left"
                 >
                   <div className="text-4xl mb-4">🔍</div>
-                  <p className="font-bold text-[--ag-text] text-lg">I'm exploring</p>
-                  <p className="text-sm text-[--ag-muted] mt-1">Help me find the right path with our 6-question quiz</p>
+                  <p className="font-semibold text-ink text-lg">I'm exploring</p>
+                  <p className="text-sm text-muted-foreground mt-1">Help me find the right path with our 6-question quiz</p>
                 </button>
               </div>
 
               <button
                 onClick={() => setStage("status")}
-                className="text-sm text-[--ag-muted] hover:text-[--ag-text] transition-colors"
+                className="text-sm text-muted-foreground hover:text-ink transition-colors"
               >
                 ← Back
               </button>
@@ -169,8 +169,8 @@ export default function JobSeekerOnboarding() {
           {stage === "role_picker" && (
             <div className="space-y-6">
               <div>
-                <h1 className="text-3xl font-['Syne'] font-extrabold text-[--ag-text]">Pick your career path</h1>
-                <p className="text-sm text-[--ag-muted] mt-2">You can always change this later from your profile.</p>
+                <h1 className="text-3xl font-semibold text-ink">Pick your career path</h1>
+                <p className="text-sm text-muted-foreground mt-2">You can always change this later from your profile.</p>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -179,20 +179,20 @@ export default function JobSeekerOnboarding() {
                     key={path.key}
                     onClick={() => handleSave(path.key)}
                     disabled={saving}
-                    className="p-4 border border-[--ag-border] bg-[--ag-surface] hover:border-[--ag-accent] hover:bg-[--ag-accent-dim] transition-all text-left disabled:opacity-50 disabled:cursor-wait"
+                    className="p-4 border border-hairline bg-surface hover:border-ink hover:bg-portal-tint transition-all text-left disabled:opacity-50 disabled:cursor-wait"
                   >
                     <div className="text-2xl mb-2">{path.emoji}</div>
-                    <p className="font-bold text-[--ag-text] text-sm leading-tight">{path.label}</p>
-                    <p className="text-xs text-[--ag-muted] mt-1 leading-snug">{path.tagline}</p>
+                    <p className="font-semibold text-ink text-sm leading-tight">{path.label}</p>
+                    <p className="text-xs text-muted-foreground mt-1 leading-snug">{path.tagline}</p>
                     <div className="mt-2 flex items-center gap-1">
                       <span className={`text-xs font-semibold px-1.5 py-0.5 ${
-                        path.demandLevel === "Explosive" ? "bg-green-100 text-green-700" :
-                        path.demandLevel === "Very High" ? "bg-blue-100 text-blue-700" :
-                        "bg-gray-100 text-gray-600"
+                        path.demandLevel === "Explosive" ? "bg-ink text-surface" :
+                        path.demandLevel === "Very High" ? "bg-portal-tint text-ink" :
+                        "bg-surface-subtle text-muted-foreground"
                       }`}>
                         {path.demandLevel}
                       </span>
-                      <span className="text-xs text-[--ag-muted]">{path.salaryRange}</span>
+                      <span className="text-xs text-muted-foreground">{path.salaryRange}</span>
                     </div>
                   </button>
                 ))}
@@ -200,7 +200,7 @@ export default function JobSeekerOnboarding() {
 
               <button
                 onClick={() => setStage("path_choice")}
-                className="text-sm text-[--ag-muted] hover:text-[--ag-text] transition-colors"
+                className="text-sm text-muted-foreground hover:text-ink transition-colors"
               >
                 ← Back
               </button>

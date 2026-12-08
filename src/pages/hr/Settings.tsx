@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { DashboardLayout } from "@/components/hr/DashboardLayout";
 import { useAuth } from "@/components/AuthProvider";
-import { Settings as SettingsIcon, Building2, User, LogOut, ChevronRight, Info } from "lucide-react";
+import { Building2, User, ChevronRight, Info } from "lucide-react";
+import { PageHeader, Card, DefinitionList, SignOutButton } from "@/components/ds/Primitives";
 
 // This page previously offered profile fields, notification switches,
 // two-factor authentication, theme and language pickers, and Slack and
@@ -18,80 +19,59 @@ export default function Settings() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6 max-w-3xl">
+      <div className="max-w-3xl">
+        <PageHeader
+          title="Settings"
+          subtitle="Your account and organisation details"
+        />
 
-        <div>
-          <h1 className="text-2xl font-['Syne'] font-extrabold text-[--ag-text] flex items-center gap-2">
-            <SettingsIcon className="h-6 w-6 text-[--ag-accent]" /> Settings
-          </h1>
-          <p className="text-sm text-[--ag-muted] mt-0.5">Your account and organisation details</p>
+        <div className="space-y-md">
+          <Card className="space-y-md">
+            <h2 className="text-title-lg text-ink flex items-center gap-2">
+              <User aria-hidden="true" className="h-4 w-4 text-portal-text" /> Account
+            </h2>
+            <DefinitionList
+              rows={[
+                { label: "Email", value: profile?.email ?? user?.email ?? null, mono: true },
+                { label: "Name", value: profile?.full_name || null },
+                { label: "Account type", value: profile?.role === "student" ? "Student" : "Employer" },
+              ]}
+            />
+          </Card>
+
+          <Card className="space-y-md">
+            <h2 className="text-title-lg text-ink flex items-center gap-2">
+              <Building2 aria-hidden="true" className="h-4 w-4 text-portal-text" /> Organisation
+            </h2>
+            <DefinitionList
+              rows={[
+                { label: "Company", value: profile?.company_name || null },
+                { label: "Industry", value: profile?.company_industry || null },
+                { label: "Size", value: profile?.company_size || null },
+              ]}
+            />
+            <Link
+              to="/hr/profile"
+              className="inline-flex items-center gap-1 text-label-md text-ink underline underline-offset-4"
+            >
+              Edit company details <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" />
+            </Link>
+          </Card>
+
+          <p className="text-body-sm text-muted-foreground flex items-start gap-1.5">
+            <Info aria-hidden="true" className="h-3.5 w-3.5 mt-0.5 shrink-0" />
+            Candidate data you can see is limited to people who applied to your own
+            postings. Uploaded certificate files are never shared with employers —
+            you see the verification result only.
+          </p>
+
+          <Card>
+            <SignOutButton
+              pending={signingOut}
+              onSignOut={async () => { setSigningOut(true); await signOut(); }}
+            />
+          </Card>
         </div>
-
-        {/* Account */}
-        <section className="bg-[--ag-surface] border border-[--ag-border] p-5 space-y-3">
-          <h2 className="font-['Syne'] font-bold text-[--ag-text] text-sm uppercase tracking-wide flex items-center gap-2">
-            <User className="h-4 w-4 text-[--ag-accent]" /> Account
-          </h2>
-          <dl className="space-y-2">
-            <div className="flex justify-between gap-4 text-sm">
-              <dt className="text-[--ag-muted]">Email</dt>
-              <dd className="text-[--ag-text] font-['JetBrains_Mono'] truncate">{profile?.email ?? user?.email ?? "—"}</dd>
-            </div>
-            <div className="flex justify-between gap-4 text-sm">
-              <dt className="text-[--ag-muted]">Name</dt>
-              <dd className="text-[--ag-text]">{profile?.full_name || "Not set"}</dd>
-            </div>
-            <div className="flex justify-between gap-4 text-sm">
-              <dt className="text-[--ag-muted]">Account type</dt>
-              <dd className="text-[--ag-text] capitalize">{profile?.role ?? "employer"}</dd>
-            </div>
-          </dl>
-        </section>
-
-        {/* Organisation */}
-        <section className="bg-[--ag-surface] border border-[--ag-border] p-5 space-y-3">
-          <h2 className="font-['Syne'] font-bold text-[--ag-text] text-sm uppercase tracking-wide flex items-center gap-2">
-            <Building2 className="h-4 w-4 text-[--ag-accent]" /> Organisation
-          </h2>
-          <dl className="space-y-2">
-            <div className="flex justify-between gap-4 text-sm">
-              <dt className="text-[--ag-muted]">Company</dt>
-              <dd className="text-[--ag-text]">{profile?.company_name || "Not set"}</dd>
-            </div>
-            <div className="flex justify-between gap-4 text-sm">
-              <dt className="text-[--ag-muted]">Industry</dt>
-              <dd className="text-[--ag-text]">{profile?.company_industry || "Not set"}</dd>
-            </div>
-            <div className="flex justify-between gap-4 text-sm">
-              <dt className="text-[--ag-muted]">Size</dt>
-              <dd className="text-[--ag-text]">{profile?.company_size || "Not set"}</dd>
-            </div>
-          </dl>
-          <Link
-            to="/hr/profile"
-            className="inline-flex items-center gap-1 text-xs font-bold text-[--ag-accent] hover:underline pt-1"
-          >
-            Edit company details <ChevronRight className="h-3 w-3" />
-          </Link>
-        </section>
-
-        <p className="text-[11px] text-[--ag-muted] flex items-start gap-1.5">
-          <Info className="h-3 w-3 mt-0.5 shrink-0" />
-          Candidate data you can see is limited to people who applied to your own
-          postings. Uploaded certificate files are never shared with employers —
-          you see the verification result only.
-        </p>
-
-        {/* Session */}
-        <section className="bg-[--ag-surface] border border-[--ag-border] p-5">
-          <button
-            onClick={async () => { setSigningOut(true); await signOut(); }}
-            disabled={signingOut}
-            className="inline-flex items-center gap-2 px-3 py-2 text-xs font-bold uppercase tracking-widest border border-[--ag-border] text-[--ag-muted] hover:border-[--ag-danger]/40 hover:text-[--ag-danger] transition-colors disabled:opacity-50"
-          >
-            <LogOut className="h-3.5 w-3.5" /> {signingOut ? "Signing out…" : "Sign out"}
-          </button>
-        </section>
       </div>
     </DashboardLayout>
   );
